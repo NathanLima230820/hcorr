@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/hcorr;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2
+
+hcorr:
+  admin:
+    login: ${HCORR_ADMIN_LOGIN:admin}
+    senha: ${HCORR_ADMIN_SENHA:admin}
+  jwt:
+    segredo: ${JWT_SECRET}
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.flywaydb: info

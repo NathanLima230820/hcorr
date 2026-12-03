@@ -1,0 +1,26 @@
+# Build do backend
+backend/target/
+
+# Banco H2 local (contém dados e hash de senha)
+backend/data/
+
+# Build e dependências do frontend
+# (frontend/.gitignore já cobre isso; repetido aqui como rede de segurança)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Logs
+*.log
+
+# IDE e editores
+.idea/
+.vs/
+*.iml
+*.ipr
+*.iws
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini

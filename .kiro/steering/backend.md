@@ -1,0 +1,113 @@
+---
+inclusion: fileMatch
+fileMatchPattern: "backend/**"
+---
+
+# HCorr — Backend (Spring Boot)
+
+Local: `backend/`. Build e execução pelo Maven Wrapper (`mvnw.cmd`), nunca por um Maven global.
+
+## Stack
+
+- Spring Boot 4.2.0, Java 21, Maven, packaging **war**.
+- `groupId` `com.hcorr`, `artifactId` `hcorr`, pacote base `com.hcorr`.
+- O war vai para um Tomcat externo na versão final. `spring-boot-starter-tomcat` fica em
+  escopo `provided`: segue embarcado no dev (`mvnw spring-boot:run`) e é ignorado no deploy.
+- A classe principal estende `SpringBootServletInitializer`, exigência do deploy em war.
+- Spring Data JPA + Hibernate, H2 em arquivo, Flyway para migrations.
+- Spring Security com JWT (`io.jsonwebtoken:jjwt`), Bean Validation, Lombok em `provided`.
+- Jackson 3 (`tools.jackson.*`) no Spring Boot 4: datas já saem em ISO-8601, não usar
+  `spring.jackson.serialization.write-dates-as-timestamps` (removido no Jackson 3).
+
+## Comandos
+
+```
+cd backend
+.\mvnw.cmd -q -DskipTests compile      # compilar (validação rápida)
+.\mvnw.cmd -q -DskipTests package      # gerar o war
+.\mvnw.cmd spring-boot:run             # executar no dev (porta 8080, context-path /api)
+.\mvnw.cmd test                        # testes
+```
+
+## Arquitetura (package-by-feature) — `com.hcorr`
+
+- `shared/` — `config`, `security`, `exception` (+ `handler`), `util`.
+- `common/entity`, `common/repository` — só o que é de fato compartilhado entre features.
+- `features/<feature>/` — só PASTAS, nunca arquivo solto ao lado de pasta:
+  `controller/`, `service/`, `repository/`, `entity/`, `filter/` (records de entrada),
+  `mapper/` (opcional), `dto/request/`, `dto/response/`.
+- Limites de camada: controller não tem regra de negócio, service não conhece HTTP,
+  repository não conhece DTO.
+- Uma feature não importa classe de outra feature. O que precisa ser compartilhado sobe
+  para `common/` ou `shared/`.
+
+## Padrões de código
+
+- Imports em ordem alfabética dentro de cada grupo.
+- Pacotes em minúsculas coladas, classes em PascalCase, nomes em pt-br.
+- Entidade com Lombok (`@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor`),
+  `@Table(name = "...")` e `@Column(name = "...")` explícitos, nome da classe no singular.
+- Criar entidade no service pelo builder, sem `new` + `set` e sem setar id.
+- Injeção por construtor (`@RequiredArgsConstructor`), nunca `@Autowired` em campo.
+- NUNCA retornar entidade do controller: sempre DTO.
+
+### DTOs — um por caso de uso, nomeado pelo método
+
+- O DTO leva o nome do MÉTODO que o devolve: `listar` → `XxxListarResponse`,
+  `editar` → `XxxEditarResponse`. Abre mão da reutilização genérica para casar 1:1 com
+  o caso de uso.
+- Listagem traz o MÍNIMO que a grid mostra, mais o id. O objeto completo só na edição.
+- `XxxResponse` (sem sufixo de método) espelha a entidade e é o retorno de `criar` e
+  `atualizar`, montado por `XxxResponse.from(entidade)`.
+- `XxxRequest` para entrada, com Bean Validation (`@NotBlank`, `@NotNull`, `@Size`,
+  `@Email`). Request nunca recebe id no corpo: o id vem do path.
+- DTO é `record`.
+
+### Controller
+
+- `@RestController` com `@RequestMapping("/<feature>")`. O prefixo `/api` vem do
+  context-path, não do mapping.
+- A tela de edição chama `GET /xxx/{id}/editar` → método `editar` (não `buscarPorId`),
+  que carrega de uma vez tudo que a edição precisa, cabeçalho mais filhos, usando `join fetch`
+  em vez de N consultas.
+- `listar` recebe um record `XxxFilter` (campos em ordem alfabética, montado no controller);
+  `criar`, `atualizar` e `excluir` recebem parâmetros diretos (`Long id`, `XxxRequest`).
+- Listagem que pode crescer usa `Pageable`.
+- Verbos: `GET` listar/editar, `POST` criar, `PUT` atualizar, `DELETE` excluir.
+
+### Consultas
+
+- JPQL/HQL em `@Query` com parâmetros nomeados, ou Specifications quando o filtro é dinâmico.
+- SQL nativo é proibido sem autorização explícita do usuário, porque trava a migração
+  para Oracle ou MySQL.
+- Filtro opcional nulo não entra na consulta; não montar string de query concatenada.
+
+### Erros
+
+- Um único `@RestControllerAdvice` traduz exceção em corpo `ApiError` padrão
+  (timestamp, status, mensagem, campos com erro).
+- Exceções de negócio próprias em `shared/exception`: `RegraNegocioException` → 400,
+  `RecursoNaoEncontradoException` → 404.
+- Mensagem ao usuário em pt-br terminando com `!`. Stack trace nunca vai na resposta.
+
+### Segurança
+
+- Filtro JWT valida o token e popula o `SecurityContext`. Endpoints de autenticação
+  liberados, todo o resto autenticado.
+- Senha com `BCryptPasswordEncoder`, nunca em texto puro nem em log.
+- `JWT_SECRET` por variável de ambiente, mínimo 32 caracteres, sem valor padrão em `prod`.
+- CORS declarado na config de segurança para a origem do frontend, não espalhado em
+  `@CrossOrigin`.
+
+## Configuração
+
+- `application.yml` com o que é comum; `application-dev.yml` (H2 em arquivo, console
+  habilitado, log de SQL) e `application-prod.yml` (datasource e segredos por variável
+  de ambiente, console desabilitado).
+- Nenhuma credencial versionada.
+
+## Testes
+
+- `spring-boot-starter-test` e `spring-security-test`.
+- Service com Mockito, controller com `@WebMvcTest`, repository com `@DataJpaTest`.
+- Nome do teste descreve o comportamento em pt-br.

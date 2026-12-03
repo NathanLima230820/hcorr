@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: hcorr
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    fail-on-missing-locations: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+
+hcorr:
+  cors:
+    origens: ${HCORR_CORS_ORIGENS:http://localhost:4200}
+  jwt:
+    expiracao-ms: ${JWT_EXPIRATION_MS:28800000}
+  versao: '@project.version@'

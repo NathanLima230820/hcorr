@@ -1,0 +1,30 @@
+<nav
+  aria-label="Abas abertas"
+  class="flex h-10 items-stretch gap-1 border-b border-slate-200 bg-white px-2"
+>
+  @for (aba of servicoDeAbas.abas(); track aba.id) {
+    <div
+      class="flex items-center border-b-2"
+      [class.border-sky-600]="aba.id === servicoDeAbas.idAtivo()"
+      [class.border-transparent]="aba.id !== servicoDeAbas.idAtivo()"
+    >
+      <button
+        type="button"
+        class="px-3 text-sm text-slate-700 hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [attr.aria-current]="aba.id === servicoDeAbas.idAtivo() ? 'page' : null"
+        (click)="servicoDeAbas.ativar(aba.id)"
+      >
+        {{ aba.titulo }}
+      </button>
+
+      <button
+        type="button"
+        class="mr-1 rounded px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [attr.aria-label]="'Fechar aba ' + aba.titulo"
+        (click)="servicoDeAbas.fechar(aba.id)"
+      >
+        &times;
+      </button>
+    </div>
+  }
+</nav>

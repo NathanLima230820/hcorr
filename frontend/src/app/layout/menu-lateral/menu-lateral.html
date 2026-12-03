@@ -1,0 +1,15 @@
+<aside class="flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white">
+  <p class="px-4 py-4 text-lg font-semibold text-sky-700">HCorr</p>
+
+  <nav aria-label="Menu principal" class="flex flex-col gap-1 px-2">
+    @for (definicao of catalogo; track definicao.id) {
+      <button
+        type="button"
+        class="rounded px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        (click)="abrir(definicao)"
+      >
+        {{ definicao.titulo }}
+      </button>
+    }
+  </nav>
+</aside>

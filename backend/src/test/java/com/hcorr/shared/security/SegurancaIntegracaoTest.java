@@ -1,0 +1,72 @@
+package com.hcorr.shared.security;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.web.client.RestClient;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
+class SegurancaIntegracaoTest {
+
+    @Autowired
+    private ServicoDeToken servicoDeToken;
+
+    @LocalServerPort
+    private int porta;
+
+    @Test
+    void semTokenDeveRetornarNaoAutorizadoComApiError() {
+        ResponseEntity<String> resposta = requisicao("/api/clientes", null);
+
+        assertThat(resposta.getStatusCode().value()).isEqualTo(401);
+        assertThat(resposta.getBody()).contains("Faça login para acessar este recurso!");
+        assertThat(resposta.getBody()).contains("\"status\":401");
+    }
+
+    @Test
+    void comTokenInvalidoDeveRetornarNaoAutorizado() {
+        ResponseEntity<String> resposta = requisicao("/api/clientes", "token.completamente.invalido");
+
+        assertThat(resposta.getStatusCode().value()).isEqualTo(401);
+    }
+
+    @Test
+    void comTokenValidoDeveAtravessarOFiltroECairNoHandlerGlobal() {
+        String token = servicoDeToken.gerar("nathan", List.of("ADMINISTRADOR"));
+
+        ResponseEntity<String> resposta = requisicao("/api/clientes", token);
+
+        assertThat(resposta.getStatusCode().value()).isEqualTo(404);
+        assertThat(resposta.getBody()).contains("Recurso não encontrado!");
+    }
+
+    @Test
+    void statusDeveSerPublicoESairSemToken() {
+        ResponseEntity<String> resposta = requisicao("/api/status", null);
+
+        assertThat(resposta.getStatusCode().value()).isEqualTo(200);
+        assertThat(resposta.getBody()).contains("\"aplicacao\":\"hcorr\"");
+    }
+
+    private ResponseEntity<String> requisicao(String caminho, String token) {
+        RestClient.RequestHeadersSpec<?> especificacao = RestClient.create("http://localhost:" + porta)
+                .get()
+                .uri(caminho);
+        if (token != null) {
+            especificacao = especificacao.header(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+        }
+        return especificacao
+                .retrieve()
+                .onStatus(status -> true, (requisicao, resposta) -> {
+                })
+                .toEntity(String.class);
+    }
+}

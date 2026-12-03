@@ -1,0 +1,65 @@
+import { Component } from '@angular/core';
+
+import { DefinicaoDeAba } from './aba';
+import { ServicoDeAbas } from './servico-de-abas';
+
+@Component({ template: '' })
+class ComponenteFalso {}
+
+function definicao(id: string, titulo: string): DefinicaoDeAba {
+  return { carregar: () => Promise.resolve(ComponenteFalso), id, titulo };
+}
+
+describe('ServicoDeAbas', () => {
+  let servicoDeAbas: ServicoDeAbas;
+
+  beforeEach(() => {
+    servicoDeAbas = new ServicoDeAbas();
+  });
+
+  it('deve abrir uma aba e deixá-la ativa', async () => {
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+
+    expect(servicoDeAbas.abas().length).toBe(1);
+    expect(servicoDeAbas.abaAtiva()?.titulo).toBe('Clientes');
+  });
+
+  it('não deve duplicar aba já aberta, apenas ativá-la', async () => {
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+    await servicoDeAbas.abrir(definicao('apolices', 'Apólices'));
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+
+    expect(servicoDeAbas.abas().length).toBe(2);
+    expect(servicoDeAbas.idAtivo()).toBe('clientes');
+  });
+
+  it('não deve duplicar aba em dois cliques antes do carregamento terminar', async () => {
+    const clientes = definicao('clientes', 'Clientes');
+
+    await Promise.all([servicoDeAbas.abrir(clientes), servicoDeAbas.abrir(clientes)]);
+
+    expect(servicoDeAbas.abas().length).toBe(1);
+    expect(servicoDeAbas.idAtivo()).toBe('clientes');
+  });
+
+  it('ao fechar a aba ativa deve ativar a vizinha', async () => {
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+    await servicoDeAbas.abrir(definicao('apolices', 'Apólices'));
+    await servicoDeAbas.abrir(definicao('comissoes', 'Comissões'));
+    servicoDeAbas.ativar('apolices');
+
+    servicoDeAbas.fechar('apolices');
+
+    expect(servicoDeAbas.abas().map((aba) => aba.id)).toEqual(['clientes', 'comissoes']);
+    expect(servicoDeAbas.idAtivo()).toBe('comissoes');
+  });
+
+  it('ao fechar a última aba não deve sobrar aba ativa', async () => {
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+
+    servicoDeAbas.fechar('clientes');
+
+    expect(servicoDeAbas.abas()).toEqual([]);
+    expect(servicoDeAbas.idAtivo()).toBeNull();
+  });
+});

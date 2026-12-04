@@ -1,0 +1,25 @@
+<hcorr-ui-modal [titulo]="titulo()" (fechar)="cancelar.emit()">
+  <p class="text-sm text-slate-600">{{ mensagem() }}</p>
+
+  <div class="mt-6 flex items-center justify-end gap-3">
+    <button
+      type="button"
+      class="rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+      (click)="cancelar.emit()"
+    >
+      {{ textoDeCancelamento() }}
+    </button>
+
+    <button
+      type="button"
+      class="rounded px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+      [class.bg-red-700]="destrutivo()"
+      [class.hover:bg-red-800]="destrutivo()"
+      [class.bg-sky-700]="!destrutivo()"
+      [class.hover:bg-sky-800]="!destrutivo()"
+      (click)="confirmar.emit()"
+    >
+      {{ textoDeConfirmacao() }}
+    </button>
+  </div>
+</hcorr-ui-modal>

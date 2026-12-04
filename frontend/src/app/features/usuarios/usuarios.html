@@ -1,0 +1,76 @@
+<section class="flex h-full min-h-0 flex-col gap-3">
+  <div class="rounded border border-slate-200 bg-white p-3">
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        class="inline-flex shrink-0 items-center gap-2 rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        (click)="novo()"
+      >
+        <hcorr-ui-icone nome="novo" />
+        Novo
+      </button>
+
+      <label for="busca" class="sr-only">Buscar por nome, login ou CPF</label>
+      <input
+        id="busca"
+        type="search"
+        placeholder="Nome, login ou CPF"
+        class="min-w-0 flex-1 rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [value]="termo()"
+        (input)="aoDigitarTermo($event)"
+        (keydown.enter)="buscar()"
+      />
+
+      <div class="flex shrink-0 items-center gap-2">
+        <input
+          id="apenas-ativos"
+          type="checkbox"
+          class="h-4 w-4 rounded border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          [checked]="apenasAtivos()"
+          (change)="aoMarcarApenasAtivos($event)"
+        />
+        <label for="apenas-ativos" class="text-sm whitespace-nowrap text-slate-700">
+          Apenas ativos
+        </label>
+      </div>
+
+      <button
+        type="button"
+        class="inline-flex shrink-0 items-center gap-2 rounded border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:text-slate-400"
+        [disabled]="carregando()"
+        (click)="buscar()"
+      >
+        <hcorr-ui-icone nome="atualizar" />
+        Atualizar
+      </button>
+    </div>
+  </div>
+
+  @if (erro(); as mensagem) {
+    <p class="rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ mensagem }}</p>
+  }
+
+  <div class="min-h-0 flex-1">
+    <hcorr-ui-table
+      rotulo="Usuários cadastrados"
+      [acoes]="acoes"
+      [carregando]="carregando()"
+      [colunas]="colunas"
+      [linhas]="linhas()"
+      [temMais]="temMais()"
+      [total]="total()"
+      (carregarMais)="carregarMais()"
+    />
+  </div>
+
+  @if (paraExcluir()) {
+    <hcorr-ui-dialog
+      titulo="Excluir usuário"
+      textoDeConfirmacao="Excluir"
+      [destrutivo]="true"
+      [mensagem]="mensagemDeExclusao()"
+      (cancelar)="paraExcluir.set(null)"
+      (confirmar)="confirmarExclusao()"
+    />
+  }
+</section>

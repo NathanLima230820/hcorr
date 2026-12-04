@@ -72,7 +72,10 @@ cd backend
   em vez de N consultas.
 - `listar` recebe um record `XxxFilter` (campos em ordem alfabética, montado no controller);
   `criar`, `atualizar` e `excluir` recebem parâmetros diretos (`Long id`, `XxxRequest`).
-- Listagem que pode crescer usa `Pageable`.
+- Listagem que pode crescer usa `Pageable`, com página de 100 registros por padrão
+  (`@PageableDefault(size = 100)`), para casar com a rolagem infinita do `ui-table`.
+- Listagem paginada devolve `PaginaResponse` de `shared/dto`, não o `Page` do Spring: o JSON
+  do `Page` tem forma instável e campos em inglês.
 - Verbos: `GET` listar/editar, `POST` criar, `PUT` atualizar, `DELETE` excluir.
 
 ### Consultas

@@ -1,0 +1,120 @@
+<section class="mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-slate-800">
+    {{ edicao() ? 'Editar usuário' : 'Novo usuário' }}
+  </h2>
+
+  @if (carregando()) {
+    <p class="mt-4 text-sm text-slate-500" role="status">Carregando o usuário...</p>
+  } @else {
+    <form class="mt-4" (submit)="enviar($event)">
+      <div>
+        <label for="nome" class="block text-sm font-medium text-slate-700">Nome</label>
+        <input
+          id="nome"
+          type="text"
+          class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          [formField]="formulario.nome"
+          [attr.aria-describedby]="
+            formulario.nome().touched() && formulario.nome().invalid() ? 'erro-nome' : null
+          "
+        />
+        @if (formulario.nome().touched() && formulario.nome().invalid()) {
+          <p id="erro-nome" class="mt-1 text-sm text-red-700">Informe o nome!</p>
+        }
+      </div>
+
+      <div class="mt-4">
+        <label for="login" class="block text-sm font-medium text-slate-700">Login</label>
+        <input
+          id="login"
+          type="text"
+          autocomplete="off"
+          class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          [formField]="formulario.login"
+          [attr.aria-describedby]="
+            formulario.login().touched() && formulario.login().invalid() ? 'erro-login' : null
+          "
+        />
+        @if (formulario.login().touched() && formulario.login().invalid()) {
+          <p id="erro-login" class="mt-1 text-sm text-red-700">Informe o login!</p>
+        }
+      </div>
+
+      <div class="mt-4">
+        <label for="cpf" class="block text-sm font-medium text-slate-700">
+          CPF <span class="font-normal text-slate-500">(opcional)</span>
+        </label>
+        <input
+          id="cpf"
+          type="text"
+          inputmode="numeric"
+          class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          [formField]="formulario.cpf"
+        />
+        <p class="mt-1 text-sm text-slate-500">Somente os 11 dígitos, sem pontuação.</p>
+      </div>
+
+      @if (edicao()) {
+        <div class="mt-4 flex items-center gap-2">
+          <input
+            id="alterar-senha"
+            type="checkbox"
+            class="h-4 w-4 rounded border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            [checked]="alterarSenha()"
+            (change)="alterarSenha.set(!alterarSenha())"
+          />
+          <label for="alterar-senha" class="text-sm text-slate-700">Alterar a senha</label>
+        </div>
+      }
+
+      @if (pedeSenha()) {
+        <div class="mt-4">
+          <label for="senha" class="block text-sm font-medium text-slate-700">Senha</label>
+          <input
+            id="senha"
+            type="password"
+            autocomplete="new-password"
+            class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            [formField]="formulario.senha"
+          />
+          <p class="mt-1 text-sm text-slate-500">No mínimo 6 caracteres.</p>
+        </div>
+      }
+
+      <div class="mt-4 flex items-center gap-2">
+        <input
+          id="ativo"
+          type="checkbox"
+          class="h-4 w-4 rounded border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          [formField]="formulario.ativo"
+        />
+        <label for="ativo" class="text-sm text-slate-700">Ativo</label>
+      </div>
+
+      @if (erro(); as mensagem) {
+        <p class="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          {{ mensagem }}
+        </p>
+      }
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          class="rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          (click)="cancelar()"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+          [disabled]="salvando()"
+          [attr.aria-busy]="salvando()"
+        >
+          {{ salvando() ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

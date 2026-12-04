@@ -1,0 +1,3 @@
+ALTER TABLE usuario ADD COLUMN cpf VARCHAR(11);
+
+ALTER TABLE usuario ADD CONSTRAINT uk_usuario_cpf UNIQUE (cpf);

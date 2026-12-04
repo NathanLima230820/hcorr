@@ -1,19 +1,28 @@
-<div class="flex h-screen bg-slate-100 text-slate-800">
-  <hcorr-menu-lateral />
+@if (servicoDeAutenticacao.estaAutenticado()) {
+  <div class="flex h-screen bg-slate-100 text-slate-800">
+    <hcorr-menu-lateral />
 
-  <div class="flex min-w-0 flex-1 flex-col">
-    <hcorr-barra-de-abas />
+    <div class="flex min-w-0 flex-1 flex-col">
+      <hcorr-cabecalho (sair)="sair()" />
+      <hcorr-barra-de-abas />
 
-    <main class="min-h-0 flex-1 overflow-auto p-4">
-      @for (aba of servicoDeAbas.abas(); track aba.id) {
-        <section class="h-full" [hidden]="aba.id !== servicoDeAbas.idAtivo()">
-          <ng-container *ngComponentOutlet="aba.componente" />
-        </section>
-      } @empty {
-        <p class="mt-8 text-center text-sm text-slate-500">
-          Nenhuma aba aberta. Escolha uma opção no menu!
-        </p>
-      }
-    </main>
+      <main class="min-h-0 flex-1 overflow-auto p-4">
+        @for (aba of servicoDeAbas.abas(); track aba.id) {
+          <section class="h-full" [hidden]="aba.id !== servicoDeAbas.idAtivo()">
+            <ng-container *ngComponentOutlet="aba.componente; inputs: aba.dados" />
+          </section>
+        } @empty {
+          <p class="mt-8 text-center text-sm text-slate-500">
+            Nenhuma aba aberta. Escolha uma opção no menu!
+          </p>
+        }
+      </main>
+    </div>
   </div>
-</div>
+
+  @if (servicoDeReautenticacao.estaSolicitada()) {
+    <hcorr-reautenticacao (sair)="sair()" />
+  }
+} @else {
+  <hcorr-login (autenticou)="aoAutenticar()" />
+}

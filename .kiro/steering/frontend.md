@@ -92,6 +92,63 @@ npm start          # dev server
 - Nunca `window.alert`, `window.confirm` ou `window.prompt`: usar os componentes de diálogo
   e toast de `ui/`.
 
+## Tela de listagem — padrão de todas as telas
+
+- **Sem título na tela.** A aba já mostra o nome da feature; repetir é ruído.
+- A tela são **dois blocos brancos** (`rounded border border-slate-200 bg-white`) sobre o fundo
+  cinza, separados por `gap-3`: o cabeçalho de filtros e a grid. Nada flutuando no fundo.
+- O cabeçalho tem os controles **nesta ordem**: botão **Novo**, campo de **busca**, checkbox
+  **Apenas ativos** e botão **Atualizar**.
+- O campo de busca **ocupa todo o espaço livre** (`min-w-0 flex-1`), empurrando o checkbox e o
+  Atualizar para o fim do bloco. Os demais controles levam `shrink-0`, e a linha não quebra:
+  quem encolhe é o campo de busca.
+- **Não existe botão de pesquisar.** A busca dispara com `Enter` no campo, por
+  `(keydown.enter)`, e pelo botão Atualizar. Não usar `<form>` só para isso: submissão
+  implícita sem botão de submit varia entre navegadores.
+- **Apenas ativos vem marcado por padrão**, então a listagem abre filtrada; os inativos aparecem
+  ao desmarcar.
+- O campo de busca tem `label` associado com `sr-only`, e o `placeholder` indica os campos
+  pesquisáveis ("Nome, login ou CPF").
+- Busca nova, troca de filtro e Atualizar voltam para a página 0 e zeram a lista. Quem acumula as
+  páginas é a tela, não a grid.
+- Filtro não é formulário de dados: usar signals com `(input)` e `(change)` tipados, não
+  Signal Forms. Signal Forms fica para as telas de cadastro.
+
+## Grid
+
+- Toda listagem usa o `ui-table`, com rolagem infinita: carrega 100 registros por vez e busca os
+  100 seguintes ao chegar no fim da rolagem. Só nesse sentido: não há voltar página nem número
+  de página.
+- O gatilho é `IntersectionObserver` num elemento sentinela ao fim da lista, nunca evento de
+  `scroll`.
+- Junto do carregamento automático existe um botão "Carregar mais" visível e alcançável por
+  teclado, porque rolagem infinita sozinha não atende WCAG AA.
+- Não dispara nova busca enquanto a anterior não terminou, e para quando a última página chegou.
+- **Cada ação é uma coluna própria, com cabeçalho próprio** (`Editar`, `Excluir`), declarada
+  em `acoes` com `icone`, `rotulo` (vira `aria-label`), `dica` (vira `title`) e
+  `tom`. Nunca juntar as ações numa coluna só.
+- Ação na grid é **botão só com ícone**: sempre com `aria-label` descrevendo o registro
+  ("Excluir Mariana Souza") e `title` com o verbo.
+- Coluna de booleano é **ícone**, não texto: check verde para sim, X vermelho para não. A coluna
+  declara `icone` e mantém `texto`, que vira o nome acessível lido pelo leitor de tela.
+- Coluna devolve o conteúdo por função (`texto`, `icone`), **nunca HTML em string**. Injetar
+  HTML exigiria `bypassSecurityTrustHtml`, que desliga a sanitização do Angular e abre XSS no
+  dia em que um dado do registro entrar no template.
+- Confirmação de exclusão sempre pelo `ui-dialog` com `destrutivo`, nunca `window.confirm`.
+
+## Ícones
+
+- Todo ícone vem do `ui/ui-icone/`, com nome em pt-br (`editar`, `excluir`, `sim`, `nao`,
+  `novo`, `atualizar`) e `tom` (`herdado`, `neutro`, `primario`, `sucesso`, `perigo`).
+- O tom padrão é **`herdado`**: o componente não aplica classe de cor e o SVG do Font Awesome,
+  que usa `fill: currentColor`, assume a cor do elemento pai. Ícone dentro de botão colorido
+  **não leva `tom`** — fica branco no botão azul e cinza no botão claro sozinho. Usar `tom`
+  explícito só quando a cor do ícone carrega significado, como na coluna de booleano.
+- **Só o `ui-icone` importa Font Awesome.** Nenhum outro arquivo importa
+  `@fortawesome/*`: assim trocar a biblioteca custa um arquivo. Ícone novo entra no mapa
+  `DEFINICOES` desse componente.
+- Ícone decorativo (dentro de botão que já tem `aria-label`) sai com `aria-hidden`. Ícone que
+  carrega significado recebe `rotulo`, e o componente aplica `role="img"` com `aria-label`.
 ## Acessibilidade
 
 - Precisa passar nos checks do AXE e atender o mínimo WCAG AA: contraste, gestão de foco

@@ -1,0 +1,137 @@
+package com.hcorr.features.usuarios.service;
+
+import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.UsuarioRepository;
+import com.hcorr.features.usuarios.dto.request.UsuarioRequest;
+import com.hcorr.features.usuarios.dto.response.UsuarioEditarResponse;
+import com.hcorr.features.usuarios.dto.response.UsuarioListarResponse;
+import com.hcorr.features.usuarios.dto.response.UsuarioResponse;
+import com.hcorr.features.usuarios.filter.UsuarioFilter;
+import com.hcorr.shared.dto.PaginaResponse;
+import com.hcorr.shared.exception.RecursoNaoEncontradoException;
+import com.hcorr.shared.exception.RegraNegocioException;
+import com.hcorr.shared.security.UsuarioAutenticado;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ServicoDeUsuario {
+
+    private static final String CPF_EM_USO = "Já existe usuário com este CPF!";
+    private static final String LOGIN_EM_USO = "Já existe usuário com este login!";
+    private static final String NAO_ENCONTRADO = "Usuário não encontrado!";
+    private static final String SENHA_OBRIGATORIA = "Informe a senha do novo usuário!";
+    private static final String SEM_OUTRO_ATIVO = "Não é possível excluir o único usuário ativo!";
+    private static final String SEM_PROPRIA_EXCLUSAO = "Você não pode excluir o seu próprio usuário!";
+
+    private final PasswordEncoder codificadorDeSenha;
+    private final UsuarioAutenticado usuarioAutenticado;
+    private final UsuarioRepository usuarioRepository;
+
+    @Transactional(readOnly = true)
+    public PaginaResponse<UsuarioListarResponse> listar(UsuarioFilter filtro, Pageable pagina) {
+        return PaginaResponse.de(
+                usuarioRepository.listar(filtro.apenasAtivos(), termoDe(filtro), pagina),
+                UsuarioListarResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioEditarResponse editar(Long id) {
+        return UsuarioEditarResponse.from(buscar(id));
+    }
+
+    @Transactional
+    public UsuarioResponse criar(UsuarioRequest requisicao) {
+        if (requisicao.senha() == null || requisicao.senha().isBlank()) {
+            throw new RegraNegocioException(SENHA_OBRIGATORIA);
+        }
+
+        String cpf = cpfDe(requisicao);
+        validarLogin(requisicao.login(), null);
+        validarCpf(cpf, null);
+
+        Usuario usuario = Usuario.builder()
+                .ativo(requisicao.ativo())
+                .cpf(cpf)
+                .login(requisicao.login().trim())
+                .nome(requisicao.nome().trim())
+                .senha(codificadorDeSenha.encode(requisicao.senha()))
+                .build();
+
+        return UsuarioResponse.from(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public UsuarioResponse atualizar(Long id, UsuarioRequest requisicao) {
+        Usuario usuario = buscar(id);
+        String cpf = cpfDe(requisicao);
+
+        validarLogin(requisicao.login(), id);
+        validarCpf(cpf, id);
+
+        if (!requisicao.ativo() && usuarioRepository.contarAtivos(id) == 0) {
+            throw new RegraNegocioException(SEM_OUTRO_ATIVO);
+        }
+
+        usuario.setAtivo(requisicao.ativo());
+        usuario.setCpf(cpf);
+        usuario.setLogin(requisicao.login().trim());
+        usuario.setNome(requisicao.nome().trim());
+
+        if (requisicao.senha() != null && !requisicao.senha().isBlank()) {
+            usuario.setSenha(codificadorDeSenha.encode(requisicao.senha()));
+        }
+
+        return UsuarioResponse.from(usuarioRepository.save(usuario));
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        Usuario usuario = buscar(id);
+
+        if (usuarioAutenticado.login().filter(login -> login.equals(usuario.getLogin())).isPresent()) {
+            throw new RegraNegocioException(SEM_PROPRIA_EXCLUSAO);
+        }
+
+        if (usuario.isAtivo() && usuarioRepository.contarAtivos(id) == 0) {
+            throw new RegraNegocioException(SEM_OUTRO_ATIVO);
+        }
+
+        usuarioRepository.delete(usuario);
+    }
+
+    private Usuario buscar(Long id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADO));
+    }
+
+    private void validarLogin(String login, Long id) {
+        if (usuarioRepository.contarPorLogin(login.trim(), id) > 0) {
+            throw new RegraNegocioException(LOGIN_EM_USO);
+        }
+    }
+
+    private void validarCpf(String cpf, Long id) {
+        if (cpf != null && usuarioRepository.contarPorCpf(cpf, id) > 0) {
+            throw new RegraNegocioException(CPF_EM_USO);
+        }
+    }
+
+    private String cpfDe(UsuarioRequest requisicao) {
+        if (requisicao.cpf() == null || requisicao.cpf().isBlank()) {
+            return null;
+        }
+        return requisicao.cpf().replaceAll("\\D", "");
+    }
+
+    private String termoDe(UsuarioFilter filtro) {
+        if (filtro.termo() == null || filtro.termo().isBlank()) {
+            return null;
+        }
+        return filtro.termo().trim().toLowerCase();
+    }
+}

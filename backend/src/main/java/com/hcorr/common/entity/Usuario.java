@@ -1,4 +1,4 @@
-package com.hcorr.features.autenticacao.entity;
+package com.hcorr.common.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -28,6 +28,9 @@ public class Usuario {
 
     @Column(name = "ativo", nullable = false)
     private boolean ativo;
+
+    @Column(name = "cpf", length = 11, unique = true)
+    private String cpf;
 
     @Column(name = "login", nullable = false, length = 50, unique = true)
     private String login;

@@ -2,8 +2,8 @@ package com.hcorr.features.autenticacao;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.hcorr.features.autenticacao.entity.Usuario;
-import com.hcorr.features.autenticacao.repository.UsuarioRepository;
+import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

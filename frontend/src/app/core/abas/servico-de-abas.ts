@@ -1,6 +1,6 @@
 import { computed, Service, signal } from '@angular/core';
 
-import { Aba, DefinicaoDeAba } from './aba';
+import { Aba, AberturaDeAba, DefinicaoDeAba } from './aba';
 
 @Service()
 export class ServicoDeAbas {
@@ -13,24 +13,26 @@ export class ServicoDeAbas {
     () => this.abasAbertas().find((aba) => aba.id === this.idDaAbaAtiva()) ?? null,
   );
 
-  async abrir(definicao: DefinicaoDeAba): Promise<void> {
-    if (this.estaAberta(definicao.id)) {
-      this.idDaAbaAtiva.set(definicao.id);
+  async abrir(definicao: DefinicaoDeAba, abertura?: AberturaDeAba): Promise<void> {
+    const id = abertura?.id ?? definicao.id;
+
+    if (this.estaAberta(id)) {
+      this.idDaAbaAtiva.set(id);
       return;
     }
 
     const componente = await definicao.carregar();
 
-    if (this.estaAberta(definicao.id)) {
-      this.idDaAbaAtiva.set(definicao.id);
+    if (this.estaAberta(id)) {
+      this.idDaAbaAtiva.set(id);
       return;
     }
 
     this.abasAbertas.update((abas) => [
       ...abas,
-      { componente, id: definicao.id, titulo: definicao.titulo },
+      { componente, dados: abertura?.dados, id, titulo: abertura?.titulo ?? definicao.titulo },
     ]);
-    this.idDaAbaAtiva.set(definicao.id);
+    this.idDaAbaAtiva.set(id);
   }
 
   ativar(id: string): void {
@@ -53,6 +55,11 @@ export class ServicoDeAbas {
       const vizinha = restantes[indice] ?? restantes[indice - 1] ?? null;
       this.idDaAbaAtiva.set(vizinha?.id ?? null);
     }
+  }
+
+  fecharTodas(): void {
+    this.abasAbertas.set([]);
+    this.idDaAbaAtiva.set(null);
   }
 
   private estaAberta(id: string): boolean {

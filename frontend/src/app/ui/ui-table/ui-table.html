@@ -1,0 +1,102 @@
+<div class="flex h-full min-h-0 flex-col">
+  <div
+    #rolagem
+    class="min-h-0 flex-1 overflow-auto rounded border border-slate-200 bg-white"
+    tabindex="0"
+  >
+    <table class="w-full border-collapse text-sm" [attr.aria-label]="rotulo()">
+      <thead class="sticky top-0 bg-slate-50">
+        <tr>
+          @for (acao of acoes(); track acao.chave) {
+            <th scope="col" class="w-14 px-2 py-2 text-center font-semibold text-slate-700">
+              {{ acao.titulo }}
+            </th>
+          }
+
+          @for (coluna of colunas(); track coluna.chave) {
+            <th
+              scope="col"
+              class="px-3 py-2 font-semibold text-slate-700"
+              [class]="classeDe(coluna)"
+              [style.width]="coluna.largura"
+            >
+              {{ coluna.titulo }}
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody [attr.aria-busy]="carregando()">
+        @for (linha of linhas(); track $index) {
+          <tr class="border-t border-slate-100 hover:bg-slate-50">
+            @for (acao of acoes(); track acao.chave) {
+              <td class="px-2 py-1 text-center">
+                <button
+                  type="button"
+                  class="rounded p-1.5 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  [attr.aria-label]="acao.rotulo(linha)"
+                  [attr.title]="acao.dica ?? acao.titulo"
+                  (click)="acao.aoAcionar(linha)"
+                >
+                  <hcorr-ui-icone [nome]="acao.icone" [tom]="tomDa(acao)" />
+                </button>
+              </td>
+            }
+
+            @for (coluna of colunas(); track coluna.chave) {
+              <td class="px-3 py-2 text-slate-800" [class]="classeDe(coluna)">
+                @if (coluna.icone?.(linha); as icone) {
+                  <hcorr-ui-icone
+                    [nome]="icone.nome"
+                    [rotulo]="coluna.texto(linha)"
+                    [tom]="icone.tom"
+                  />
+                } @else {
+                  {{ coluna.texto(linha) }}
+                }
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td
+              class="px-3 py-10 text-center text-sm text-slate-500"
+              [attr.colspan]="quantidadeDeColunas()"
+            >
+              @if (carregando()) {
+                Carregando...
+              } @else {
+                Nenhum registro encontrado!
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div #sentinela class="h-px" aria-hidden="true"></div>
+  </div>
+
+  <div class="flex items-center justify-between gap-3 px-1 py-2">
+    <p class="text-sm text-slate-600" role="status">
+      @if (carregando() && linhas().length > 0) {
+        Carregando mais registros...
+      } @else if (total() !== null) {
+        {{ linhas().length }} de {{ total() }}
+      } @else {
+        {{ linhas().length }} registros
+      }
+    </p>
+
+    @if (temMais()) {
+      <button
+        type="button"
+        class="rounded border border-slate-300 px-3 py-1 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:text-slate-400"
+        [disabled]="carregando()"
+        (click)="pedirMais()"
+      >
+        Carregar mais
+      </button>
+    }
+  </div>
+</div>

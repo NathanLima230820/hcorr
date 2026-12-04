@@ -62,4 +62,67 @@ describe('ServicoDeAbas', () => {
     expect(servicoDeAbas.abas()).toEqual([]);
     expect(servicoDeAbas.idAtivo()).toBeNull();
   });
+
+  it('fecharTodas deve descartar tudo', async () => {
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+    await servicoDeAbas.abrir(definicao('apolices', 'Apólices'));
+
+    servicoDeAbas.fecharTodas();
+
+    expect(servicoDeAbas.abas()).toEqual([]);
+    expect(servicoDeAbas.idAtivo()).toBeNull();
+  });
+
+  it('deve abrir com id, título e dados próprios', async () => {
+    const edicao = definicao('usuarios-editar', 'Usuário');
+
+    await servicoDeAbas.abrir(edicao, {
+      dados: { id: 7 },
+      id: 'usuarios-editar-7',
+      titulo: 'Mariana Souza',
+    });
+
+    const aba = servicoDeAbas.abaAtiva();
+    expect(aba?.id).toBe('usuarios-editar-7');
+    expect(aba?.titulo).toBe('Mariana Souza');
+    expect(aba?.dados).toEqual({ id: 7 });
+  });
+
+  it('dois registros diferentes devem abrir duas abas da mesma definição', async () => {
+    const edicao = definicao('usuarios-editar', 'Usuário');
+
+    await servicoDeAbas.abrir(edicao, {
+      dados: { id: 7 },
+      id: 'usuarios-editar-7',
+      titulo: 'Sete',
+    });
+    await servicoDeAbas.abrir(edicao, {
+      dados: { id: 9 },
+      id: 'usuarios-editar-9',
+      titulo: 'Nove',
+    });
+
+    expect(servicoDeAbas.abas().map((aba) => aba.id)).toEqual([
+      'usuarios-editar-7',
+      'usuarios-editar-9',
+    ]);
+    expect(servicoDeAbas.idAtivo()).toBe('usuarios-editar-9');
+  });
+
+  it('abrir o mesmo registro duas vezes deve reaproveitar a aba', async () => {
+    const edicao = definicao('usuarios-editar', 'Usuário');
+
+    await servicoDeAbas.abrir(edicao, {
+      dados: { id: 7 },
+      id: 'usuarios-editar-7',
+      titulo: 'Sete',
+    });
+    await servicoDeAbas.abrir(edicao, {
+      dados: { id: 7 },
+      id: 'usuarios-editar-7',
+      titulo: 'Sete',
+    });
+
+    expect(servicoDeAbas.abas().length).toBe(1);
+  });
 });

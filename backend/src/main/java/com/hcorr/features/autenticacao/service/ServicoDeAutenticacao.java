@@ -1,9 +1,9 @@
 package com.hcorr.features.autenticacao.service;
 
+import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.UsuarioRepository;
 import com.hcorr.features.autenticacao.dto.request.LoginRequest;
 import com.hcorr.features.autenticacao.dto.response.LoginResponse;
-import com.hcorr.features.autenticacao.entity.Usuario;
-import com.hcorr.features.autenticacao.repository.UsuarioRepository;
 import com.hcorr.shared.exception.CredencialInvalidaException;
 import com.hcorr.shared.security.ServicoDeToken;
 import java.util.List;

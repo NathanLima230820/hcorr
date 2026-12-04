@@ -1,7 +1,7 @@
 package com.hcorr.features.autenticacao.service;
 
-import com.hcorr.features.autenticacao.entity.Usuario;
-import com.hcorr.features.autenticacao.repository.UsuarioRepository;
+import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.UsuarioRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.User;

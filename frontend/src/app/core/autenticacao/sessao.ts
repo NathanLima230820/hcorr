@@ -6,6 +6,7 @@ export interface Credencial {
 export interface Sessao {
   readonly login: string;
   readonly nome: string;
+  readonly perfilAcessoNome: string;
   readonly permissoes: readonly string[];
   readonly token: string;
 }

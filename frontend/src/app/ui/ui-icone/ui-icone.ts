@@ -8,6 +8,7 @@ import {
   faPlus,
   faRotateRight,
   faTrashCan,
+  faUser,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -20,6 +21,7 @@ const DEFINICOES: Record<NomeDoIcone, IconDefinition> = {
   nao: faXmark,
   novo: faPlus,
   sim: faCheck,
+  usuario: faUser,
   visualizar: faEye,
 };
 

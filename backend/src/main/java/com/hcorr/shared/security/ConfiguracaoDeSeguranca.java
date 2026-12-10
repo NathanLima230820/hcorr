@@ -1,5 +1,6 @@
 package com.hcorr.shared.security;
 
+import com.hcorr.shared.config.FiltroDeVersao;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -67,6 +68,7 @@ public class ConfiguracaoDeSeguranca {
         configuracao.setAllowedMethods(List.of(HttpMethod.GET.name(), HttpMethod.POST.name(), HttpMethod.PUT.name(),
                 HttpMethod.DELETE.name(), HttpMethod.OPTIONS.name()));
         configuracao.setAllowedHeaders(List.of("*"));
+        configuracao.setExposedHeaders(List.of(FiltroDeVersao.CABECALHO));
         configuracao.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();

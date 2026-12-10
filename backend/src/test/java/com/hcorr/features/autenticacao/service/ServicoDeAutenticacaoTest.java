@@ -58,6 +58,7 @@ class ServicoDeAutenticacaoTest {
 
         assertThat(resposta.login()).isEqualTo("admin");
         assertThat(resposta.nome()).isEqualTo("Administrador");
+        assertThat(resposta.perfilAcessoNome()).isEqualTo("Vendedor");
         assertThat(resposta.permissoes()).containsExactly("PLANOS:ACESSO", "PLANOS:LEITURA");
         assertThat(resposta.token()).isEqualTo("jwt-de-teste");
     }

@@ -34,6 +34,7 @@ public class ServicoDeAutenticacao {
                 .orElseThrow(() -> new CredencialInvalidaException(CREDENCIAL_INVALIDA));
 
         return new LoginResponse(usuario.getLogin(), usuario.getNome(),
+                usuario.getPerfilAcesso().getNome(),
                 AutoridadesDoPerfil.de(usuario.getPerfilAcesso()),
                 servicoDeToken.gerar(usuario.getLogin(), List.of()));
     }

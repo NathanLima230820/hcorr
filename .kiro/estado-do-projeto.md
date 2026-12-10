@@ -31,8 +31,62 @@
 | 22.2 | Validação e estado | concluída |
 | 23.1 | Cadastro de perfil: checkbox no cabeçalho de cada coluna de permissão | concluída |
 | 23.2 | Validação e estado | concluída |
+| 24.1 | Aba Início fixa, sem fechar, fora do menu lateral | concluída |
+| 24.2 | Login devolve `perfilAcessoNome` | concluída |
+| 24.3 | Menu do usuário: botão de boneco com painel (nome, perfil, versão, Sair) | concluída |
+| 24.4 | Validação e estado | concluída |
+| 25.1 | API: cabeçalho `X-Versao-Api` em toda resposta, exposto no CORS | concluída |
+| 25.2 | Tela: versão e `apiMinima` no `package.json`, comparação semver | concluída |
+| 25.3 | Checagem ao abrir e a cada resposta, com tela de bloqueio | concluída |
+| 25.4 | Painel do usuário com versão da tela e da API | concluída |
+| 25.5 | CHANGELOGs, regra e ritual no steering, seção no README | concluída |
+| 25.6 | Validação e estado | concluída |
 
-Testes hoje: **169 no backend, 197 no frontend**.
+Testes hoje: **171 no backend, 226 no frontend**.
+
+Versões: commit `480dd91` = base `1.0.0` dos dois lados. O próximo commit (Tasks 24 e 25) é
+**API 1.1.0, tela 1.1.0, `apiMinima` 1.1.0**, já gravado no `pom.xml`, no `package.json` e
+nos dois `CHANGELOG.md`.
+
+### O que a Task 25 entregou
+
+- `shared/config/FiltroDeVersao` (`@Order(HIGHEST_PRECEDENCE)`) põe `X-Versao-Api` antes da
+  cadeia, então vale até no 401 e no 403. `setExposedHeaders` no CORS, senão o navegador
+  esconde o cabeçalho do JavaScript.
+- `tsconfig.json` com `resolveJsonModule`; `core/sistema/servico-de-versao.ts` importa
+  `version` e `hcorr` do `package.json`. O bundle leva só os valores, não as dependências.
+- `core/sistema/semver.ts` (`lerSemver`, `compararSemver`, `apiAtende`). Versão que não dá
+  para ler não bloqueia.
+- `interceptorDeVersao` entre o `interceptorDeErro` e o `interceptorDeReautenticacao`: na
+  volta ele vê a resposta crua (com cabeçalho) e repassa sem mexer. O de reautenticação segue
+  o último.
+- `App` chama `carregar()` no construtor (antes do login) e troca tudo por
+  `layout/versao-incompativel` quando `incompativel()`.
+- Testes não fixam número de versão: comparam com o que vem do `package.json`, para não
+  quebrarem a cada versão nova.
+- Ritual do commit gravado em `.kiro/steering/hcorr.md`, seção "Versionamento".
+
+### O que a Task 24 entregou
+
+- `DefinicaoDeAba.fixa` e `Aba.fixa`. O `ServicoDeAbas` põe a aba fixa antes das comuns e o
+  `fechar` a ignora. A barra não mostra `×` nela, e o menu lateral a esconde.
+- O cabeçalho virou um botão redondo com o ícone `usuario` (`aria-label` "Dados do usuário",
+  `aria-expanded`). O clique abre `#painel-do-usuario` (`role="dialog"`) com usuário, perfil,
+  versão e Sair. Fecha com `Esc` (o foco volta ao botão), com clique fora e com o próprio
+  botão. Ao abrir, o foco vai para o Sair. O aviso de expiração segue no cabeçalho.
+- `core/sistema/servico-de-versao.ts` lê `versao` de `/status` uma vez só e guarda num signal.
+  Falha vira "indisponível". Token novo `--z-popover` em `styles.css`.
+- `LoginResponse` ganhou `perfilAcessoNome`, que vai na sessão do frontend. A reautenticação
+  atualiza o valor junto.
+
+### Controle de versão (revisar depois, pedido do usuário)
+
+- Hoje: `pom.xml` `1.0.0` → `hcorr.versao: '@project.version@'` (filtro do Maven no build) →
+  `ServicoDeStatus` → `GET /status` → Início e painel do usuário. Ninguém sobe o número, e ele
+  não diz qual build roda. O `frontend/package.json` está em `0.0.0` e não é usado.
+- O "Perfil: dev" do Início é o perfil do Spring, não o de acesso: pode confundir.
+- Proposta guardada: versão por entrega (subir o `pom.xml` e criar tag git) mais commit e data
+  no build (`git-commit-id` + `build-info` do Spring), por exemplo `1.1.0 (a1b2c3d, 10/12/2026)`.
 
 ### O que a Task 23 entregou
 
@@ -171,7 +225,7 @@ Decisões do usuário (09/12/2026):
 Sessão de 10/12/2026: a Task 21 inteira foi aprovada de uma vez e feita em sequência. A próxima
 feature ainda não foi definida: propor a lista e esperar o aval.
 
-- **Tasks 15 a 23 validadas mas não commitadas.** Os comandos git são do usuário.
+- **Até a Task 23 está no commit `480dd91`. Tasks 24 e 25 validadas mas não commitadas.** Os comandos git são do usuário.
 - A `V6` já rodou na base de dev. A `V7` ainda não rodou no banco de desenvolvimento: se aplicam no próximo
   `spring-boot:run`. Lembrar do `JWT_SECRET` no ambiente, senão a API não sobe.
 - Para o frontend, usar o PATH prefixado com a pasta do Node 22: `nvm use 22` trava nesta máquina.
@@ -330,7 +384,7 @@ a dependência ali.
 - Dois commits em `main`; histórico reescrito uma vez para tirar segredo da branch.
 - O commit `cbee81e` levou as tasks 9, 11, 12, 13 e 14 inteiras, mais o movimento de `Usuario`
   e `UsuarioRepository` para `common/`. A árvore ficou limpa depois dele.
-- **Falta commitar as Tasks 15 a 23** (operadoras, planos, acomodação, máscaras e perfis). Os comandos git são do usuário.
+- **Falta commitar as Tasks 24 e 25** (operadoras, planos, acomodação, máscaras e perfis). Os comandos git são do usuário.
 - `git log -S "<trecho>"` é a forma de checar se um valor sensível está alcançável na branch.
 
 ## Validação

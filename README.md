@@ -107,6 +107,20 @@ pensado para migrar depois para Oracle ou MySQL. `ddl-auto` é `validate`: quem 
 tabela é a migration, nunca o Hibernate. Migration já aplicada não se edita; a correção vem
 em uma migration nova.
 
+## Versões
+
+API e tela têm versões próprias, em `major.minor.patch`:
+
+| Lado | Onde fica | Histórico |
+|---|---|---|
+| API | `backend/pom.xml` (`<version>`) | `backend/CHANGELOG.md` |
+| Tela | `frontend/package.json` (`version`) | `frontend/CHANGELOG.md` |
+
+A tela declara a menor API que aceita em `frontend/package.json` → `hcorr.apiMinima`. Toda
+resposta da API leva a versão no cabeçalho `X-Versao-Api`. Se o major for outro, ou se a API
+for mais velha que a mínima, a tela bloqueia o uso e pede para atualizar a página. As regras
+de quando subir cada número estão em `.kiro/steering/hcorr.md`.
+
 ## Endpoints públicos
 
 | Método | Caminho | Função |

@@ -6,8 +6,8 @@ import { ServicoDeAbas } from './servico-de-abas';
 @Component({ template: '' })
 class ComponenteFalso {}
 
-function definicao(id: string, titulo: string): DefinicaoDeAba {
-  return { carregar: () => Promise.resolve(ComponenteFalso), id, titulo };
+function definicao(id: string, titulo: string, fixa = false): DefinicaoDeAba {
+  return { carregar: () => Promise.resolve(ComponenteFalso), fixa, id, titulo };
 }
 
 describe('ServicoDeAbas', () => {
@@ -107,6 +107,40 @@ describe('ServicoDeAbas', () => {
       'usuarios-editar-9',
     ]);
     expect(servicoDeAbas.idAtivo()).toBe('usuarios-editar-9');
+  });
+
+  it('aba fixa não deve fechar', async () => {
+    await servicoDeAbas.abrir(definicao('inicio', 'Início', true));
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+
+    servicoDeAbas.fechar('inicio');
+
+    expect(servicoDeAbas.abas().map((aba) => aba.id)).toEqual(['inicio', 'clientes']);
+    expect(servicoDeAbas.abas()[0].fixa).toBe(true);
+  });
+
+  it('fechar a última aba comum deve voltar para a fixa', async () => {
+    await servicoDeAbas.abrir(definicao('inicio', 'Início', true));
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+
+    servicoDeAbas.fechar('clientes');
+
+    expect(servicoDeAbas.idAtivo()).toBe('inicio');
+  });
+
+  it('aba fixa deve entrar sempre antes das comuns', async () => {
+    await servicoDeAbas.abrir(definicao('clientes', 'Clientes'));
+    await servicoDeAbas.abrir(definicao('inicio', 'Início', true));
+
+    expect(servicoDeAbas.abas().map((aba) => aba.id)).toEqual(['inicio', 'clientes']);
+  });
+
+  it('fecharTodas deve descartar também a fixa, para o logout', async () => {
+    await servicoDeAbas.abrir(definicao('inicio', 'Início', true));
+
+    servicoDeAbas.fecharTodas();
+
+    expect(servicoDeAbas.abas()).toEqual([]);
   });
 
   it('abrir o mesmo registro duas vezes deve reaproveitar a aba', async () => {

@@ -1,19 +1,57 @@
-<header class="flex h-12 items-center justify-end gap-3 border-b border-slate-200 bg-white px-4">
+<header
+  class="relative flex h-12 items-center justify-end gap-3 border-b border-slate-200 bg-white px-4"
+>
   @if (servicoDeAutenticacao.expiraEmBreve()) {
     <p class="rounded bg-amber-50 px-3 py-1 text-sm text-amber-800" role="status">
       Sua sessão expira em {{ servicoDeAutenticacao.minutosParaExpirar() }} min!
     </p>
   }
 
-  @if (servicoDeAutenticacao.sessao(); as sessao) {
-    <span class="text-sm text-slate-600">{{ sessao.nome }}</span>
-  }
-
   <button
+    #botao
     type="button"
-    class="rounded px-3 py-1 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
-    (click)="sair.emit()"
+    class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+    aria-label="Dados do usuário"
+    title="Dados do usuário"
+    aria-haspopup="dialog"
+    aria-controls="painel-do-usuario"
+    [attr.aria-expanded]="aberto()"
+    (click)="alternar()"
   >
-    Sair
+    <hcorr-ui-icone nome="usuario" />
   </button>
+
+  @if (aberto()) {
+    <div
+      id="painel-do-usuario"
+      role="dialog"
+      aria-label="Dados do usuário"
+      class="absolute top-12 right-4 w-72 rounded-lg border border-slate-200 bg-white p-4 shadow-lg"
+      [style.z-index]="'var(--z-popover)'"
+    >
+      @if (servicoDeAutenticacao.sessao(); as sessao) {
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dt class="text-slate-500">Usuário</dt>
+          <dd class="text-slate-800">{{ sessao.nome }}</dd>
+          <dt class="text-slate-500">Perfil</dt>
+          <dd class="text-slate-800">{{ sessao.perfilAcessoNome }}</dd>
+          <dt class="text-slate-500">Versão Sistema</dt>
+          <dd class="text-slate-800">{{ servicoDeVersao.versaoDoFrontend }}</dd>
+          <dt class="text-slate-500">Versão API</dt>
+          <dd class="text-slate-800">{{ servicoDeVersao.versaoDaApi() ?? 'Consultando...' }}</dd>
+        </dl>
+      }
+
+      <div class="mt-4 flex justify-end border-t border-slate-200 pt-3">
+        <button
+          #botaoSair
+          type="button"
+          class="rounded px-3 py-1 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          (click)="aoSair()"
+        >
+          Sair
+        </button>
+      </div>
+    </div>
+  }
 </header>

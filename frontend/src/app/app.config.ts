@@ -11,6 +11,7 @@ import { interceptorDaApi } from './core/http/interceptor-da-api';
 import { interceptorDeErro } from './core/http/interceptor-de-erro';
 import { interceptorDeReautenticacao } from './core/http/interceptor-de-reautenticacao';
 import { interceptorDeToken } from './core/http/interceptor-de-token';
+import { interceptorDeVersao } from './core/http/interceptor-de-versao';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,6 +21,7 @@ export const appConfig: ApplicationConfig = {
         interceptorDeToken,
         interceptorDaApi,
         interceptorDeErro,
+        interceptorDeVersao,
         interceptorDeReautenticacao,
       ]),
     ),

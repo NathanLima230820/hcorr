@@ -44,6 +44,8 @@ npm start          # dev server
 - Componente de aba é carregado sob demanda com `@defer` ou `import()` dinâmico, para o
   bundle inicial não levar todas as features.
 - A aba guarda o próprio estado enquanto estiver aberta; fechar a aba descarta o estado.
+- Aba com `fixa: true` no catálogo (hoje só o Início) fica sempre à esquerda, não tem `×`, não
+  fecha e não aparece no menu lateral. Ela abre no login e só sai no logout (`fecharTodas`).
 
 ## TypeScript
 
@@ -178,4 +180,5 @@ npm start          # dev server
   case-sensitive.
 - Sem comentários em TS, HTML e CSS.
 - Texto de UI em pt-br.
-- Z-index por token CSS (`--z-modal`, `--z-dialog`, `--z-toast`), nunca número solto.
+- Z-index por token CSS (`--z-popover`, `--z-modal`, `--z-dialog`, `--z-toast`), nunca número
+  solto.

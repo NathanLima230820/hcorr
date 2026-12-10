@@ -15,7 +15,9 @@ export class MenuLateral {
 
   protected readonly catalogo = computed(() =>
     CATALOGO_DE_ABAS.filter(
-      (definicao) => !definicao.menu || this.servicoDePermissoes.pode(definicao.menu, 'ACESSO'),
+      (definicao) =>
+        !definicao.fixa &&
+        (!definicao.menu || this.servicoDePermissoes.pode(definicao.menu, 'ACESSO')),
     ),
   );
 

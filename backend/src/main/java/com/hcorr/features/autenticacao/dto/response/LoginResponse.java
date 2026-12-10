@@ -5,6 +5,7 @@ import java.util.List;
 public record LoginResponse(
         String login,
         String nome,
+        String perfilAcessoNome,
         List<String> permissoes,
         String token) {
 }

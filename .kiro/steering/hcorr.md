@@ -68,6 +68,37 @@ Quando uma task parecer exigir remoção, parar, mostrar o que sairia e esperar 
   - `ddl-auto: validate`. Quem cria e altera tabela é a migration, não o Hibernate.
 - Migration já aplicada NÃO se edita: corrigir com uma nova migration.
 
+## Versionamento (regra do usuário)
+
+Duas versões independentes em `major.minor.patch`:
+
+- API: `backend/pom.xml` → `<version>`. Sai em `GET /status` e no cabeçalho `X-Versao-Api`.
+- Tela: `frontend/package.json` → `version`, mais `hcorr.apiMinima`, a menor API que a tela
+  aceita.
+
+A tela aceita a API quando o major é o mesmo de `apiMinima` e a API é igual ou mais nova.
+Fora disso, a tela bloqueia o uso com a mensagem de versão incompatível.
+
+| Tipo | API | Tela |
+|---|---|---|
+| MAJOR | quebra o contrato: tira ou renomeia endpoint ou campo, muda tipo, cria campo obrigatório na entrada | passa a exigir um major novo da API |
+| MINOR | endpoint ou campo opcional novo, feature nova, migration compatível | tela ou feature nova |
+| PATCH | correção sem mudar contrato | correção ou ajuste visual |
+
+Quando a tela passa a usar algo novo da API, `apiMinima` sobe para a versão da API que trouxe
+aquilo. Major novo da API exige `apiMinima` no mesmo major.
+
+**Ritual antes de todo commit** (o commit é do usuário):
+
+1. Quando o usuário disser que vai commitar, ler `git status` e `git diff` e separar o que
+   mudou na API e na tela.
+2. Mostrar uma tabela: lado, versão atual, versão proposta, tipo e motivo, mais o
+   `apiMinima`. Lado sem mudança fica igual.
+3. Esperar o usuário confirmar ou trocar o tipo.
+4. Só então atualizar `pom.xml`, `package.json` e os `CHANGELOG.md` (`backend/` e
+   `frontend/`), e rodar a validação.
+5. Sugerir as tags `api-vX.Y.Z` e `front-vX.Y.Z`. Tag é comando do usuário.
+
 ## Regras invioláveis
 
 - SEM comentários em código (Java, TS, HTML, CSS). Arquivos `.md` podem ter texto.

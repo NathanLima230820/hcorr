@@ -76,6 +76,33 @@ class SegurancaIntegracaoTest {
     }
 
     @Test
+    void todaRespostaDeveLevarAVersaoDaApiNoCabecalho() {
+        ResponseEntity<String> publica = requisicao("/api/status", null);
+        ResponseEntity<String> negada = requisicao("/api/clientes", null);
+
+        String versao = publica.getHeaders().getFirst("X-Versao-Api");
+        assertThat(versao).matches("\\d+\\.\\d+\\.\\d+");
+        assertThat(publica.getBody()).contains("\"versao\":\"" + versao + "\"");
+        assertThat(negada.getStatusCode().value()).isEqualTo(401);
+        assertThat(negada.getHeaders().getFirst("X-Versao-Api")).isEqualTo(versao);
+    }
+
+    @Test
+    void corsDeveExporOCabecalhoDaVersaoParaOFrontend() {
+        ResponseEntity<String> resposta = RestClient.create("http://localhost:" + porta)
+                .get()
+                .uri("/api/status")
+                .header(HttpHeaders.ORIGIN, "http://localhost:4200")
+                .retrieve()
+                .onStatus(status -> true, (requisicao, corpo) -> {
+                })
+                .toEntity(String.class);
+
+        assertThat(resposta.getHeaders().getFirst(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS))
+                .contains("X-Versao-Api");
+    }
+
+    @Test
     void statusDeveSerPublicoESairSemToken() {
         ResponseEntity<String> resposta = requisicao("/api/status", null);
 

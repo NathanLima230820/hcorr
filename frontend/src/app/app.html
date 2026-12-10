@@ -1,4 +1,6 @@
-@if (servicoDeAutenticacao.estaAutenticado()) {
+@if (servicoDeVersao.incompativel()) {
+  <hcorr-versao-incompativel />
+} @else if (servicoDeAutenticacao.estaAutenticado()) {
   <div class="flex h-screen bg-slate-100 text-slate-800">
     <hcorr-menu-lateral />
 

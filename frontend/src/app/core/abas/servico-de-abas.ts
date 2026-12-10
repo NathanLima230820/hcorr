@@ -28,10 +28,22 @@ export class ServicoDeAbas {
       return;
     }
 
-    this.abasAbertas.update((abas) => [
-      ...abas,
-      { componente, dados: abertura?.dados, id, titulo: abertura?.titulo ?? definicao.titulo },
-    ]);
+    const aba: Aba = {
+      componente,
+      dados: abertura?.dados,
+      fixa: definicao.fixa === true && id === definicao.id,
+      id,
+      titulo: abertura?.titulo ?? definicao.titulo,
+    };
+
+    this.abasAbertas.update((abas) => {
+      if (!aba.fixa) {
+        return [...abas, aba];
+      }
+      const fixas = abas.filter((existente) => existente.fixa);
+      const demais = abas.filter((existente) => !existente.fixa);
+      return [...fixas, aba, ...demais];
+    });
     this.idDaAbaAtiva.set(id);
   }
 
@@ -44,7 +56,7 @@ export class ServicoDeAbas {
   fechar(id: string): void {
     const abas = this.abasAbertas();
     const indice = abas.findIndex((aba) => aba.id === id);
-    if (indice < 0) {
+    if (indice < 0 || abas[indice].fixa) {
       return;
     }
 

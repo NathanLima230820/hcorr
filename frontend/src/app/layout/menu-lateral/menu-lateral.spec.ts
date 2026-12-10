@@ -29,10 +29,10 @@ describe('MenuLateral', () => {
     );
   }
 
-  it('deve mostrar só o Início e os menus com acesso', async () => {
+  it('deve mostrar só os menus com acesso e nunca o Início', async () => {
     const elemento = await montarCom(['PLANOS:ACESSO', 'USUARIOS:LEITURA']);
 
-    expect(itens(elemento)).toEqual(['Início', 'Planos']);
+    expect(itens(elemento)).toEqual(['Planos']);
   });
 
   it('com todos os acessos deve mostrar todos os menus', async () => {
@@ -43,12 +43,6 @@ describe('MenuLateral', () => {
       'USUARIOS:ACESSO',
     ]);
 
-    expect(itens(elemento)).toEqual([
-      'Início',
-      'Operadoras',
-      'Perfis de acesso',
-      'Planos',
-      'Usuários',
-    ]);
+    expect(itens(elemento)).toEqual(['Operadoras', 'Perfis de acesso', 'Planos', 'Usuários']);
   });
 });

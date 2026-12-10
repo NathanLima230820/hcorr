@@ -42,12 +42,14 @@ class AutenticacaoControllerTest {
     @Test
     void deveDevolverTokenQuandoACredencialEValida() throws Exception {
         given(servicoDeAutenticacao.login(new LoginRequest("admin", "admin")))
-                .willReturn(new LoginResponse("admin", "Administrador", List.of("PLANOS:ACESSO"), "jwt-de-teste"));
+                .willReturn(new LoginResponse("admin", "Administrador", "Administrador", List.of("PLANOS:ACESSO"),
+                        "jwt-de-teste"));
 
         mockMvc.perform(requisicao("admin", "admin"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.login").value("admin"))
                 .andExpect(jsonPath("$.nome").value("Administrador"))
+                .andExpect(jsonPath("$.perfilAcessoNome").value("Administrador"))
                 .andExpect(jsonPath("$.permissoes[0]").value("PLANOS:ACESSO"))
                 .andExpect(jsonPath("$.token").value("jwt-de-teste"));
     }

@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { App } from './app';
 import { ServicoDeAbas } from './core/abas/servico-de-abas';
+import { ServicoDeVersao } from './core/sistema/servico-de-versao';
 
 const SESSAO = { login: 'admin', nome: 'Administrador', permissoes: [], token: 'jwt-de-teste' };
 const SELETOR_DO_MENU = 'nav[aria-label="Menu principal"]';
@@ -55,6 +56,33 @@ describe('App', () => {
     await aguardar(fixture, () => elemento.querySelector(SELETOR_DO_MENU) !== null);
   }
 
+  it('API de outro major deve bloquear com a tela de versão incompatível', async () => {
+    const fixture = TestBed.createComponent(App);
+    const servicoDeVersao = TestBed.inject(ServicoDeVersao);
+    await fixture.whenStable();
+
+    controlador.expectOne('/status').flush({ versao: `${servicoDeVersao.majorExigido + 1}.0.0` });
+    await fixture.whenStable();
+
+    const elemento = fixture.nativeElement as HTMLElement;
+    expect(elemento.querySelector('[role="alert"]')?.textContent).toContain('Versão incompatível');
+    expect(elemento.textContent).toContain(`Esta tela (${servicoDeVersao.versaoDoFrontend})`);
+    expect(elemento.querySelector('label[for="senha"]')).toBeNull();
+  });
+
+  it('API compatível não deve bloquear o login', async () => {
+    const fixture = TestBed.createComponent(App);
+    const servicoDeVersao = TestBed.inject(ServicoDeVersao);
+    await fixture.whenStable();
+
+    controlador.expectOne('/status').flush({ versao: servicoDeVersao.apiMinima });
+    await fixture.whenStable();
+
+    const elemento = fixture.nativeElement as HTMLElement;
+    expect(elemento.textContent).not.toContain('Versão incompatível');
+    expect(elemento.querySelector('label[for="senha"]')).toBeTruthy();
+  });
+
   it('sem sessão deve mostrar a tela de login e nenhuma aba', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
@@ -65,14 +93,14 @@ describe('App', () => {
     expect(elemento.querySelector('nav[aria-label="Abas abertas"]')).toBeNull();
   });
 
-  it('após autenticar deve mostrar o menu e o nome do usuário no cabeçalho', async () => {
+  it('após autenticar deve mostrar o menu e o botão do usuário no cabeçalho', async () => {
     const fixture = TestBed.createComponent(App);
     await autenticarPelaTela(fixture);
 
     const elemento = fixture.nativeElement as HTMLElement;
     expect(elemento.querySelector('label[for="senha"]')).toBeNull();
     expect(elemento.querySelector(SELETOR_DO_MENU)).toBeTruthy();
-    expect(elemento.querySelector('header')?.textContent).toContain('Administrador');
+    expect(elemento.querySelector('header button[aria-label="Dados do usuário"]')).toBeTruthy();
   });
 
   it('deve abrir a aba Início logo após autenticar', async () => {
@@ -87,6 +115,8 @@ describe('App', () => {
       'Início',
     );
     expect(elemento.querySelector('main')?.textContent).toContain('CRM para corretoras');
+    expect(elemento.querySelector('button[aria-label="Fechar aba Início"]')).toBeNull();
+    expect(elemento.querySelector(SELETOR_DO_MENU)?.textContent).not.toContain('Início');
   });
 
   it('sair deve voltar para o login e descartar as abas abertas', async () => {
@@ -97,7 +127,10 @@ describe('App', () => {
     await aguardar(fixture, () => servicoDeAbas.abas().length === 1);
 
     const elemento = fixture.nativeElement as HTMLElement;
-    const botaoSair = [...elemento.querySelectorAll('header button')].find((botao) =>
+    (elemento.querySelector('button[aria-label="Dados do usuário"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    const botaoSair = [...elemento.querySelectorAll('#painel-do-usuario button')].find((botao) =>
       botao.textContent?.includes('Sair'),
     ) as HTMLButtonElement;
     botaoSair.click();

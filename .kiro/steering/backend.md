@@ -102,6 +102,21 @@ cd backend
 - CORS declarado na config de segurança para a origem do frontend, não espalhado em
   `@CrossOrigin`.
 
+### Permissões (perfis de acesso)
+
+- O `FiltroJwt` lê do banco, a cada requisição, o usuário e o perfil dele
+  (`FonteDeAutoridades`). Usuário inativo ou inexistente vira 401; mudar um perfil vale na hora.
+- Autoridade no formato `MENU:OPERACAO` (`PLANOS:INCLUSAO`), mais `MENU:ACESSO` quando qualquer
+  uma das quatro está marcada. O perfil `administrador` recebe todas, sem linhas de permissão.
+- **Todo endpoint de feature leva `@PreAuthorize`**, sem exceção:
+  `listar` → `hasAuthority('X:ACESSO')`; `editar` → `hasAnyAuthority('X:LEITURA', 'X:ALTERACAO')`;
+  `criar` → `X:INCLUSAO`; `atualizar` → `X:ALTERACAO`; `excluir` → `X:EXCLUSAO`. Endpoint de
+  seleção (`/selecao`) libera o `ACESSO` de quem usa o combo.
+- Menu novo: valor novo no `enum Menu`, migration que amplia o `ck_permissao_menu`, e o
+  `@PreAuthorize` no controller. O Administrador já ganha o menu sozinho.
+- `@WebMvcTest` não carrega a segurança de método: o 403 de cada regra é testado em
+  `PermissaoIntegracaoTest`, com usuário e perfil de verdade.
+
 ## Configuração
 
 - `application.yml` com o que é comum; `application-dev.yml` (H2 em arquivo, console

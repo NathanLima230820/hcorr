@@ -3,7 +3,14 @@ import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { Pagina } from '../../../core/http/pagina';
-import { FiltroDeUsuarios, Usuario, UsuarioRequisicao } from '../models/usuario';
+import {
+  FiltroDeUsuarios,
+  PerfilDaSelecao,
+  Usuario,
+  UsuarioEdicao,
+  UsuarioRequisicao,
+  UsuarioSalvo,
+} from '../models/usuario';
 
 export const TAMANHO_DA_PAGINA = 100;
 
@@ -26,16 +33,20 @@ export class ServicoDeUsuarios {
     return this.httpClient.get<Pagina<Usuario>>('/usuarios', { params: parametros });
   }
 
-  editar(id: number): Observable<Usuario> {
-    return this.httpClient.get<Usuario>(`/usuarios/${id}/editar`);
+  perfis(): Observable<PerfilDaSelecao[]> {
+    return this.httpClient.get<PerfilDaSelecao[]>('/perfis-acesso/selecao');
   }
 
-  criar(requisicao: UsuarioRequisicao): Observable<Usuario> {
-    return this.httpClient.post<Usuario>('/usuarios', requisicao);
+  editar(id: number): Observable<UsuarioEdicao> {
+    return this.httpClient.get<UsuarioEdicao>(`/usuarios/${id}/editar`);
   }
 
-  atualizar(id: number, requisicao: UsuarioRequisicao): Observable<Usuario> {
-    return this.httpClient.put<Usuario>(`/usuarios/${id}`, requisicao);
+  criar(requisicao: UsuarioRequisicao): Observable<UsuarioSalvo> {
+    return this.httpClient.post<UsuarioSalvo>('/usuarios', requisicao);
+  }
+
+  atualizar(id: number, requisicao: UsuarioRequisicao): Observable<UsuarioSalvo> {
+    return this.httpClient.put<UsuarioSalvo>(`/usuarios/${id}`, requisicao);
   }
 
   excluir(id: number): Observable<void> {

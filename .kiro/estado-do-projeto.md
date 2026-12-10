@@ -1,6 +1,6 @@
 # HCorr — estado do projeto
 
-Última atualização: 03/12/2026, ao fim da Task 14.
+Última atualização: 10/12/2026, ao fim da Task 21 (perfis de acesso).
 
 ## Onde paramos
 
@@ -12,9 +12,212 @@
 | 12 | `ui-table` com rolagem infinita, `ui-dialog`, abas com parâmetro, steering | concluída |
 | 13 | Feature de usuários no frontend: listagem, cadastro e edição | concluída |
 | 14 | Padrão visual de listagem, ícones e grid com colunas de ação | concluída |
-| — | Próxima feature de negócio (a definir com o usuário) | aguarda definição |
+| 15 | Backend de operadoras: tabela, CRUD completo e endpoint de seleção | concluída |
+| 16 | Frontend de operadoras: listagem e cadastro | concluída |
+| 17 | Backend de planos: tabela com `operadora_id`, FK, índice e guarda de exclusão | concluída |
+| 18 | Frontend de planos: listagem e cadastro com combo de operadora | concluída |
+| 19 | Acomodação do plano (enfermaria ou apartamento): banco, backend, cadastro e grid | concluída |
+| 20 | Máscara de CPF e CNPJ nas telas de cadastro, enquanto digita | concluída |
+| 21.1 | Perfis: migration `V6`, entidades, enum `Menu`, perfil Administrador | concluída |
+| 21.2 | Perfis: CRUD no backend com guardas | concluída |
+| 21.3 | Usuário com perfil no backend | concluída |
+| 21.4 | Aplicar permissões em todos os endpoints | concluída |
+| 21.5 | Frontend: sessão com permissões e menu lateral filtrado | concluída |
+| 21.6 | Frontend: tela de perfis (listagem e cadastro com checkboxes) | concluída |
+| 21.7 | Frontend: combo de perfil no cadastro de usuário | concluída |
+| 21.8 | Frontend: botões e cadastro só leitura por permissão, em todas as telas | concluída |
+| 21.9 | Validação, steering e estado | concluída |
+| 22.1 | Migration `V7`: perfil "Sem acesso" e usuários comuns fora do Administrador | concluída |
+| 22.2 | Validação e estado | concluída |
+| 23.1 | Cadastro de perfil: checkbox no cabeçalho de cada coluna de permissão | concluída |
+| 23.2 | Validação e estado | concluída |
 
-Testes hoje: **58 no backend, 115 no frontend**.
+Testes hoje: **169 no backend, 197 no frontend**.
+
+### O que a Task 23 entregou
+
+- No cadastro de perfil, cada coluna (Leitura, Inclusão, Alteração, Exclusão) tem um checkbox
+  no cabeçalho, com `id` `coluna-<operacao>` e `aria-label` "<Coluna> em todos os menus".
+- O estado vem do `computed` `resumoDasColunas`: todas marcadas → marcado; algumas →
+  `indeterminate`; nenhuma → vazio. O clique usa o `checked` nativo depois do clique, então
+  meio marcado ou vazio marca todas, e marcado desmarca todas.
+- Fica dentro do `fieldset` do formulário, então trava junto na tela só leitura.
+- Só frontend. Backend sem mudança.
+
+### O que a Task 22 corrigiu
+
+- **Erro da `V6`**: o `UPDATE` pôs todos os usuários existentes no Administrador, e só o `admin`
+  devia estar lá. Na base de dev, `afarias` e `nlima` ficaram sem poder trocar de perfil nem
+  ser excluídos.
+- A `V6` já tinha rodado, então a correção é a `V7`: cria o perfil "Sem acesso" (ativo, os 4
+  menus desmarcados) e move para ele todo usuário com login diferente de `admin`.
+- A `V7` usa o login `admin` fixo. Se `HCORR_ADMIN_LOGIN` mudar, o admin real também iria para
+  "Sem acesso".
+- O teste cobre o perfil criado pela `V7`. O `UPDATE` não tem teste automático: no banco de
+  teste a migration roda antes de existir usuário.
+- Lição: migration que mexe em dado existente precisa de filtro explícito e de conferência
+  contra a base de dev antes de entregar.
+
+### O que a Task 21 entregou
+
+- Backend: `common/entity` ganhou `Menu`, `PerfilAcesso` e `PerfilAcessoPermissao`;
+  `common/repository/PerfilAcessoRepository`. Feature `features/perfisacesso` em
+  `/perfis-acesso`. `shared/security/FonteDeAutoridades` (interface) implementada por
+  `FonteDeAutoridadesDoBanco` em `features/autenticacao`, com `AutoridadesDoPerfil` montando as
+  autoridades. O login devolve `permissoes`.
+- Guardas novas: usuário do Administrador não pode ser excluído nem inativado; ninguém entra no
+  Administrador pela tela; perfil inativo não entra em usuário novo nem em troca de perfil;
+  perfil com usuário não pode ser excluído; nome de perfil único sem diferença de maiúsculas.
+- Edição de usuário devolve `administrador`, `perfilAcessoId` e `perfilAcessoNome` (os dois
+  últimos nulos para o admin). O admin não vê combo de perfil nem o checkbox Ativo.
+- Frontend: `core/permissoes` (`Menu`, `Operacao`, `MENUS`, `ServicoDePermissoes`),
+  `shared/listagem/acoes-por-permissao`, ícone `visualizar` (olho), feature
+  `features/perfis-acesso` com a tabela de 16 checkboxes, e as quatro telas com permissão.
+- **`@WebMvcTest` não aplica `@PreAuthorize`**: os testes de controller seguem com
+  `@WithMockUser` simples, e quem prova o 403 é `PermissaoIntegracaoTest`.
+- **Script PowerShell longo foi barrado por uma regra de segurança do Kiro Crew** (falso positivo
+  de git/ssh). Edição em lote passou a ser feita arquivo a arquivo pelo editor.
+
+### Task 21 — perfis de acesso (desenho e decisões)
+
+Pedido do usuário: tela padrão de perfis com nome e uma tabela (menu + checkboxes Leitura,
+Inclusão, Alteração, Exclusão), perfil no cadastro de usuário, e validação em todos os menus.
+
+| Permissão | Menu e grid | Abrir edição | Salvar edição | Abrir novo | Excluir |
+|---|---|---|---|---|---|
+| Leitura | sim | sim, só com "Fechar" | não | não | não |
+| Inclusão | sim | não | não | sim | não |
+| Alteração | sim | sim | sim | não | não |
+| Exclusão | sim | não | não | não | sim |
+
+Desenho proposto:
+
+- **Menus fixos no código**, `enum Menu` em `common/entity` (`OPERADORAS`, `PLANOS`, `USUARIOS`,
+  `PERFIS_ACESSO`). Todo menu novo já exige código, então tabela de menus não traz ganho.
+  Gravado como `VARCHAR`, igual à `Acomodacao`. "Início" não tem permissão.
+- **Tabelas** (`V6`): `perfil_acesso` (id, nome único, ativo, administrador) e `perfil_acesso_permissao`
+  (perfil, menu, quatro `BOOLEAN`, único por perfil + menu). `usuario.perfil_acesso_id` com FK.
+  Um perfil por usuário.
+- **Perfil Administrador** criado pela própria migration, com tudo marcado, e todos os
+  usuários atuais ligados a ele. Não pode ser alterado nem excluído: é a trava contra todo
+  mundo perder acesso, como a guarda do último usuário ativo.
+- **Backend é a autoridade.** O `FiltroJwt` lê do banco, a cada requisição, o usuário e as
+  permissões do perfil, numa consulta com `join fetch`. Mudar um perfil vale na hora, e de
+  quebra resolve a pendência do usuário inativo que seguia logado por 8h. Se pesar, entra
+  cache depois.
+- Autoridades no formato `MENU:OPERACAO` (`PLANOS:INCLUSAO`), mais `MENU:ACESSO` quando
+  qualquer uma das quatro está marcada. `@EnableMethodSecurity` + `@PreAuthorize` em cada
+  método: `listar` → `ACESSO`, `editar` → `LEITURA` ou `ALTERACAO`, `criar` → `INCLUSAO`,
+  `atualizar` → `ALTERACAO`, `excluir` → `EXCLUSAO`. O 403 já volta com "Você não tem
+  permissão para esta operação!".
+- Endpoints de seleção (`/operadoras/selecao`, `/perfis-acesso/selecao`) liberados para quem
+  tem acesso à tela que usa o combo.
+- **Frontend só esconde.** O login devolve as permissões; um serviço em `core/` responde
+  `pode(menu, operacao)`. Menu lateral filtra, Novo/Editar/Excluir somem conforme a
+  permissão, e a edição sem Alteração abre com os campos desabilitados e só "Fechar".
+- Tabela de checkboxes do cadastro de perfil: tabela HTML própria no componente, com o mesmo
+  visual do `ui-table`. O `ui-table` só mostra texto e ícone, e virar editável não compensa.
+
+Decisões do usuário (09/12/2026):
+
+- **Perfil inativo**: some do combo e o usuário ligado a ele perde os acessos (fica só Início).
+- **`usuario.perfil_acesso_id` obrigatório também no banco.** Forma portável: `ADD COLUMN
+  perfil_acesso_id BIGINT DEFAULT 0 NOT NULL`, `UPDATE` para o Administrador, e só então a FK.
+  O default 0 fica, mas a FK recusa qualquer insert que dependa dele. Tirar o default exigiria
+  sintaxe de cada banco.
+- **Perfil Administrador oculto**: criado pela `V6`, ligado ao usuário admin (e a todos os
+  usuários que já existem). Não aparece na listagem, no combo nem em `editar` (404). Não pode
+  ser alterado nem excluído.
+- **Administrador vale para todos os menus pela coluna `administrador BOOLEAN`**, não por
+  linhas em `perfil_acesso_permissao`. O filtro dá todas as autoridades a esse perfil, então
+  menu novo entra nele sem migration.
+- No cadastro de usuário, quem está no Administrador não mostra o combo de perfil e mantém o
+  perfil ao salvar. Ninguém pode ser colocado no Administrador pela tela (400).
+- Aprovado em 10/12: usuário do Administrador não pode ser excluído nem inativado.
+- Aprovado em 10/12: permissão lida do banco a cada requisição.
+
+### O que a Task 20 entregou
+
+- `shared/formatadores/mascara.ts` com `mascarar`, base de `mascararCpf` (em `cpf.ts`) e
+  `mascararCnpj` (em `cnpj.ts`). Pontuam aos poucos, tiram o que não é dígito e cortam no
+  tamanho certo. `formatarCpf`/`formatarCnpj` seguem para a grid.
+- CPF (usuário) e CNPJ (operadora) **não usam `[formField]`**: `[value]` + `(input)`. O
+  handler grava o valor mascarado direto no `input.value` e no signal. Só o binding não
+  basta: se a máscara devolve o mesmo valor de antes (digitar uma letra), o Angular não
+  reescreve o DOM e a letra fica na tela.
+- `maxlength` 14 no CPF e 18 no CNPJ. As dicas "Somente os 11 dígitos..." e "Com ou sem
+  pontuação." saíram, porque a máscara já mostra o formato.
+- O envio segue só com os dígitos (`somenteDigitos`). Backend sem mudança.
+
+### O que a Task 19 entregou
+
+- O usuário pediu duas colunas `INTEGER` 0/1. Ficou **uma coluna** `acomodacao VARCHAR(20)`,
+  aprovada por ele: com duas colunas o banco aceitaria as duas marcadas ou nenhuma, e a regra
+  do projeto proíbe flag numérica.
+- Migration `V5`: `ADD COLUMN ... DEFAULT 'ENFERMARIA' NOT NULL` (planos antigos viram
+  enfermaria) e `ck_plano_acomodacao` com os dois valores.
+- `common/entity/Acomodacao` (`APARTAMENTO`, `ENFERMARIA`), gravado com
+  `@Enumerated(EnumType.STRING)`. Nunca `ORDINAL`: reordenar o enum trocaria os dados.
+- `PlanoRequest` com `@NotNull` ("selecione a acomodação"). Valor fora do enum cai no
+  `HttpMessageNotReadableException` e responde 400.
+- Cadastro: dois botões radiais num `fieldset` com `legend`, `name="acomodacao"`. Plano novo
+  começa sem nada marcado. Igual ao combo de operadora, **sem `[formField]`**: `[checked]` e
+  `(change)`, com o campo no schema só para o obrigatório.
+- Rótulos em `ROTULO_DA_ACOMODACAO` no `models/plano.ts`, usados no cadastro e na coluna
+  "Acomodação" da grid.
+
+### Onde retomar na próxima sessão
+
+Sessão de 10/12/2026: a Task 21 inteira foi aprovada de uma vez e feita em sequência. A próxima
+feature ainda não foi definida: propor a lista e esperar o aval.
+
+- **Tasks 15 a 23 validadas mas não commitadas.** Os comandos git são do usuário.
+- A `V6` já rodou na base de dev. A `V7` ainda não rodou no banco de desenvolvimento: se aplicam no próximo
+  `spring-boot:run`. Lembrar do `JWT_SECRET` no ambiente, senão a API não sobe.
+- Para o frontend, usar o PATH prefixado com a pasta do Node 22: `nvm use 22` trava nesta máquina.
+
+### O que as Tasks 16 a 18 entregaram
+
+- `shared/formatadores/cnpj.ts` com `formatarCnpj`. O `somenteDigitos` segue em `cpf.ts`.
+- `features/operadoras/` e `features/planos/` no padrão de listagem da Task 14, registradas no
+  `catalogo-de-abas` (Início, Operadoras, Planos, Usuários).
+- Migration `V4`: tabela `plano` com `uk_plano_codigo_ans`, `fk_plano_operadora` e o índice
+  `ix_plano_operadora`. `Plano` e `PlanoRepository` nasceram em `common/`, porque a feature de
+  operadoras conta planos na guarda de exclusão.
+- **Guarda de exclusão de operadora**: com plano vinculado, o service responde 400 com
+  "Não é possível excluir: a operadora tem planos vinculados!". A FK no banco é a segunda trava.
+- `/planos`: listar (busca por nome do plano, código na ANS ou nome da operadora), `{id}/editar`
+  com `join fetch` na operadora, criar, atualizar, excluir. A listagem usa `join fetch` com
+  `countQuery` separada, senão a paginação conta errado.
+- **Operadora inativa**: não entra em plano novo nem em troca de operadora. Um plano que já é de
+  operadora inativa salva normalmente se a operadora não mudar. No combo, ela aparece como
+  "Nome (inativa)", porque `/operadoras/selecao` só traz as ativas.
+- **O combo de operadora não usa `[formField]`.** Opções em `@for` nascem depois do `value` do
+  `select`, e o valor se perdia. A seleção vai por `[selected]` em cada `option` e `(change)`,
+  e o campo continua no schema para a crítica de obrigatório.
+- A tela de planos chama `/operadoras/selecao` pelo próprio `ServicoDePlanos`: feature não
+  importa de feature.
+- Teste de FK no `@DataJpaTest` precisa de `deleteAllByIdInBatch`: o `delete` comum é barrado
+  pelo próprio Hibernate (`TransientPropertyValueException`) antes de chegar no banco.
+
+### O que a Task 15 entregou
+
+Backend da feature de operadoras, primeira entidade de negócio do CRM.
+
+- Migration `V3`: tabela `operadora` com `uk_operadora_cnpj` e `uk_operadora_codigo_ans`.
+- `Operadora` e `OperadoraRepository` nasceram direto em `common/`, não dentro da feature.
+  Motivo: `planos` referencia operadora e a guarda de exclusão vai precisar contar planos, e
+  feature não importa de feature. Mesma razão que levou `Usuario` para lá.
+- CRUD completo em `/operadoras`, mais `GET /operadoras/selecao`, que devolve só id e nome das
+  ativas ordenadas por nome. É o que alimenta o combo da tela de planos, sem a tela de planos
+  importar nada da feature de operadoras.
+- **CNPJ guardado só com os 14 dígitos**, validado com `@CNPJ` do Hibernate Validator, que
+  confere dígito verificador. O service limpa a pontuação antes de gravar, igual ao CPF.
+- **Código na ANS** é `VARCHAR(10)`, obrigatório, único e só dígitos (`@Pattern`).
+- A busca da listagem cobre nome, CNPJ e código na ANS, no mesmo formato da de usuários.
+- A guarda de exclusão de operadora com planos vinculados entrou na Task 17.
+- CNPJs válidos usados nos testes: `11222333000181`, `19131243000197`, `12345678000195`.
+  Precisam passar no dígito verificador, então não serve qualquer sequência.
 
 ### O que a Task 14 entregou
 
@@ -81,9 +284,9 @@ a dependência ali.
 - **Senha e CPF são criticados à mão no cadastro**, não pelo schema, porque as duas regras são
   condicionais (senha depende de criar ou de "alterar senha"; CPF só vale se preenchido). O
   schema cuida de nome e login. O backend é a autoridade de qualquer forma.
-- **A coluna de ações é uma só**, com os dois botões lado a lado, em vez de duas colunas
-  separadas como pedido originalmente. Mudar exige o conceito de "coluna de template" no
-  `ui-table`.
+- **Cada ação é uma coluna própria**, com cabeçalho próprio (`Editar`, `Excluir`), declarada em
+  `acoes`. Na Task 13 era uma coluna só com os dois botões lado a lado; a Task 14 separou, e é
+  essa a forma válida hoje, travada por teste no `ui-table`.
 
 ## Sessão no frontend
 
@@ -115,18 +318,19 @@ a dependência ali.
   resolve: reiniciar a IDE, ou definir em Run > Edit Configurations > Environment variables.
 - Testes NÃO precisam da variável: o perfil `test` tem segredo próprio em `application-test.yml`.
 - Java: o IntelliJ roda com JDK 25, o Maven usa o 21 e o projeto declara 21. Vale alinhar a IDE.
-- Node 22.23.3 (`nvm use 22`); a 14.21.3 da máquina não roda Angular 22.
+- Node 22.23.3; a 14.21.3 da máquina não roda Angular 22. **`nvm use 22` travou nesta máquina**
+  (pede elevação e nunca retorna): prefixar o PATH com
+  `C:\Users\Lenovo\AppData\Roaming\nvm\v22.23.3` resolve e o build roda.
 - **PowerShell 5.1**, não 7.
 - Versões: Spring Boot 4.2.0, Angular 22.3.0, Tailwind 4.1, Vitest 5, Maven 3.9.11, Git 2.52.
 
 ## Repositório
 
 - `https://github.com/NathanLima230820/hcorr.git`, branch `main`, **público**.
-- Um único commit até agora; histórico reescrito uma vez para tirar segredo da branch.
-- **Há muito para commitar**: tasks 9, 11, 12, 13 e 14 inteiras, mais o movimento de `Usuario` e
-  `UsuarioRepository` para `common/` (3 arquivos removidos do lugar antigo, autorizado). No
-  último levantamento: 19 modificados, 23 novos, 3 removidos, sem nenhum build, log ou banco.
-  Os comandos git são do usuário.
+- Dois commits em `main`; histórico reescrito uma vez para tirar segredo da branch.
+- O commit `cbee81e` levou as tasks 9, 11, 12, 13 e 14 inteiras, mais o movimento de `Usuario`
+  e `UsuarioRepository` para `common/`. A árvore ficou limpa depois dele.
+- **Falta commitar as Tasks 15 a 23** (operadoras, planos, acomodação, máscaras e perfis). Os comandos git são do usuário.
 - `git log -S "<trecho>"` é a forma de checar se um valor sensível está alcançável na branch.
 
 ## Validação
@@ -220,8 +424,9 @@ npx prettier --check .
 
 - **Senha `admin` provisória** e ainda com default em `application-dev.yml`.
 
-- **`FiltroJwt` não consulta o banco**: desativar um usuário só tem efeito quando o token expira
-  (8h). Como a feature de usuários agora permite inativar, isso ficou mais visível.
+- **Nome do perfil Administrador na grid de usuários**: a coluna "Perfil" mostra
+  "Administrador" para o admin. Nas telas de perfil e no combo ele não aparece. Confirmar se
+  também deve sumir da grid de usuários.
 - **Renovação silenciosa de token** no backend, para o usuário ativo nunca ver o modal.
 - **`ui/ui-toast` não existe**: mensagens de sucesso e erro são inline. "Salvo com sucesso" hoje
   não aparece: a aba simplesmente fecha e a listagem recarrega.
@@ -238,5 +443,8 @@ npx prettier --check .
   `core/autenticacao`, componentes em `ui/ui-modal`, `ui/ui-dialog`, `ui/ui-table`. Feature nova
   entra em `features/<feature>` e se registra em `core/abas/catalogo-de-abas.ts`.
 - API local: `http://localhost:8080/api`. Público: `GET /status` e `POST /autenticacao/login`.
-  Usuários em `/usuarios` (listar, `{id}/editar`, criar, atualizar, excluir). Console do H2 em
+  Usuários em `/usuarios`, operadoras em `/operadoras` (listar, `selecao`, `{id}/editar`,
+  criar, atualizar, excluir), planos em `/planos` (listar, `{id}/editar`, criar, atualizar,
+  excluir) e perfis em `/perfis-acesso` (listar, `selecao`, `{id}/editar`, criar, atualizar,
+  excluir). Todos exigem a permissão do menu. Console do H2 em
   `/api/h2` no perfil dev. Frontend em `http://localhost:4200`.

@@ -19,6 +19,7 @@ import com.hcorr.features.usuarios.filter.UsuarioFilter;
 import com.hcorr.features.usuarios.service.ServicoDeUsuario;
 import com.hcorr.shared.dto.PaginaResponse;
 import com.hcorr.shared.exception.RegraNegocioException;
+import com.hcorr.shared.security.FonteDeAutoridades;
 import com.hcorr.shared.security.ServicoDeToken;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,9 @@ class UsuarioControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
+    private FonteDeAutoridades fonteDeAutoridades;
+
+    @MockitoBean
     private ServicoDeToken servicoDeToken;
 
     @MockitoBean
@@ -48,7 +52,7 @@ class UsuarioControllerTest {
     @Test
     void listarDeveDevolverEnvelopeDePaginaEmPortugues() throws Exception {
         given(servicoDeUsuario.listar(any(), any())).willReturn(new PaginaResponse<>(
-                List.of(new UsuarioListarResponse(1L, true, "52998224725", "nathan", "Nathan Lima")),
+                List.of(new UsuarioListarResponse(1L, true, "52998224725", "nathan", "Nathan Lima", "Vendedor")),
                 0, 100, 1, true));
 
         mockMvc.perform(get("/usuarios"))
@@ -58,7 +62,8 @@ class UsuarioControllerTest {
                 .andExpect(jsonPath("$.tamanho").value(100))
                 .andExpect(jsonPath("$.ultima").value(true))
                 .andExpect(jsonPath("$.conteudo[0].login").value("nathan"))
-                .andExpect(jsonPath("$.conteudo[0].nome").value("Nathan Lima"));
+                .andExpect(jsonPath("$.conteudo[0].nome").value("Nathan Lima"))
+                .andExpect(jsonPath("$.conteudo[0].perfilAcessoNome").value("Vendedor"));
     }
 
     @Test
@@ -75,18 +80,19 @@ class UsuarioControllerTest {
     @Test
     void editarDeveDevolverOsDadosSemASenha() throws Exception {
         given(servicoDeUsuario.editar(7L))
-                .willReturn(new UsuarioEditarResponse(7L, true, "52998224725", "nathan", "Nathan Lima"));
+                .willReturn(new UsuarioEditarResponse(7L, false, true, "52998224725", "nathan", "Nathan Lima", 3L, "Vendedor"));
 
         mockMvc.perform(get("/usuarios/7/editar"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.login").value("nathan"))
+                .andExpect(jsonPath("$.perfilAcessoId").value(3))
                 .andExpect(jsonPath("$.senha").doesNotExist());
     }
 
     @Test
     void criarDeveResponder201ComOUsuarioCriado() throws Exception {
         given(servicoDeUsuario.criar(any()))
-                .willReturn(new UsuarioResponse(7L, true, null, "nathan", "Nathan Lima"));
+                .willReturn(new UsuarioResponse(7L, true, null, "nathan", "Nathan Lima", 3L));
 
         mockMvc.perform(post("/usuarios")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -122,7 +128,7 @@ class UsuarioControllerTest {
     @Test
     void atualizarDeveChamarOServicoComOIdDoPath() throws Exception {
         given(servicoDeUsuario.atualizar(eq(7L), any()))
-                .willReturn(new UsuarioResponse(7L, true, null, "nathan", "Nathan Lima"));
+                .willReturn(new UsuarioResponse(7L, true, null, "nathan", "Nathan Lima", 3L));
 
         mockMvc.perform(put("/usuarios/7")
                         .contentType(MediaType.APPLICATION_JSON)

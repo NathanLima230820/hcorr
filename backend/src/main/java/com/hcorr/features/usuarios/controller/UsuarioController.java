@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,6 +32,7 @@ public class UsuarioController {
     private final ServicoDeUsuario servicoDeUsuario;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('USUARIOS:ACESSO')")
     public PaginaResponse<UsuarioListarResponse> listar(
             @RequestParam(defaultValue = "false") boolean apenasAtivos,
             @RequestParam(required = false) String termo,
@@ -39,23 +41,27 @@ public class UsuarioController {
     }
 
     @GetMapping("/{id}/editar")
+    @PreAuthorize("hasAnyAuthority('USUARIOS:LEITURA', 'USUARIOS:ALTERACAO')")
     public UsuarioEditarResponse editar(@PathVariable Long id) {
         return servicoDeUsuario.editar(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('USUARIOS:INCLUSAO')")
     public UsuarioResponse criar(@Valid @RequestBody UsuarioRequest requisicao) {
         return servicoDeUsuario.criar(requisicao);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('USUARIOS:ALTERACAO')")
     public UsuarioResponse atualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest requisicao) {
         return servicoDeUsuario.atualizar(id, requisicao);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('USUARIOS:EXCLUSAO')")
     public void excluir(@PathVariable Long id) {
         servicoDeUsuario.excluir(id);
     }

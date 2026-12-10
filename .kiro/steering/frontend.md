@@ -149,6 +149,21 @@ npm start          # dev server
   `DEFINICOES` desse componente.
 - Ícone decorativo (dentro de botão que já tem `aria-label`) sai com `aria-hidden`. Ícone que
   carrega significado recebe `rotulo`, e o componente aplica `role="img"` com `aria-label`.
+
+## Permissões na tela
+
+- O backend é a autoridade. A tela só esconde o que a pessoa não pode fazer, lendo
+  `ServicoDePermissoes.pode(menu, operacao)` (`core/permissoes`), alimentado pelo login.
+- Toda aba de feature declara `menu` no `catalogo-de-abas`. O menu lateral mostra só quem tem
+  `ACESSO`; "Início" não tem menu.
+- Listagem: botão Novo só com `INCLUSAO`. As ações da grid saem de `acoesPorPermissao`
+  (`shared/listagem`): `ALTERACAO` → coluna Editar; só `LEITURA` → coluna Visualizar (ícone
+  `visualizar`); `EXCLUSAO` → coluna Excluir.
+- Cadastro: `podeSalvar` é `INCLUSAO` no novo e `ALTERACAO` na edição. Sem ele, os campos ficam
+  dentro de um `<fieldset [disabled]>`, o título vira "Visualizar ...", o Salvar some e o
+  Cancelar vira "Fechar". O `enviar` também confere, por garantia.
+- Nos testes, `ServicoDePermissoes` é trocado por um objeto com `pode`, via `providers`.
+
 ## Acessibilidade
 
 - Precisa passar nos checks do AXE e atender o mínimo WCAG AA: contraste, gestão de foco

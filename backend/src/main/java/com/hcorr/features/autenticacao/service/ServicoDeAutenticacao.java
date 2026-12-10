@@ -30,10 +30,11 @@ public class ServicoDeAutenticacao {
     public LoginResponse login(LoginRequest requisicao) {
         autenticar(requisicao);
 
-        Usuario usuario = usuarioRepository.buscarPorLogin(requisicao.login())
+        Usuario usuario = usuarioRepository.buscarComPermissoes(requisicao.login())
                 .orElseThrow(() -> new CredencialInvalidaException(CREDENCIAL_INVALIDA));
 
         return new LoginResponse(usuario.getLogin(), usuario.getNome(),
+                AutoridadesDoPerfil.de(usuario.getPerfilAcesso()),
                 servicoDeToken.gerar(usuario.getLogin(), List.of()));
     }
 

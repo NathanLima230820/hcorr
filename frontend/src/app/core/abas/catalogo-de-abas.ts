@@ -7,8 +7,29 @@ export const CATALOGO_DE_ABAS: readonly DefinicaoDeAba[] = [
     titulo: 'Início',
   },
   {
+    carregar: () =>
+      import('../../features/operadoras/operadoras').then((modulo) => modulo.Operadoras),
+    id: 'operadoras',
+    menu: 'OPERADORAS',
+    titulo: 'Operadoras',
+  },
+  {
+    carregar: () =>
+      import('../../features/perfis-acesso/perfis-acesso').then((modulo) => modulo.PerfisAcesso),
+    id: 'perfis-acesso',
+    menu: 'PERFIS_ACESSO',
+    titulo: 'Perfis de acesso',
+  },
+  {
+    carregar: () => import('../../features/planos/planos').then((modulo) => modulo.Planos),
+    id: 'planos',
+    menu: 'PLANOS',
+    titulo: 'Planos',
+  },
+  {
     carregar: () => import('../../features/usuarios/usuarios').then((modulo) => modulo.Usuarios),
     id: 'usuarios',
+    menu: 'USUARIOS',
     titulo: 'Usuários',
   },
 ];

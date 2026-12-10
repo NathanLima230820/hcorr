@@ -9,7 +9,9 @@ import com.hcorr.features.autenticacao.dto.request.LoginRequest;
 import com.hcorr.features.autenticacao.dto.response.LoginResponse;
 import com.hcorr.features.autenticacao.service.ServicoDeAutenticacao;
 import com.hcorr.shared.exception.CredencialInvalidaException;
+import com.hcorr.shared.security.FonteDeAutoridades;
 import com.hcorr.shared.security.ServicoDeToken;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -32,17 +34,21 @@ class AutenticacaoControllerTest {
     private ServicoDeAutenticacao servicoDeAutenticacao;
 
     @MockitoBean
+    private FonteDeAutoridades fonteDeAutoridades;
+
+    @MockitoBean
     private ServicoDeToken servicoDeToken;
 
     @Test
     void deveDevolverTokenQuandoACredencialEValida() throws Exception {
         given(servicoDeAutenticacao.login(new LoginRequest("admin", "admin")))
-                .willReturn(new LoginResponse("admin", "Administrador", "jwt-de-teste"));
+                .willReturn(new LoginResponse("admin", "Administrador", List.of("PLANOS:ACESSO"), "jwt-de-teste"));
 
         mockMvc.perform(requisicao("admin", "admin"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.login").value("admin"))
                 .andExpect(jsonPath("$.nome").value("Administrador"))
+                .andExpect(jsonPath("$.permissoes[0]").value("PLANOS:ACESSO"))
                 .andExpect(jsonPath("$.token").value("jwt-de-teste"));
     }
 

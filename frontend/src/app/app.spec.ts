@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { ServicoDeAbas } from './core/abas/servico-de-abas';
 
-const SESSAO = { login: 'admin', nome: 'Administrador', token: 'jwt-de-teste' };
+const SESSAO = { login: 'admin', nome: 'Administrador', permissoes: [], token: 'jwt-de-teste' };
 const SELETOR_DO_MENU = 'nav[aria-label="Menu principal"]';
 
 async function aguardar(fixture: ComponentFixture<App>, condicao: () => boolean): Promise<void> {

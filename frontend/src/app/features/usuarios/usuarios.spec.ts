@@ -3,24 +3,57 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { interceptorDeErro } from '../../core/http/interceptor-de-erro';
+import { Menu, Operacao } from '../../core/permissoes/permissao';
+import { ServicoDePermissoes } from '../../core/permissoes/servico-de-permissoes';
 import { Usuarios } from './usuarios';
 
-const MARIANA = { ativo: true, cpf: '52998224725', id: 2, login: 'mariana', nome: 'Mariana Souza' };
-const NATHAN = { ativo: false, cpf: null, id: 3, login: 'nathan', nome: 'Nathan Lima' };
+const MARIANA = {
+  ativo: true,
+  cpf: '52998224725',
+  id: 2,
+  login: 'mariana',
+  nome: 'Mariana Souza',
+  perfilAcessoNome: 'Vendedor',
+};
+const NATHAN = {
+  ativo: false,
+  cpf: null,
+  id: 3,
+  login: 'nathan',
+  nome: 'Nathan Lima',
+  perfilAcessoNome: 'Atendente',
+};
+
+const TODAS = [
+  'USUARIOS:ACESSO',
+  'USUARIOS:ALTERACAO',
+  'USUARIOS:EXCLUSAO',
+  'USUARIOS:INCLUSAO',
+  'USUARIOS:LEITURA',
+];
 
 function pagina(conteudo: unknown[], ultima = true, total = conteudo.length) {
   return { conteudo, pagina: 0, tamanho: 100, total, ultima };
 }
 
 describe('Usuarios', () => {
+  let concedidas: string[];
   let controlador: HttpTestingController;
 
   beforeEach(async () => {
+    concedidas = TODAS;
+
     await TestBed.configureTestingModule({
       imports: [Usuarios],
       providers: [
         provideHttpClient(withInterceptors([interceptorDeErro])),
         provideHttpClientTesting(),
+        {
+          provide: ServicoDePermissoes,
+          useValue: {
+            pode: (menu: Menu, operacao: Operacao) => concedidas.includes(`${menu}:${operacao}`),
+          },
+        },
       ],
     }).compileComponents();
 
@@ -120,7 +153,42 @@ describe('Usuarios', () => {
     const cabecalhos = [...elementoDe(fixture).querySelectorAll('th')].map((th) =>
       th.textContent?.trim(),
     );
-    expect(cabecalhos).toEqual(['Editar', 'Excluir', 'Nome', 'Login', 'CPF', 'Ativo']);
+    expect(cabecalhos).toEqual(['Editar', 'Excluir', 'Nome', 'Login', 'CPF', 'Perfil', 'Ativo']);
+    expect(elementoDe(fixture).textContent).toContain('Vendedor');
+  });
+
+  it('só leitura deve esconder Novo e Excluir e trocar Editar por Visualizar', async () => {
+    concedidas = ['USUARIOS:ACESSO', 'USUARIOS:LEITURA'];
+    const fixture = await montar();
+
+    const elemento = elementoDe(fixture);
+    const cabecalhos = [...elemento.querySelectorAll('th')].map((th) => th.textContent?.trim());
+    expect(cabecalhos[0]).toBe('Visualizar');
+    expect(cabecalhos).not.toContain('Excluir');
+    expect(botaoDaTela(fixture, 'Novo')).toBeUndefined();
+    expect(elemento.querySelector('button[aria-label="Visualizar Mariana Souza"]')).toBeTruthy();
+  });
+
+  it('só exclusão deve mostrar Excluir sem Editar nem Novo', async () => {
+    concedidas = ['USUARIOS:ACESSO', 'USUARIOS:EXCLUSAO'];
+    const fixture = await montar();
+
+    const cabecalhos = [...elementoDe(fixture).querySelectorAll('th')].map((th) =>
+      th.textContent?.trim(),
+    );
+    expect(cabecalhos.slice(0, 2)).toEqual(['Excluir', 'Nome']);
+    expect(botaoDaTela(fixture, 'Novo')).toBeUndefined();
+  });
+
+  it('só inclusão deve mostrar Novo e nenhuma ação na grid', async () => {
+    concedidas = ['USUARIOS:ACESSO', 'USUARIOS:INCLUSAO'];
+    const fixture = await montar();
+
+    const cabecalhos = [...elementoDe(fixture).querySelectorAll('th')].map((th) =>
+      th.textContent?.trim(),
+    );
+    expect(cabecalhos[0]).toBe('Nome');
+    expect(botaoDaTela(fixture, 'Novo')).toBeTruthy();
   });
 
   it('Enter no campo de busca deve pesquisar', async () => {

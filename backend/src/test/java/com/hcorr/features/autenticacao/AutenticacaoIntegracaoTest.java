@@ -3,6 +3,7 @@ package com.hcorr.features.autenticacao;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.PerfilAcessoRepository;
 import com.hcorr.common.repository.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,9 @@ class AutenticacaoIntegracaoTest {
     @Autowired
     private PasswordEncoder codificadorDeSenha;
 
+    @Autowired
+    private PerfilAcessoRepository perfilAcessoRepository;
+
     @LocalServerPort
     private int porta;
 
@@ -36,6 +40,7 @@ class AutenticacaoIntegracaoTest {
                 .ativo(true)
                 .login("admin")
                 .nome("Administrador")
+                .perfilAcesso(perfilAcessoRepository.buscarAdministrador().orElseThrow())
                 .senha(codificadorDeSenha.encode("admin"))
                 .build());
     }
@@ -47,6 +52,7 @@ class AutenticacaoIntegracaoTest {
         assertThat(login.getStatusCode().value()).isEqualTo(200);
         assertThat(login.getBody()).contains("\"login\":\"admin\"");
         assertThat(login.getBody()).contains("\"nome\":\"Administrador\"");
+        assertThat(login.getBody()).contains("PERFIS_ACESSO:EXCLUSAO");
 
         String token = tokenDe(login.getBody());
         assertThat(token).isNotBlank();

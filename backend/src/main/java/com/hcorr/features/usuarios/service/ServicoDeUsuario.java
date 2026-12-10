@@ -1,6 +1,8 @@
 package com.hcorr.features.usuarios.service;
 
+import com.hcorr.common.entity.PerfilAcesso;
 import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.PerfilAcessoRepository;
 import com.hcorr.common.repository.UsuarioRepository;
 import com.hcorr.features.usuarios.dto.request.UsuarioRequest;
 import com.hcorr.features.usuarios.dto.response.UsuarioEditarResponse;
@@ -21,14 +23,20 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ServicoDeUsuario {
 
+    private static final String ADMINISTRADOR_SEM_EXCLUSAO = "O usuário administrador não pode ser excluído!";
+    private static final String ADMINISTRADOR_SEM_INATIVACAO = "O usuário administrador não pode ser inativado!";
     private static final String CPF_EM_USO = "Já existe usuário com este CPF!";
     private static final String LOGIN_EM_USO = "Já existe usuário com este login!";
     private static final String NAO_ENCONTRADO = "Usuário não encontrado!";
+    private static final String PERFIL_INATIVO = "O perfil de acesso selecionado está inativo!";
+    private static final String PERFIL_INVALIDO = "Selecione um perfil de acesso válido!";
+    private static final String PERFIL_OBRIGATORIO = "Selecione o perfil de acesso!";
     private static final String SENHA_OBRIGATORIA = "Informe a senha do novo usuário!";
     private static final String SEM_OUTRO_ATIVO = "Não é possível excluir o único usuário ativo!";
     private static final String SEM_PROPRIA_EXCLUSAO = "Você não pode excluir o seu próprio usuário!";
 
     private final PasswordEncoder codificadorDeSenha;
+    private final PerfilAcessoRepository perfilAcessoRepository;
     private final UsuarioAutenticado usuarioAutenticado;
     private final UsuarioRepository usuarioRepository;
 
@@ -41,7 +49,8 @@ public class ServicoDeUsuario {
 
     @Transactional(readOnly = true)
     public UsuarioEditarResponse editar(Long id) {
-        return UsuarioEditarResponse.from(buscar(id));
+        return UsuarioEditarResponse.from(usuarioRepository.buscarParaEdicao(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADO)));
     }
 
     @Transactional
@@ -53,12 +62,14 @@ public class ServicoDeUsuario {
         String cpf = cpfDe(requisicao);
         validarLogin(requisicao.login(), null);
         validarCpf(cpf, null);
+        PerfilAcesso perfilAcesso = perfilDe(requisicao);
 
         Usuario usuario = Usuario.builder()
                 .ativo(requisicao.ativo())
                 .cpf(cpf)
                 .login(requisicao.login().trim())
                 .nome(requisicao.nome().trim())
+                .perfilAcesso(perfilAcesso)
                 .senha(codificadorDeSenha.encode(requisicao.senha()))
                 .build();
 
@@ -73,8 +84,17 @@ public class ServicoDeUsuario {
         validarLogin(requisicao.login(), id);
         validarCpf(cpf, id);
 
+        boolean administrador = usuario.getPerfilAcesso().isAdministrador();
+        if (administrador && !requisicao.ativo()) {
+            throw new RegraNegocioException(ADMINISTRADOR_SEM_INATIVACAO);
+        }
+
         if (!requisicao.ativo() && usuarioRepository.contarAtivos(id) == 0) {
             throw new RegraNegocioException(SEM_OUTRO_ATIVO);
+        }
+
+        if (!administrador && !usuario.getPerfilAcesso().getId().equals(requisicao.perfilAcessoId())) {
+            usuario.setPerfilAcesso(perfilDe(requisicao));
         }
 
         usuario.setAtivo(requisicao.ativo());
@@ -93,6 +113,10 @@ public class ServicoDeUsuario {
     public void excluir(Long id) {
         Usuario usuario = buscar(id);
 
+        if (usuario.getPerfilAcesso().isAdministrador()) {
+            throw new RegraNegocioException(ADMINISTRADOR_SEM_EXCLUSAO);
+        }
+
         if (usuarioAutenticado.login().filter(login -> login.equals(usuario.getLogin())).isPresent()) {
             throw new RegraNegocioException(SEM_PROPRIA_EXCLUSAO);
         }
@@ -107,6 +131,20 @@ public class ServicoDeUsuario {
     private Usuario buscar(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADO));
+    }
+
+    private PerfilAcesso perfilDe(UsuarioRequest requisicao) {
+        if (requisicao.perfilAcessoId() == null) {
+            throw new RegraNegocioException(PERFIL_OBRIGATORIO);
+        }
+
+        PerfilAcesso perfilAcesso = perfilAcessoRepository.buscarEditavel(requisicao.perfilAcessoId())
+                .orElseThrow(() -> new RegraNegocioException(PERFIL_INVALIDO));
+
+        if (!perfilAcesso.isAtivo()) {
+            throw new RegraNegocioException(PERFIL_INATIVO);
+        }
+        return perfilAcesso;
     }
 
     private void validarLogin(String login, Long id) {

@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { interceptorDeErro } from '../http/interceptor-de-erro';
 import { ServicoDeAutenticacao } from './servico-de-autenticacao';
 
-const SESSAO = { login: 'admin', nome: 'Administrador', token: 'jwt-de-teste' };
+const SESSAO = { login: 'admin', nome: 'Administrador', permissoes: [], token: 'jwt-de-teste' };
 
 describe('ServicoDeAutenticacao', () => {
   let controlador: HttpTestingController;

@@ -3,6 +3,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
   faCheck,
+  faEye,
   faPenToSquare,
   faPlus,
   faRotateRight,
@@ -19,6 +20,7 @@ const DEFINICOES: Record<NomeDoIcone, IconDefinition> = {
   nao: faXmark,
   novo: faPlus,
   sim: faCheck,
+  visualizar: faEye,
 };
 
 const TONS: Record<TomDoIcone, string> = {

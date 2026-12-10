@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -23,6 +24,7 @@ public class FiltroJwt extends OncePerRequestFilter {
 
     private static final String PREFIXO_BEARER = "Bearer ";
 
+    private final FonteDeAutoridades fonteDeAutoridades;
     private final ServicoDeToken servicoDeToken;
 
     @Override
@@ -38,11 +40,18 @@ public class FiltroJwt extends OncePerRequestFilter {
     private void autenticar(String token, HttpServletRequest requisicao) {
         try {
             Claims claims = servicoDeToken.ler(token);
-            List<SimpleGrantedAuthority> permissoes = servicoDeToken.perfisDe(claims).stream()
-                    .map(perfil -> new SimpleGrantedAuthority("ROLE_" + perfil))
+            String login = servicoDeToken.usuarioDe(claims);
+            Optional<List<String>> autoridades = fonteDeAutoridades.autoridadesDe(login);
+            if (autoridades.isEmpty()) {
+                SecurityContextHolder.clearContext();
+                return;
+            }
+
+            List<SimpleGrantedAuthority> permissoes = autoridades.get().stream()
+                    .map(SimpleGrantedAuthority::new)
                     .toList();
             UsernamePasswordAuthenticationToken autenticacao =
-                    new UsernamePasswordAuthenticationToken(servicoDeToken.usuarioDe(claims), null, permissoes);
+                    new UsernamePasswordAuthenticationToken(login, null, permissoes);
             autenticacao.setDetails(new WebAuthenticationDetailsSource().buildDetails(requisicao));
             SecurityContextHolder.getContext().setAuthentication(autenticacao);
         } catch (JwtException excecao) {

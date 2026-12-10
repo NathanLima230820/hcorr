@@ -1,6 +1,8 @@
 package com.hcorr.features.autenticacao.service;
 
+import com.hcorr.common.entity.PerfilAcesso;
 import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.PerfilAcessoRepository;
 import com.hcorr.common.repository.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,7 @@ public class SemeadorDeAdmin implements ApplicationRunner {
 
     private final Environment ambiente;
     private final PasswordEncoder codificadorDeSenha;
+    private final PerfilAcessoRepository perfilAcessoRepository;
     private final UsuarioRepository usuarioRepository;
 
     @Override
@@ -36,10 +39,14 @@ public class SemeadorDeAdmin implements ApplicationRunner {
         String login = ambiente.getProperty("hcorr.admin.login", LOGIN_PADRAO);
         String senha = ambiente.getProperty("hcorr.admin.senha", SENHA_PADRAO);
 
+        PerfilAcesso administrador = perfilAcessoRepository.buscarAdministrador()
+                .orElseThrow(() -> new IllegalStateException("Perfil Administrador ausente: confira a migration V6"));
+
         usuarioRepository.save(Usuario.builder()
                 .ativo(true)
                 .login(login)
                 .nome(NOME_PADRAO)
+                .perfilAcesso(administrador)
                 .senha(codificadorDeSenha.encode(senha))
                 .build());
 

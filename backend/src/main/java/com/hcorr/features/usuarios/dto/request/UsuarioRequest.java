@@ -20,6 +20,8 @@ public record UsuarioRequest(
         @Size(max = 120, message = "o nome deve ter no máximo 120 caracteres")
         String nome,
 
+        Long perfilAcessoId,
+
         @Size(min = 6, max = 60, message = "a senha deve ter de 6 a 60 caracteres")
         String senha) {
 }

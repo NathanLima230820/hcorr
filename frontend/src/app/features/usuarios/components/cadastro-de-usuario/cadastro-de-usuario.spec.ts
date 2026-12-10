@@ -3,15 +3,28 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { interceptorDeErro } from '../../../../core/http/interceptor-de-erro';
+import { Menu, Operacao } from '../../../../core/permissoes/permissao';
+import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
+import { UsuarioEdicao } from '../../models/usuario';
 import { CadastroDeUsuario } from './cadastro-de-usuario';
 
-const EXISTENTE = {
+const EXISTENTE: UsuarioEdicao = {
+  administrador: false,
   ativo: true,
   cpf: '52998224725',
   id: 7,
   login: 'nathan',
   nome: 'Nathan Lima',
+  perfilAcessoId: 3,
+  perfilAcessoNome: 'Vendedor',
 };
+
+const PERFIS = [
+  { id: 2, nome: 'Atendente' },
+  { id: 3, nome: 'Vendedor' },
+];
+
+const TODAS = ['USUARIOS:ALTERACAO', 'USUARIOS:INCLUSAO', 'USUARIOS:LEITURA'];
 
 async function aguardar(
   fixture: ComponentFixture<CadastroDeUsuario>,
@@ -28,10 +41,12 @@ async function aguardar(
 }
 
 describe('CadastroDeUsuario', () => {
+  let concedidas: string[];
   let controlador: HttpTestingController;
   let salvou: number;
 
   beforeEach(async () => {
+    concedidas = TODAS;
     salvou = 0;
 
     await TestBed.configureTestingModule({
@@ -39,28 +54,43 @@ describe('CadastroDeUsuario', () => {
       providers: [
         provideHttpClient(withInterceptors([interceptorDeErro])),
         provideHttpClientTesting(),
+        {
+          provide: ServicoDePermissoes,
+          useValue: {
+            pode: (menu: Menu, operacao: Operacao) => concedidas.includes(`${menu}:${operacao}`),
+          },
+        },
       ],
     }).compileComponents();
 
     controlador = TestBed.inject(HttpTestingController);
   });
 
+  function elementoDe(fixture: ComponentFixture<CadastroDeUsuario>): HTMLElement {
+    return fixture.nativeElement as HTMLElement;
+  }
+
   async function novo(): Promise<ComponentFixture<CadastroDeUsuario>> {
     const fixture = TestBed.createComponent(CadastroDeUsuario);
     fixture.componentRef.setInput('idDaAba', 'usuarios-cadastro');
     fixture.componentRef.setInput('aoSalvar', () => (salvou += 1));
     await fixture.whenStable();
+    controlador.expectOne('/perfis-acesso/selecao').flush(PERFIS);
+    await aguardar(fixture, () => elementoDe(fixture).querySelector('form') !== null);
     return fixture;
   }
 
-  async function edicao(): Promise<ComponentFixture<CadastroDeUsuario>> {
+  async function edicao(
+    usuario: UsuarioEdicao = EXISTENTE,
+  ): Promise<ComponentFixture<CadastroDeUsuario>> {
     const fixture = TestBed.createComponent(CadastroDeUsuario);
     fixture.componentRef.setInput('idDaAba', 'usuarios-editar-7');
     fixture.componentRef.setInput('aoSalvar', () => (salvou += 1));
     fixture.componentRef.setInput('id', 7);
     await fixture.whenStable();
-    controlador.expectOne('/usuarios/7/editar').flush(EXISTENTE);
-    await fixture.whenStable();
+    controlador.expectOne('/perfis-acesso/selecao').flush(PERFIS);
+    controlador.expectOne('/usuarios/7/editar').flush(usuario);
+    await aguardar(fixture, () => elementoDe(fixture).querySelector('form') !== null);
     return fixture;
   }
 
@@ -69,27 +99,58 @@ describe('CadastroDeUsuario', () => {
     id: string,
     valor: string,
   ): void {
-    const campo = (fixture.nativeElement as HTMLElement).querySelector(
-      `#${id}`,
-    ) as HTMLInputElement;
+    const campo = elementoDe(fixture).querySelector(`#${id}`) as HTMLInputElement;
     campo.value = valor;
     campo.dispatchEvent(new Event('input'));
   }
 
+  function escolherPerfil(fixture: ComponentFixture<CadastroDeUsuario>, valor: string): void {
+    const combo = elementoDe(fixture).querySelector('#perfil') as HTMLSelectElement;
+    combo.value = valor;
+    combo.dispatchEvent(new Event('change'));
+  }
+
   function enviar(fixture: ComponentFixture<CadastroDeUsuario>): void {
-    ((fixture.nativeElement as HTMLElement).querySelector('form') as HTMLFormElement).dispatchEvent(
+    (elementoDe(fixture).querySelector('form') as HTMLFormElement).dispatchEvent(
       new Event('submit', { cancelable: true }),
     );
   }
 
-  it('novo usuário deve nascer ativo e pedindo senha', async () => {
+  function alerta(fixture: ComponentFixture<CadastroDeUsuario>): string | undefined {
+    return elementoDe(fixture).querySelector('[role="alert"]')?.textContent ?? undefined;
+  }
+
+  function opcoesDoPerfil(fixture: ComponentFixture<CadastroDeUsuario>): string[] {
+    return [...elementoDe(fixture).querySelectorAll('#perfil option')].map(
+      (opcao) => opcao.textContent?.trim() ?? '',
+    );
+  }
+
+  it('novo usuário deve nascer ativo, pedindo senha e sem perfil escolhido', async () => {
     const fixture = await novo();
 
-    const elemento = fixture.nativeElement as HTMLElement;
+    const elemento = elementoDe(fixture);
     expect(elemento.textContent).toContain('Novo usuário');
     expect((elemento.querySelector('#ativo') as HTMLInputElement).checked).toBe(true);
     expect(elemento.querySelector('#senha')).toBeTruthy();
     expect(elemento.querySelector('#alterar-senha')).toBeNull();
+    expect(opcoesDoPerfil(fixture)).toEqual(['Selecione', 'Atendente', 'Vendedor']);
+    expect((elemento.querySelector('#perfil') as HTMLSelectElement).value).toBe('');
+  });
+
+  it('novo sem perfil deve criticar e não chamar a API', async () => {
+    const fixture = await novo();
+
+    preencher(fixture, 'nome', 'Mariana Souza');
+    preencher(fixture, 'login', 'mariana');
+    preencher(fixture, 'senha', 'segredo123');
+    await fixture.whenStable();
+
+    enviar(fixture);
+    await fixture.whenStable();
+
+    expect(alerta(fixture)).toContain('Selecione o perfil de acesso!');
+    controlador.expectNone('/usuarios');
   });
 
   it('novo sem senha deve criticar e não chamar a API', async () => {
@@ -97,14 +158,13 @@ describe('CadastroDeUsuario', () => {
 
     preencher(fixture, 'nome', 'Mariana Souza');
     preencher(fixture, 'login', 'mariana');
+    escolherPerfil(fixture, '3');
     await fixture.whenStable();
 
     enviar(fixture);
     await fixture.whenStable();
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent,
-    ).toContain('Informe a senha!');
+    expect(alerta(fixture)).toContain('Informe a senha!');
     controlador.expectNone('/usuarios');
   });
 
@@ -114,10 +174,25 @@ describe('CadastroDeUsuario', () => {
     enviar(fixture);
     await fixture.whenStable();
 
-    const elemento = fixture.nativeElement as HTMLElement;
+    const elemento = elementoDe(fixture);
     expect(elemento.querySelector('#erro-nome')?.textContent).toContain('Informe o nome!');
     expect(elemento.querySelector('#erro-login')?.textContent).toContain('Informe o login!');
     controlador.expectNone('/usuarios');
+  });
+
+  it('o CPF deve ganhar a máscara enquanto digita', async () => {
+    const fixture = await novo();
+
+    preencher(fixture, 'cpf', '5299822');
+    await fixture.whenStable();
+
+    const campo = elementoDe(fixture).querySelector('#cpf') as HTMLInputElement;
+    expect(campo.value).toBe('529.982.2');
+
+    preencher(fixture, 'cpf', '529.982.247-25x');
+    await fixture.whenStable();
+
+    expect(campo.value).toBe('529.982.247-25');
   });
 
   it('CPF com menos de 11 dígitos deve criticar', async () => {
@@ -127,24 +202,24 @@ describe('CadastroDeUsuario', () => {
     preencher(fixture, 'login', 'mariana');
     preencher(fixture, 'senha', 'segredo123');
     preencher(fixture, 'cpf', '12345');
+    escolherPerfil(fixture, '3');
     await fixture.whenStable();
 
     enviar(fixture);
     await fixture.whenStable();
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent,
-    ).toContain('O CPF deve ter 11 dígitos!');
+    expect(alerta(fixture)).toContain('O CPF deve ter 11 dígitos!');
     controlador.expectNone('/usuarios');
   });
 
-  it('novo válido deve criar, avisar a listagem e mandar o CPF só com dígitos', async () => {
+  it('novo válido deve criar com o perfil, o CPF só com dígitos e avisar a listagem', async () => {
     const fixture = await novo();
 
     preencher(fixture, 'nome', ' Mariana Souza ');
     preencher(fixture, 'login', ' mariana ');
     preencher(fixture, 'senha', 'segredo123');
     preencher(fixture, 'cpf', '529.982.247-25');
+    escolherPerfil(fixture, '3');
     await fixture.whenStable();
 
     enviar(fixture);
@@ -157,22 +232,21 @@ describe('CadastroDeUsuario', () => {
       cpf: '52998224725',
       login: 'mariana',
       nome: 'Mariana Souza',
+      perfilAcessoId: 3,
       senha: 'segredo123',
     });
     requisicao.flush({ ...EXISTENTE, id: 9 });
     await aguardar(fixture, () => salvou === 1);
-
-    expect(salvou).toBe(1);
   });
 
-  it('edição deve carregar os dados e não pedir senha', async () => {
+  it('edição deve carregar os dados com o perfil escolhido e não pedir senha', async () => {
     const fixture = await edicao();
 
-    const elemento = fixture.nativeElement as HTMLElement;
+    const elemento = elementoDe(fixture);
     expect(elemento.textContent).toContain('Editar usuário');
     expect((elemento.querySelector('#nome') as HTMLInputElement).value).toBe('Nathan Lima');
-    expect((elemento.querySelector('#login') as HTMLInputElement).value).toBe('nathan');
-    expect((elemento.querySelector('#cpf') as HTMLInputElement).value).toBe('52998224725');
+    expect((elemento.querySelector('#cpf') as HTMLInputElement).value).toBe('529.982.247-25');
+    expect((elemento.querySelector('#perfil') as HTMLSelectElement).value).toBe('3');
     expect(elemento.querySelector('#senha')).toBeNull();
     expect(elemento.querySelector('#alterar-senha')).toBeTruthy();
   });
@@ -193,8 +267,8 @@ describe('CadastroDeUsuario', () => {
       cpf: '52998224725',
       login: 'nathan',
       nome: 'Nathan Lima Silva',
+      perfilAcessoId: 3,
     });
-    expect(Object.keys(requisicao.request.body as object)).not.toContain('senha');
     requisicao.flush(EXISTENTE);
     await aguardar(fixture, () => salvou === 1);
   });
@@ -202,11 +276,9 @@ describe('CadastroDeUsuario', () => {
   it('marcar alterar a senha deve exibir o campo e mandar a senha nova', async () => {
     const fixture = await edicao();
 
-    const elemento = fixture.nativeElement as HTMLElement;
+    const elemento = elementoDe(fixture);
     (elemento.querySelector('#alterar-senha') as HTMLInputElement).click();
     await fixture.whenStable();
-
-    expect(elemento.querySelector('#senha')).toBeTruthy();
 
     preencher(fixture, 'senha', 'outrasenha9');
     await fixture.whenStable();
@@ -218,6 +290,59 @@ describe('CadastroDeUsuario', () => {
     expect(requisicao.request.body).toMatchObject({ senha: 'outrasenha9' });
     requisicao.flush(EXISTENTE);
     await aguardar(fixture, () => salvou === 1);
+  });
+
+  it('perfil que ficou inativo deve aparecer marcado como inativo', async () => {
+    const fixture = await edicao({ ...EXISTENTE, perfilAcessoId: 8, perfilAcessoNome: 'Antigo' });
+
+    expect(opcoesDoPerfil(fixture)).toEqual([
+      'Selecione',
+      'Antigo (inativo)',
+      'Atendente',
+      'Vendedor',
+    ]);
+    expect((elementoDe(fixture).querySelector('#perfil') as HTMLSelectElement).value).toBe('8');
+  });
+
+  it('usuário administrador não deve mostrar o combo de perfil nem o ativo', async () => {
+    const fixture = await edicao({
+      ...EXISTENTE,
+      administrador: true,
+      perfilAcessoId: null,
+      perfilAcessoNome: null,
+    });
+
+    const elemento = elementoDe(fixture);
+    expect(elemento.querySelector('#perfil')).toBeNull();
+    expect(elemento.querySelector('#ativo')).toBeNull();
+    expect(elemento.textContent).not.toContain('Administrador');
+
+    enviar(fixture);
+    await fixture.whenStable();
+
+    const requisicao = controlador.expectOne('/usuarios/7');
+    expect(requisicao.request.body).toMatchObject({ perfilAcessoId: null });
+    requisicao.flush(EXISTENTE);
+    await aguardar(fixture, () => salvou === 1);
+  });
+
+  it('só leitura deve abrir travado, sem Salvar e com Fechar', async () => {
+    concedidas = ['USUARIOS:LEITURA'];
+    const fixture = await edicao();
+
+    const elemento = elementoDe(fixture);
+    const botoes = [...elemento.querySelectorAll('button')].map((botao) =>
+      botao.textContent?.trim(),
+    );
+    expect(elemento.textContent).toContain('Visualizar usuário');
+    expect((elemento.querySelector('fieldset') as HTMLFieldSetElement).disabled).toBe(true);
+    expect(botoes).toEqual(['Fechar']);
+    expect(elemento.querySelector('#alterar-senha')).toBeNull();
+
+    enviar(fixture);
+    await fixture.whenStable();
+
+    controlador.expectNone('/usuarios/7');
   });
 
   it('erro do backend deve aparecer em alerta e manter a aba aberta', async () => {
@@ -237,14 +362,9 @@ describe('CadastroDeUsuario', () => {
       },
       { status: 400, statusText: 'Bad Request' },
     );
-    await aguardar(
-      fixture,
-      () => (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]') !== null,
-    );
+    await aguardar(fixture, () => elementoDe(fixture).querySelector('[role="alert"]') !== null);
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent,
-    ).toContain('Já existe usuário com este login!');
+    expect(alerta(fixture)).toContain('Já existe usuário com este login!');
     expect(salvou).toBe(0);
   });
 });

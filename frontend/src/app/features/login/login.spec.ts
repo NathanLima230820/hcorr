@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { interceptorDeErro } from '../../core/http/interceptor-de-erro';
 import { Login } from './login';
 
-const SESSAO = { login: 'admin', nome: 'Administrador', token: 'jwt-de-teste' };
+const SESSAO = { login: 'admin', nome: 'Administrador', permissoes: [], token: 'jwt-de-teste' };
 
 async function aguardar(fixture: ComponentFixture<Login>, condicao: () => boolean): Promise<void> {
   for (let tentativa = 0; tentativa < 50; tentativa += 1) {

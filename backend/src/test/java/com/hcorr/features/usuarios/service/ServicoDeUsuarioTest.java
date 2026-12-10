@@ -7,13 +7,16 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.hcorr.common.entity.PerfilAcesso;
 import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.PerfilAcessoRepository;
 import com.hcorr.common.repository.UsuarioRepository;
 import com.hcorr.features.usuarios.dto.request.UsuarioRequest;
 import com.hcorr.shared.exception.RecursoNaoEncontradoException;
 import com.hcorr.shared.exception.RegraNegocioException;
 import com.hcorr.shared.security.UsuarioAutenticado;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -28,8 +31,17 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class ServicoDeUsuarioTest {
 
+    private static final PerfilAcesso ADMINISTRADOR =
+            PerfilAcesso.builder().administrador(true).ativo(true).id(1L).nome("Administrador").build();
+
+    private static final PerfilAcesso VENDEDOR =
+            PerfilAcesso.builder().administrador(false).ativo(true).id(3L).nome("Vendedor").build();
+
     @Mock
     private PasswordEncoder codificadorDeSenha;
+
+    @Mock
+    private PerfilAcessoRepository perfilAcessoRepository;
 
     @InjectMocks
     private ServicoDeUsuario servicoDeUsuario;
@@ -39,6 +51,13 @@ class ServicoDeUsuarioTest {
 
     @Mock
     private UsuarioRepository usuarioRepository;
+
+    @BeforeEach
+    void prepararPerfis() {
+        given(perfilAcessoRepository.buscarEditavel(3L)).willReturn(Optional.of(VENDEDOR));
+        given(perfilAcessoRepository.buscarEditavel(1L)).willReturn(Optional.empty());
+        given(usuarioRepository.contarAtivos(any())).willReturn(1L);
+    }
 
     @Test
     void criarSemSenhaDeveSerErroDeNegocio() {
@@ -68,64 +87,83 @@ class ServicoDeUsuarioTest {
     }
 
     @Test
-    void criarDeveGravarSenhaComHashENuncaEmTextoPuro() {
+    void criarSemPerfilDeveSerErroDeNegocio() {
+        assertThatThrownBy(() -> servicoDeUsuario.criar(requisicaoComPerfil(null)))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Selecione o perfil de acesso!");
+
+        verify(usuarioRepository, never()).save(any());
+    }
+
+    @Test
+    void criarNoPerfilAdministradorDeveSerErroDeNegocio() {
+        assertThatThrownBy(() -> servicoDeUsuario.criar(requisicaoComPerfil(1L)))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Selecione um perfil de acesso válido!");
+
+        verify(usuarioRepository, never()).save(any());
+    }
+
+    @Test
+    void criarComPerfilInativoDeveSerErroDeNegocio() {
+        given(perfilAcessoRepository.buscarEditavel(4L)).willReturn(Optional.of(
+                PerfilAcesso.builder().administrador(false).ativo(false).id(4L).nome("Antigo").build()));
+
+        assertThatThrownBy(() -> servicoDeUsuario.criar(requisicaoComPerfil(4L)))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("O perfil de acesso selecionado está inativo!");
+    }
+
+    @Test
+    void criarDeveGravarComOPerfilESenhaComHash() {
         given(codificadorDeSenha.encode("segredo")).willReturn("$2a$10$hash");
         given(usuarioRepository.save(any())).willAnswer(invocacao -> invocacao.getArgument(0));
 
         servicoDeUsuario.criar(requisicao("segredo", "nathan", true));
 
-        ArgumentCaptor<Usuario> capturado = ArgumentCaptor.forClass(Usuario.class);
-        verify(usuarioRepository).save(capturado.capture());
-        assertThat(capturado.getValue().getSenha()).isEqualTo("$2a$10$hash");
-        assertThat(capturado.getValue().getSenha()).isNotEqualTo("segredo");
+        Usuario salvo = capturarSalvo();
+        assertThat(salvo.getSenha()).isEqualTo("$2a$10$hash");
+        assertThat(salvo.getPerfilAcesso()).isSameAs(VENDEDOR);
     }
 
     @Test
     void criarDeveLimparPontuacaoDoCpf() {
         given(usuarioRepository.save(any())).willAnswer(invocacao -> invocacao.getArgument(0));
 
-        servicoDeUsuario.criar(new UsuarioRequest(true, "529.982.247-25", "nathan", "Nathan", "segredo"));
+        servicoDeUsuario.criar(new UsuarioRequest(true, "529.982.247-25", "nathan", "Nathan", 3L, "segredo"));
 
-        ArgumentCaptor<Usuario> capturado = ArgumentCaptor.forClass(Usuario.class);
-        verify(usuarioRepository).save(capturado.capture());
-        assertThat(capturado.getValue().getCpf()).isEqualTo("52998224725");
+        assertThat(capturarSalvo().getCpf()).isEqualTo("52998224725");
     }
 
     @Test
     void cpfEmBrancoDeveSerGravadoComoNulo() {
         given(usuarioRepository.save(any())).willAnswer(invocacao -> invocacao.getArgument(0));
 
-        servicoDeUsuario.criar(new UsuarioRequest(true, "  ", "nathan", "Nathan", "segredo"));
+        servicoDeUsuario.criar(new UsuarioRequest(true, "  ", "nathan", "Nathan", 3L, "segredo"));
 
-        ArgumentCaptor<Usuario> capturado = ArgumentCaptor.forClass(Usuario.class);
-        verify(usuarioRepository).save(capturado.capture());
-        assertThat(capturado.getValue().getCpf()).isNull();
+        assertThat(capturarSalvo().getCpf()).isNull();
     }
 
     @Test
     void atualizarSemSenhaDeveManterAHashAtual() {
-        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente()));
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(VENDEDOR)));
         given(usuarioRepository.save(any())).willAnswer(invocacao -> invocacao.getArgument(0));
 
         servicoDeUsuario.atualizar(7L, requisicao(null, "nathan", true));
 
-        ArgumentCaptor<Usuario> capturado = ArgumentCaptor.forClass(Usuario.class);
-        verify(usuarioRepository).save(capturado.capture());
-        assertThat(capturado.getValue().getSenha()).isEqualTo("hash-antiga");
+        assertThat(capturarSalvo().getSenha()).isEqualTo("hash-antiga");
         verify(codificadorDeSenha, never()).encode(any());
     }
 
     @Test
     void atualizarComSenhaDeveTrocarAHash() {
-        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente()));
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(VENDEDOR)));
         given(codificadorDeSenha.encode("nova-senha")).willReturn("hash-nova");
         given(usuarioRepository.save(any())).willAnswer(invocacao -> invocacao.getArgument(0));
 
         servicoDeUsuario.atualizar(7L, requisicao("nova-senha", "nathan", true));
 
-        ArgumentCaptor<Usuario> capturado = ArgumentCaptor.forClass(Usuario.class);
-        verify(usuarioRepository).save(capturado.capture());
-        assertThat(capturado.getValue().getSenha()).isEqualTo("hash-nova");
+        assertThat(capturarSalvo().getSenha()).isEqualTo("hash-nova");
     }
 
     @Test
@@ -138,8 +176,49 @@ class ServicoDeUsuarioTest {
     }
 
     @Test
+    void atualizarMantendoPerfilQueFicouInativoDevePassar() {
+        PerfilAcesso inativo = PerfilAcesso.builder().administrador(false).ativo(false).id(4L).nome("Antigo").build();
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(inativo)));
+        given(usuarioRepository.save(any())).willAnswer(invocacao -> invocacao.getArgument(0));
+
+        servicoDeUsuario.atualizar(7L, requisicaoComPerfil(4L));
+
+        assertThat(capturarSalvo().getPerfilAcesso()).isSameAs(inativo);
+    }
+
+    @Test
+    void atualizarAdministradorDeveManterOPerfilEIgnorarOEnviado() {
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(ADMINISTRADOR)));
+        given(usuarioRepository.save(any())).willAnswer(invocacao -> invocacao.getArgument(0));
+
+        servicoDeUsuario.atualizar(7L, requisicaoComPerfil(null));
+
+        assertThat(capturarSalvo().getPerfilAcesso()).isSameAs(ADMINISTRADOR);
+    }
+
+    @Test
+    void trocarParaOPerfilAdministradorDeveSerErroDeNegocio() {
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(VENDEDOR)));
+
+        assertThatThrownBy(() -> servicoDeUsuario.atualizar(7L, requisicaoComPerfil(1L)))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Selecione um perfil de acesso válido!");
+    }
+
+    @Test
+    void inativarOAdministradorDeveSerErroDeNegocio() {
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(ADMINISTRADOR)));
+
+        assertThatThrownBy(() -> servicoDeUsuario.atualizar(7L, requisicao(null, "nathan", false)))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("O usuário administrador não pode ser inativado!");
+
+        verify(usuarioRepository, never()).save(any());
+    }
+
+    @Test
     void inativarOUnicoAtivoDeveSerErroDeNegocio() {
-        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente()));
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(VENDEDOR)));
         given(usuarioRepository.contarAtivos(7L)).willReturn(0L);
 
         assertThatThrownBy(() -> servicoDeUsuario.atualizar(7L, requisicao(null, "nathan", false)))
@@ -148,8 +227,20 @@ class ServicoDeUsuarioTest {
     }
 
     @Test
+    void excluirOAdministradorDeveSerErroDeNegocio() {
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(ADMINISTRADOR)));
+        given(usuarioAutenticado.login()).willReturn(Optional.of("outro"));
+
+        assertThatThrownBy(() -> servicoDeUsuario.excluir(7L))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("O usuário administrador não pode ser excluído!");
+
+        verify(usuarioRepository, never()).delete(any());
+    }
+
+    @Test
     void excluirOProprioUsuarioDeveSerErroDeNegocio() {
-        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente()));
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(VENDEDOR)));
         given(usuarioAutenticado.login()).willReturn(Optional.of("nathan"));
 
         assertThatThrownBy(() -> servicoDeUsuario.excluir(7L))
@@ -161,7 +252,7 @@ class ServicoDeUsuarioTest {
 
     @Test
     void excluirOUltimoAtivoDeveSerErroDeNegocio() {
-        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente()));
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(VENDEDOR)));
         given(usuarioAutenticado.login()).willReturn(Optional.of("admin"));
         given(usuarioRepository.contarAtivos(7L)).willReturn(0L);
 
@@ -172,27 +263,37 @@ class ServicoDeUsuarioTest {
 
     @Test
     void excluirOutroUsuarioDeveApagarDoBanco() {
-        Usuario usuario = existente();
+        Usuario usuario = existente(VENDEDOR);
         given(usuarioRepository.findById(7L)).willReturn(Optional.of(usuario));
         given(usuarioAutenticado.login()).willReturn(Optional.of("admin"));
-        given(usuarioRepository.contarAtivos(7L)).willReturn(1L);
 
         servicoDeUsuario.excluir(7L);
 
         verify(usuarioRepository).delete(usuario);
     }
 
-    private UsuarioRequest requisicao(String senha, String login, boolean ativo) {
-        return new UsuarioRequest(ativo, "52998224725", login, "Nathan Lima", senha);
+    private Usuario capturarSalvo() {
+        ArgumentCaptor<Usuario> capturado = ArgumentCaptor.forClass(Usuario.class);
+        verify(usuarioRepository).save(capturado.capture());
+        return capturado.getValue();
     }
 
-    private Usuario existente() {
+    private UsuarioRequest requisicao(String senha, String login, boolean ativo) {
+        return new UsuarioRequest(ativo, "52998224725", login, "Nathan Lima", 3L, senha);
+    }
+
+    private UsuarioRequest requisicaoComPerfil(Long perfilAcessoId) {
+        return new UsuarioRequest(true, "52998224725", "nathan", "Nathan Lima", perfilAcessoId, "segredo");
+    }
+
+    private Usuario existente(PerfilAcesso perfil) {
         return Usuario.builder()
                 .ativo(true)
                 .cpf("52998224725")
                 .id(7L)
                 .login("nathan")
                 .nome("Nathan Lima")
+                .perfilAcesso(perfil)
                 .senha("hash-antiga")
                 .build();
     }

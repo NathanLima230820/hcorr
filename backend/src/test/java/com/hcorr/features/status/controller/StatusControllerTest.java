@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.hcorr.features.status.dto.response.StatusResponse;
 import com.hcorr.features.status.service.ServicoDeStatus;
+import com.hcorr.shared.security.FonteDeAutoridades;
 import com.hcorr.shared.security.ServicoDeToken;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,9 @@ class StatusControllerTest {
 
     @MockitoBean
     private ServicoDeStatus servicoDeStatus;
+
+    @MockitoBean
+    private FonteDeAutoridades fonteDeAutoridades;
 
     @MockitoBean
     private ServicoDeToken servicoDeToken;

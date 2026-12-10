@@ -2,10 +2,12 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 
 import { DefinicaoDeAba } from '../../core/abas/aba';
 import { ServicoDeAbas } from '../../core/abas/servico-de-abas';
+import { ServicoDePermissoes } from '../../core/permissoes/servico-de-permissoes';
 import { formatarCpf } from '../../shared/formatadores/cpf';
+import { acoesPorPermissao } from '../../shared/listagem/acoes-por-permissao';
 import { UiDialog } from '../../ui/ui-dialog/ui-dialog';
 import { UiIcone } from '../../ui/ui-icone/ui-icone';
-import { AcaoDaTabela, ColunaDaTabela } from '../../ui/ui-table/coluna-da-tabela';
+import { ColunaDaTabela } from '../../ui/ui-table/coluna-da-tabela';
 import { UiTable } from '../../ui/ui-table/ui-table';
 import { Usuario } from './models/usuario';
 import { ServicoDeUsuarios } from './services/servico-de-usuarios';
@@ -26,6 +28,7 @@ const DEFINICAO_DO_CADASTRO: DefinicaoDeAba = {
 })
 export class Usuarios implements OnInit {
   private readonly servicoDeAbas = inject(ServicoDeAbas);
+  private readonly servicoDePermissoes = inject(ServicoDePermissoes);
   private readonly servicoDeUsuarios = inject(ServicoDeUsuarios);
 
   protected readonly apenasAtivos = signal(true);
@@ -41,31 +44,25 @@ export class Usuarios implements OnInit {
 
   protected readonly temMais = computed(() => !this.ultima());
 
-  protected readonly acoes: readonly AcaoDaTabela<Usuario>[] = [
-    {
-      aoAcionar: (usuario) => this.editar(usuario),
-      chave: 'editar',
-      dica: 'Editar',
-      icone: 'editar',
-      rotulo: (usuario) => `Editar ${usuario.nome}`,
-      titulo: 'Editar',
-      tom: 'primario',
-    },
-    {
-      aoAcionar: (usuario) => this.paraExcluir.set(usuario),
-      chave: 'excluir',
-      dica: 'Excluir',
-      icone: 'excluir',
-      rotulo: (usuario) => `Excluir ${usuario.nome}`,
-      titulo: 'Excluir',
-      tom: 'perigo',
-    },
-  ];
+  protected readonly podeIncluir = computed(() =>
+    this.servicoDePermissoes.pode('USUARIOS', 'INCLUSAO'),
+  );
+
+  protected readonly acoes = computed(() =>
+    acoesPorPermissao<Usuario>({
+      aoAbrir: (usuario) => this.editar(usuario),
+      aoExcluir: (usuario) => this.paraExcluir.set(usuario),
+      menu: 'USUARIOS',
+      nomeDe: (usuario) => usuario.nome,
+      pode: (menu, operacao) => this.servicoDePermissoes.pode(menu, operacao),
+    }),
+  );
 
   protected readonly colunas: readonly ColunaDaTabela<Usuario>[] = [
     { chave: 'nome', texto: (linha) => linha.nome, titulo: 'Nome' },
     { chave: 'login', texto: (linha) => linha.login, titulo: 'Login' },
     { chave: 'cpf', texto: (linha) => formatarCpf(linha.cpf), titulo: 'CPF' },
+    { chave: 'perfil', texto: (linha) => linha.perfilAcessoNome, titulo: 'Perfil' },
     {
       alinhamento: 'centro',
       chave: 'ativo',

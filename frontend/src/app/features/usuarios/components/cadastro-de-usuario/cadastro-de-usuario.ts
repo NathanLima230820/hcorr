@@ -1,13 +1,15 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { form, FormField, maxLength, required } from '@angular/forms/signals';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, forkJoin, of } from 'rxjs';
 
 import { ServicoDeAbas } from '../../../../core/abas/servico-de-abas';
-import { somenteDigitos } from '../../../../shared/formatadores/cpf';
-import { UsuarioRequisicao } from '../../models/usuario';
+import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
+import { mascararCpf, somenteDigitos } from '../../../../shared/formatadores/cpf';
+import { PerfilDaSelecao, UsuarioEdicao, UsuarioRequisicao } from '../../models/usuario';
 import { ServicoDeUsuarios } from '../../services/servico-de-usuarios';
 
 const CPF_INVALIDO = 'O CPF deve ter 11 dígitos!';
+const PERFIL_OBRIGATORIO = 'Selecione o perfil de acesso!';
 const SENHA_CURTA = 'A senha deve ter no mínimo 6 caracteres!';
 const SENHA_OBRIGATORIA = 'Informe a senha!';
 
@@ -18,13 +20,21 @@ const SENHA_OBRIGATORIA = 'Informe a senha!';
 })
 export class CadastroDeUsuario implements OnInit {
   private readonly servicoDeAbas = inject(ServicoDeAbas);
+  private readonly servicoDePermissoes = inject(ServicoDePermissoes);
   private readonly servicoDeUsuarios = inject(ServicoDeUsuarios);
 
   readonly aoSalvar = input<() => void>();
   readonly id = input<number>();
   readonly idDaAba = input.required<string>();
 
-  protected readonly dados = signal({ ativo: true, cpf: '', login: '', nome: '', senha: '' });
+  protected readonly dados = signal({
+    ativo: true,
+    cpf: '',
+    login: '',
+    nome: '',
+    perfilAcessoId: '',
+    senha: '',
+  });
 
   protected readonly formulario = form(this.dados, (caminho) => {
     required(caminho.login);
@@ -33,30 +43,51 @@ export class CadastroDeUsuario implements OnInit {
     maxLength(caminho.nome, 120);
   });
 
+  protected readonly administrador = signal(false);
   protected readonly alterarSenha = signal(false);
-  protected readonly carregando = signal(false);
+  protected readonly carregando = signal(true);
   protected readonly erro = signal<string | null>(null);
   protected readonly salvando = signal(false);
 
+  private readonly ativos = signal<PerfilDaSelecao[]>([]);
+  private readonly perfilAtual = signal<PerfilDaSelecao | null>(null);
+
   protected readonly edicao = computed(() => this.id() !== undefined);
   protected readonly pedeSenha = computed(() => !this.edicao() || this.alterarSenha());
+  protected readonly semPerfil = computed(() => this.dados().perfilAcessoId === '');
+
+  protected readonly podeSalvar = computed(() =>
+    this.servicoDePermissoes.pode('USUARIOS', this.edicao() ? 'ALTERACAO' : 'INCLUSAO'),
+  );
+
+  protected readonly titulo = computed(() => {
+    if (!this.edicao()) {
+      return 'Novo usuário';
+    }
+    return this.podeSalvar() ? 'Editar usuário' : 'Visualizar usuário';
+  });
+
+  protected readonly perfis = computed(() => {
+    const ativos = this.ativos();
+    const atual = this.perfilAtual();
+    if (!atual || ativos.some((perfil) => perfil.id === atual.id)) {
+      return ativos;
+    }
+    return [{ id: atual.id, nome: `${atual.nome} (inativo)` }, ...ativos];
+  });
 
   ngOnInit(): void {
     const id = this.id();
-    if (id === undefined) {
-      return;
-    }
 
-    this.carregando.set(true);
-    this.servicoDeUsuarios.editar(id).subscribe({
-      next: (usuario) => {
-        this.dados.set({
-          ativo: usuario.ativo,
-          cpf: usuario.cpf ?? '',
-          login: usuario.login,
-          nome: usuario.nome,
-          senha: '',
-        });
+    forkJoin({
+      perfis: this.servicoDeUsuarios.perfis(),
+      usuario: id === undefined ? of(null) : this.servicoDeUsuarios.editar(id),
+    }).subscribe({
+      next: ({ perfis, usuario }) => {
+        this.ativos.set(perfis);
+        if (usuario) {
+          this.preencher(usuario);
+        }
         this.carregando.set(false);
       },
       error: (falha: Error) => {
@@ -66,8 +97,20 @@ export class CadastroDeUsuario implements OnInit {
     });
   }
 
+  protected perfilSelecionadoEh(id: number): boolean {
+    return this.dados().perfilAcessoId === String(id);
+  }
+
+  protected aoEscolherPerfil(evento: Event): void {
+    const perfilAcessoId = (evento.target as HTMLSelectElement).value;
+    this.dados.update((atuais) => ({ ...atuais, perfilAcessoId }));
+  }
+
   protected async enviar(evento: Event): Promise<void> {
     evento.preventDefault();
+    if (!this.podeSalvar()) {
+      return;
+    }
 
     this.formulario().markAsTouched();
     this.erro.set(null);
@@ -102,13 +145,39 @@ export class CadastroDeUsuario implements OnInit {
     }
   }
 
+  protected aoDigitarCpf(evento: Event): void {
+    const campo = evento.target as HTMLInputElement;
+    const cpf = mascararCpf(campo.value);
+    campo.value = cpf;
+    this.dados.update((atuais) => ({ ...atuais, cpf }));
+  }
+
   protected cancelar(): void {
     this.servicoDeAbas.fechar(this.idDaAba());
+  }
+
+  private preencher(usuario: UsuarioEdicao): void {
+    this.administrador.set(usuario.administrador);
+    if (usuario.perfilAcessoId !== null && usuario.perfilAcessoNome !== null) {
+      this.perfilAtual.set({ id: usuario.perfilAcessoId, nome: usuario.perfilAcessoNome });
+    }
+    this.dados.set({
+      ativo: usuario.ativo,
+      cpf: mascararCpf(usuario.cpf ?? ''),
+      login: usuario.login,
+      nome: usuario.nome,
+      perfilAcessoId: usuario.perfilAcessoId === null ? '' : String(usuario.perfilAcessoId),
+      senha: '',
+    });
   }
 
   private criticar(): string | null {
     const dados = this.dados();
     const cpf = somenteDigitos(dados.cpf);
+
+    if (!this.administrador() && this.semPerfil()) {
+      return PERFIL_OBRIGATORIO;
+    }
 
     if (dados.cpf.trim() && cpf.length !== 11) {
       return CPF_INVALIDO;
@@ -135,6 +204,7 @@ export class CadastroDeUsuario implements OnInit {
       cpf: cpf ? cpf : null,
       login: dados.login.trim(),
       nome: dados.nome.trim(),
+      perfilAcessoId: this.semPerfil() ? null : Number(dados.perfilAcessoId),
     };
 
     return this.pedeSenha() ? { ...requisicao, senha: dados.senha } : requisicao;

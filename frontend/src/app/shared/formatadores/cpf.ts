@@ -1,3 +1,5 @@
+import { mascarar } from './mascara';
+
 export function formatarCpf(cpf: string | null): string {
   if (!cpf) {
     return '';
@@ -13,4 +15,8 @@ export function formatarCpf(cpf: string | null): string {
 
 export function somenteDigitos(valor: string): string {
   return valor.replace(/\D/g, '');
+}
+
+export function mascararCpf(valor: string): string {
+  return mascarar(valor, 11, { 3: '.', 6: '.', 9: '-' });
 }

@@ -1,0 +1,113 @@
+<section class="mx-auto max-w-3xl rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-slate-800">
+    {{ titulo() }}
+  </h2>
+
+  @if (carregando()) {
+    <p class="mt-4 text-sm text-slate-500" role="status">Carregando o perfil de acesso...</p>
+  } @else {
+    <form class="mt-4" (submit)="enviar($event)">
+      <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="!podeSalvar()">
+        <div>
+          <label for="nome" class="block text-sm font-medium text-slate-700">Nome</label>
+          <input
+            id="nome"
+            type="text"
+            class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            [formField]="formulario.nome"
+            [attr.aria-describedby]="
+              formulario.nome().touched() && formulario.nome().invalid() ? 'erro-nome' : null
+            "
+          />
+          @if (formulario.nome().touched() && formulario.nome().invalid()) {
+            <p id="erro-nome" class="mt-1 text-sm text-red-700">Informe o nome!</p>
+          }
+        </div>
+
+        <div class="mt-4 overflow-auto rounded border border-slate-200">
+          <table class="w-full border-collapse text-sm" aria-label="Permissões por menu">
+            <thead class="bg-slate-50">
+              <tr>
+                <th scope="col" class="px-3 py-2 text-left font-semibold text-slate-700">Menu</th>
+                @for (coluna of colunas; track coluna.operacao) {
+                  <th scope="col" class="w-32 px-3 py-2 text-center font-semibold text-slate-700">
+                    <span class="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        class="h-4 w-4 rounded border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                        [id]="'coluna-' + coluna.operacao"
+                        [attr.aria-label]="coluna.titulo + ' em todos os menus'"
+                        [checked]="resumoDasColunas()[coluna.operacao] === 'todas'"
+                        [indeterminate]="resumoDasColunas()[coluna.operacao] === 'algumas'"
+                        (change)="aoMarcarColuna(coluna.operacao, $event)"
+                      />
+                      {{ coluna.titulo }}
+                    </span>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of linhas(); track linha.permissao.menu) {
+                <tr class="border-t border-slate-100 hover:bg-slate-50">
+                  <th scope="row" class="px-3 py-2 text-left font-normal text-slate-800">
+                    {{ linha.titulo }}
+                  </th>
+                  @for (coluna of colunas; track coluna.operacao) {
+                    <td class="px-3 py-2 text-center">
+                      <input
+                        type="checkbox"
+                        class="h-4 w-4 rounded border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                        [id]="idDo(linha.permissao.menu, coluna.operacao)"
+                        [attr.aria-label]="coluna.titulo + ' em ' + linha.titulo"
+                        [checked]="linha.permissao[coluna.operacao]"
+                        (change)="aoMarcar(linha.permissao.menu, coluna.operacao, $event)"
+                      />
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-4 flex items-center gap-2">
+          <input
+            id="ativo"
+            type="checkbox"
+            class="h-4 w-4 rounded border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            [formField]="formulario.ativo"
+          />
+          <label for="ativo" class="text-sm text-slate-700">Ativo</label>
+        </div>
+      </fieldset>
+
+      @if (erro(); as mensagem) {
+        <p class="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+          {{ mensagem }}
+        </p>
+      }
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          class="rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          (click)="cancelar()"
+        >
+          {{ podeSalvar() ? 'Cancelar' : 'Fechar' }}
+        </button>
+
+        @if (podeSalvar()) {
+          <button
+            type="submit"
+            class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+            [disabled]="salvando()"
+            [attr.aria-busy]="salvando()"
+          >
+            {{ salvando() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        }
+      </div>
+    </form>
+  }
+</section>

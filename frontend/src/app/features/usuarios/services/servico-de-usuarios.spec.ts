@@ -57,7 +57,14 @@ describe('ServicoDeUsuarios', () => {
   });
 
   it('criar deve usar POST', async () => {
-    const corpo = { ativo: true, cpf: null, login: 'nathan', nome: 'Nathan', senha: 'segredo123' };
+    const corpo = {
+      ativo: true,
+      cpf: null,
+      login: 'nathan',
+      nome: 'Nathan',
+      perfilAcessoId: 3,
+      senha: 'segredo123',
+    };
     const resposta = firstValueFrom(servico.criar(corpo));
 
     const requisicao = controlador.expectOne('/usuarios');
@@ -67,8 +74,16 @@ describe('ServicoDeUsuarios', () => {
     await resposta;
   });
 
+  it('perfis deve buscar a seleção de perfis de acesso', async () => {
+    const resposta = firstValueFrom(servico.perfis());
+
+    controlador.expectOne('/perfis-acesso/selecao').flush([{ id: 3, nome: 'Vendedor' }]);
+
+    expect(await resposta).toEqual([{ id: 3, nome: 'Vendedor' }]);
+  });
+
   it('atualizar deve usar PUT com o id no caminho', async () => {
-    const corpo = { ativo: true, cpf: null, login: 'nathan', nome: 'Nathan' };
+    const corpo = { ativo: true, cpf: null, login: 'nathan', nome: 'Nathan', perfilAcessoId: 3 };
     const resposta = firstValueFrom(servico.atualizar(7, corpo));
 
     const requisicao = controlador.expectOne('/usuarios/7');

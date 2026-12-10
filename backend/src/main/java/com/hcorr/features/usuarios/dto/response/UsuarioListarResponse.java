@@ -7,7 +7,8 @@ public record UsuarioListarResponse(
         boolean ativo,
         String cpf,
         String login,
-        String nome) {
+        String nome,
+        String perfilAcessoNome) {
 
     public static UsuarioListarResponse from(Usuario usuario) {
         return new UsuarioListarResponse(
@@ -15,6 +16,7 @@ public record UsuarioListarResponse(
                 usuario.isAtivo(),
                 usuario.getCpf(),
                 usuario.getLogin(),
-                usuario.getNome());
+                usuario.getNome(),
+                usuario.getPerfilAcesso().getNome());
     }
 }

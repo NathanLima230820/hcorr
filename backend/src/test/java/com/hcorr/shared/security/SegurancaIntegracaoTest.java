@@ -2,6 +2,9 @@ package com.hcorr.shared.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.PerfilAcessoRepository;
+import com.hcorr.common.repository.UsuarioRepository;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +20,13 @@ import org.springframework.web.client.RestClient;
 class SegurancaIntegracaoTest {
 
     @Autowired
+    private PerfilAcessoRepository perfilAcessoRepository;
+
+    @Autowired
     private ServicoDeToken servicoDeToken;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
 
     @LocalServerPort
     private int porta;
@@ -40,12 +49,30 @@ class SegurancaIntegracaoTest {
 
     @Test
     void comTokenValidoDeveAtravessarOFiltroECairNoHandlerGlobal() {
-        String token = servicoDeToken.gerar("nathan", List.of("ADMINISTRADOR"));
+        usuarioRepository.deleteAll();
+        usuarioRepository.save(Usuario.builder()
+                .ativo(true)
+                .login("nathan")
+                .nome("Nathan Lima")
+                .perfilAcesso(perfilAcessoRepository.buscarAdministrador().orElseThrow())
+                .senha("hash-qualquer")
+                .build());
+        String token = servicoDeToken.gerar("nathan", List.of());
 
         ResponseEntity<String> resposta = requisicao("/api/clientes", token);
 
         assertThat(resposta.getStatusCode().value()).isEqualTo(404);
         assertThat(resposta.getBody()).contains("Recurso não encontrado!");
+    }
+
+    @Test
+    void tokenValidoDeUsuarioQueNaoExisteMaisDeveSer401() {
+        usuarioRepository.deleteAll();
+        String token = servicoDeToken.gerar("fantasma", List.of());
+
+        ResponseEntity<String> resposta = requisicao("/api/clientes", token);
+
+        assertThat(resposta.getStatusCode().value()).isEqualTo(401);
     }
 
     @Test

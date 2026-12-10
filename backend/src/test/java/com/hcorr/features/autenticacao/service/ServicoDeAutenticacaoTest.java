@@ -5,6 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 
+import com.hcorr.common.entity.Menu;
+import com.hcorr.common.entity.PerfilAcesso;
+import com.hcorr.common.entity.PerfilAcessoPermissao;
 import com.hcorr.common.entity.Usuario;
 import com.hcorr.common.repository.UsuarioRepository;
 import com.hcorr.features.autenticacao.dto.request.LoginRequest;
@@ -38,11 +41,15 @@ class ServicoDeAutenticacaoTest {
     private UsuarioRepository usuarioRepository;
 
     @Test
-    void credencialCorretaDeveDevolverTokenENomeDoUsuario() {
-        given(usuarioRepository.buscarPorLogin("admin")).willReturn(Optional.of(Usuario.builder()
+    void credencialCorretaDeveDevolverTokenNomeEPermissoes() {
+        PerfilAcesso perfil = PerfilAcesso.builder().ativo(true).nome("Vendedor").build();
+        perfil.getPermissoes().add(PerfilAcessoPermissao.builder().leitura(true).menu(Menu.PLANOS).build());
+
+        given(usuarioRepository.buscarComPermissoes("admin")).willReturn(Optional.of(Usuario.builder()
                 .ativo(true)
                 .login("admin")
                 .nome("Administrador")
+                .perfilAcesso(perfil)
                 .senha("hash-do-banco")
                 .build()));
         given(servicoDeToken.gerar("admin", List.of())).willReturn("jwt-de-teste");
@@ -51,6 +58,7 @@ class ServicoDeAutenticacaoTest {
 
         assertThat(resposta.login()).isEqualTo("admin");
         assertThat(resposta.nome()).isEqualTo("Administrador");
+        assertThat(resposta.permissoes()).containsExactly("PLANOS:ACESSO", "PLANOS:LEITURA");
         assertThat(resposta.token()).isEqualTo("jwt-de-teste");
     }
 

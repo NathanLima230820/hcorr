@@ -2,6 +2,7 @@ package com.hcorr.common.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.hcorr.common.entity.PerfilAcesso;
 import com.hcorr.common.entity.Usuario;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,10 +17,16 @@ import org.springframework.test.context.ActiveProfiles;
 class UsuarioRepositoryTest {
 
     @Autowired
+    private PerfilAcessoRepository perfilAcessoRepository;
+
+    @Autowired
     private UsuarioRepository usuarioRepository;
+
+    private PerfilAcesso administrador;
 
     @BeforeEach
     void prepararUsuarios() {
+        administrador = perfilAcessoRepository.buscarAdministrador().orElseThrow();
         usuarioRepository.save(usuario("admin", "Administrador", "11144477735", true));
         usuarioRepository.save(usuario("nathan", "Nathan Lima", "52998224725", true));
         usuarioRepository.save(usuario("antiga", "Maria Antiga", null, false));
@@ -113,7 +120,27 @@ class UsuarioRepositoryTest {
                 .cpf(cpf)
                 .login(login)
                 .nome(nome)
+                .perfilAcesso(administrador)
                 .senha("hash-qualquer")
                 .build();
+    }
+
+    @Test
+    void migrationDeveCriarOPerfilAdministradorAtivo() {
+        assertThat(administrador.getNome()).isEqualTo("Administrador");
+        assertThat(administrador.isAtivo()).isTrue();
+        assertThat(administrador.isAdministrador()).isTrue();
+    }
+
+    @Test
+    void buscarComPermissoesDeveTrazerOPerfilJunto() {
+        Usuario usuario = usuarioRepository.buscarComPermissoes("nathan").orElseThrow();
+
+        assertThat(usuario.getPerfilAcesso().isAdministrador()).isTrue();
+    }
+
+    @Test
+    void deveContarUsuariosDoPerfil() {
+        assertThat(usuarioRepository.contarPorPerfilAcesso(administrador.getId())).isEqualTo(3);
     }
 }

@@ -9,7 +9,7 @@ import { interceptorDaApi } from './interceptor-da-api';
 import { interceptorDeToken } from './interceptor-de-token';
 
 const ENDPOINT = 'http://localhost:8080/api';
-const SESSAO = { login: 'admin', nome: 'Administrador', token: 'jwt-de-teste' };
+const SESSAO = { login: 'admin', nome: 'Administrador', permissoes: [], token: 'jwt-de-teste' };
 
 describe('interceptorDeToken', () => {
   let controlador: HttpTestingController;

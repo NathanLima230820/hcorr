@@ -2,9 +2,12 @@ package com.hcorr.common.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -37,6 +40,10 @@ public class Usuario {
 
     @Column(name = "nome", nullable = false, length = 120)
     private String nome;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "perfil_acesso_id", nullable = false)
+    private PerfilAcesso perfilAcesso;
 
     @Column(name = "senha", nullable = false, length = 100)
     private String senha;

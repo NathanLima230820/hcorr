@@ -3,7 +3,7 @@
 Versões em `major.minor.patch`. A versão fica em `backend/pom.xml` e sai em `GET /api/status`
 e no cabeçalho `X-Versao-Api` de toda resposta.
 
-## [1.1.0] — a commitar
+## [1.1.0] — commit `bc71049`
 
 ### Adicionado
 - Cabeçalho `X-Versao-Api` em toda resposta, liberado no CORS.

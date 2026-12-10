@@ -20,6 +20,7 @@ const CLASSES_DE_ALINHAMENTO: Record<AlinhamentoDaColuna, string> = {
 };
 
 @Component({
+  host: { class: 'block h-full' },
   imports: [UiIcone],
   selector: 'hcorr-ui-table',
   templateUrl: './ui-table.html',

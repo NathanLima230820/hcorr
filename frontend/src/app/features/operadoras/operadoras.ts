@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 
 import { DefinicaoDeAba } from '../../core/abas/aba';
 import { ServicoDeAbas } from '../../core/abas/servico-de-abas';
+import { ServicoDeAvisos } from '../../core/avisos/servico-de-avisos';
 import { ServicoDePermissoes } from '../../core/permissoes/servico-de-permissoes';
 import { formatarCnpj } from '../../shared/formatadores/cnpj';
 import { acoesPorPermissao } from '../../shared/listagem/acoes-por-permissao';
@@ -28,6 +29,7 @@ const DEFINICAO_DO_CADASTRO: DefinicaoDeAba = {
 })
 export class Operadoras implements OnInit {
   private readonly servicoDeAbas = inject(ServicoDeAbas);
+  private readonly servicoDeAvisos = inject(ServicoDeAvisos);
   private readonly servicoDeOperadoras = inject(ServicoDeOperadoras);
   private readonly servicoDePermissoes = inject(ServicoDePermissoes);
 
@@ -125,6 +127,7 @@ export class Operadoras implements OnInit {
       next: () => {
         this.paraExcluir.set(null);
         this.servicoDeAbas.fechar(`operadoras-editar-${operadora.id}`);
+        this.servicoDeAvisos.sucesso('Operadora excluída com sucesso!');
         this.buscar();
       },
       error: (falha: Error) => {

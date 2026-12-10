@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 
 import { DefinicaoDeAba } from '../../core/abas/aba';
 import { ServicoDeAbas } from '../../core/abas/servico-de-abas';
+import { ServicoDeAvisos } from '../../core/avisos/servico-de-avisos';
 import { ServicoDePermissoes } from '../../core/permissoes/servico-de-permissoes';
 import { acoesPorPermissao } from '../../shared/listagem/acoes-por-permissao';
 import { UiDialog } from '../../ui/ui-dialog/ui-dialog';
@@ -27,6 +28,7 @@ const DEFINICAO_DO_CADASTRO: DefinicaoDeAba = {
 })
 export class Planos implements OnInit {
   private readonly servicoDeAbas = inject(ServicoDeAbas);
+  private readonly servicoDeAvisos = inject(ServicoDeAvisos);
   private readonly servicoDePermissoes = inject(ServicoDePermissoes);
   private readonly servicoDePlanos = inject(ServicoDePlanos);
 
@@ -127,6 +129,7 @@ export class Planos implements OnInit {
       next: () => {
         this.paraExcluir.set(null);
         this.servicoDeAbas.fechar(`planos-editar-${plano.id}`);
+        this.servicoDeAvisos.sucesso('Plano excluído com sucesso!');
         this.buscar();
       },
       error: (falha: Error) => {

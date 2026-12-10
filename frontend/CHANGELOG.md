@@ -3,7 +3,25 @@
 Versões em `major.minor.patch`. A versão fica em `frontend/package.json` (`version`), junto da
 versão mínima da API que esta tela aceita (`hcorr.apiMinima`).
 
-## [1.1.0] — a commitar — exige API 1.1.0
+## [1.2.0] — a commitar — exige API 1.1.0
+
+### Adicionado
+
+- Toast de aviso no meio, embaixo: some em 5 s, fecha no ×, empilha até 5 e pausa com mouse ou
+  foco em cima. Avisa ao salvar e ao excluir em todas as telas.
+- Modo escuro em todo o sistema, com interruptor no painel do usuário. Segue o tema do
+  computador até a pessoa escolher, e a escolha fica salva no navegador.
+- Destaque, no menu, do item da aba ativa.
+
+### Alterado
+
+- Cabeçalho e abas na largura toda, com o HCorr no cabeçalho; o menu virou um cartão flutuante.
+- Raio e sombra padronizados: blocos em `rounded-lg` e `shadow-sm`, campos e botões em
+  `rounded`.
+- O contador e o "Carregar mais" ficam dentro do bloco da grid, que desce até o fim da área.
+- Cores passaram a ser tokens (`bg-superficie`, `text-texto`...) definidos em `styles.css`.
+
+## [1.1.0] — commit `bc71049` — exige API 1.1.0
 
 ### Adicionado
 

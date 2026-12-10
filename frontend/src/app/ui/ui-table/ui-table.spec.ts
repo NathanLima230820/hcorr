@@ -169,6 +169,35 @@ describe('UiTable', () => {
     ).toContain('1 de 1432');
   });
 
+  it('o contador e o Carregar mais devem ficar dentro do bloco branco, numa barra no fim', async () => {
+    const fixture = TestBed.createComponent(Hospedeiro);
+    fixture.componentInstance.temMais.set(true);
+    await fixture.whenStable();
+
+    const elemento = fixture.nativeElement as HTMLElement;
+    const bloco = elemento.querySelector('hcorr-ui-table > div') as HTMLElement;
+    const rodape = bloco.lastElementChild as HTMLElement;
+
+    expect(bloco.className).toContain('rounded-lg');
+    expect(bloco.className).toContain('bg-superficie');
+    expect(bloco.className).toContain('shadow-sm');
+    expect(rodape.className).toContain('border-t');
+    expect(rodape.querySelector('[role="status"]')).toBeTruthy();
+    expect(rodape.textContent).toContain('Carregar mais');
+    expect(bloco.contains(elemento.querySelector('table'))).toBe(true);
+  });
+
+  it('o host deve ocupar a altura toda, para a grid descer até o fim da área', async () => {
+    const fixture = TestBed.createComponent(Hospedeiro);
+    await fixture.whenStable();
+
+    const host = (fixture.nativeElement as HTMLElement).querySelector(
+      'hcorr-ui-table',
+    ) as HTMLElement;
+    expect(host.className).toContain('block');
+    expect(host.className).toContain('h-full');
+  });
+
   it('o botão Carregar mais só aparece quando há mais páginas', async () => {
     const fixture = TestBed.createComponent(Hospedeiro);
     await fixture.whenStable();

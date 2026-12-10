@@ -1,25 +1,25 @@
 <hcorr-ui-modal titulo="Sessão expirada" [fechavel]="false">
   <form (submit)="enviar($event)">
-    <p class="text-sm text-slate-600">
+    <p class="text-sm text-texto-suave">
       Sua sessão expirou. Informe a senha para continuar de onde parou. Nada do que você estava
       fazendo foi perdido.
     </p>
 
     @if (servicoDeAutenticacao.sessao(); as sessao) {
-      <p class="mt-3 text-sm text-slate-700">
+      <p class="mt-3 text-sm text-texto-medio">
         Usuário: <span class="font-medium">{{ sessao.login }}</span>
       </p>
     }
 
     <div class="mt-4">
-      <label for="senha-reautenticacao" class="block text-sm font-medium text-slate-700">
+      <label for="senha-reautenticacao" class="block text-sm font-medium text-texto-medio">
         Senha
       </label>
       <input
         id="senha-reautenticacao"
         type="password"
         autocomplete="current-password"
-        class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
         [formField]="formulario.senha"
         [attr.aria-describedby]="
           formulario.senha().touched() && formulario.senha().invalid()
@@ -28,12 +28,12 @@
         "
       />
       @if (formulario.senha().touched() && formulario.senha().invalid()) {
-        <p id="erro-senha-reautenticacao" class="mt-1 text-sm text-red-700">Informe a senha!</p>
+        <p id="erro-senha-reautenticacao" class="mt-1 text-sm text-erro">Informe a senha!</p>
       }
     </div>
 
     @if (erro(); as mensagem) {
-      <p class="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+      <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
         {{ mensagem }}
       </p>
     }
@@ -41,7 +41,7 @@
     <div class="mt-6 flex items-center justify-between gap-3">
       <button
         type="button"
-        class="rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        class="rounded px-3 py-2 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
         (click)="sair.emit()"
       >
         Sair do sistema

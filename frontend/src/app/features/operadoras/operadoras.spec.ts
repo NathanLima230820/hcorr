@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ServicoDeAvisos } from '../../core/avisos/servico-de-avisos';
 import { interceptorDeErro } from '../../core/http/interceptor-de-erro';
 import { ServicoDePermissoes } from '../../core/permissoes/servico-de-permissoes';
 import { Operadoras } from './operadoras';
@@ -88,11 +89,12 @@ describe('Operadoras', () => {
     const elemento = elementoDe(fixture);
     expect(elemento.querySelector('h1, h2, h3')).toBeNull();
 
-    const cabecalho = elemento.querySelector('div.bg-white') as HTMLElement;
+    const cabecalho = elemento.querySelector('div.bg-superficie') as HTMLElement;
     const controles = [...cabecalho.querySelectorAll('button, input')].map((item) =>
       item instanceof HTMLButtonElement ? item.textContent?.trim() : item.id,
     );
     expect(controles).toEqual(['Novo', 'busca', 'apenas-ativos', 'Atualizar']);
+    expect(cabecalho.className).toContain('shadow-sm');
   });
 
   it('deve mostrar a grid com o CNPJ formatado e as ações em colunas próprias', async () => {
@@ -150,6 +152,11 @@ describe('Operadoras', () => {
     exclusao.flush(null);
     await fixture.whenStable();
 
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Operadora excluída com sucesso!']);
     listagem().flush(pagina([AMIL]));
     await fixture.whenStable();
 

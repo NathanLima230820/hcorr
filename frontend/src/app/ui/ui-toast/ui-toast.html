@@ -1,0 +1,39 @@
+<div
+  class="pointer-events-none fixed inset-x-0 bottom-4 flex flex-col items-center gap-2 px-4"
+  aria-live="polite"
+  aria-relevant="additions"
+  [style.z-index]="'var(--z-toast)'"
+>
+  @for (aviso of avisos(); track aviso.id) {
+    <div
+      class="pointer-events-auto flex w-full max-w-md items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg"
+      [class.border-sucesso-borda]="aviso.tipo === 'sucesso'"
+      [class.bg-sucesso-suave]="aviso.tipo === 'sucesso'"
+      [class.text-sucesso-forte]="aviso.tipo === 'sucesso'"
+      [class.border-erro-borda]="aviso.tipo === 'erro'"
+      [class.bg-erro-suave]="aviso.tipo === 'erro'"
+      [class.text-erro-forte]="aviso.tipo === 'erro'"
+      [attr.role]="aviso.tipo === 'erro' ? 'alert' : 'status'"
+      (mouseenter)="pausar()"
+      (mouseleave)="retomar()"
+      (focusin)="pausar()"
+      (focusout)="retomar()"
+    >
+      <hcorr-ui-icone
+        class="mt-0.5"
+        [nome]="aviso.tipo === 'erro' ? 'nao' : 'sim'"
+        [tom]="aviso.tipo === 'erro' ? 'perigo' : 'sucesso'"
+      />
+      <p class="min-w-0 flex-1">{{ aviso.mensagem }}</p>
+      <button
+        type="button"
+        class="rounded px-1 leading-none hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        aria-label="Fechar aviso"
+        title="Fechar"
+        (click)="fechar.emit(aviso.id)"
+      >
+        &times;
+      </button>
+    </div>
+  }
+</div>

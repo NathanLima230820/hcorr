@@ -55,7 +55,7 @@ describe('UiIcone', () => {
     const icone = (fixture.nativeElement as HTMLElement).querySelector(
       'hcorr-ui-icone',
     ) as HTMLElement;
-    expect(icone.className).toContain('text-red-700');
+    expect(icone.className).toContain('text-erro');
   });
 
   it('ícone decorativo deve sair escondido do leitor de tela', async () => {

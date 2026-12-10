@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ServicoDeAvisos } from '../../core/avisos/servico-de-avisos';
 import { interceptorDeErro } from '../../core/http/interceptor-de-erro';
 import { ServicoDePermissoes } from '../../core/permissoes/servico-de-permissoes';
 import { Planos } from './planos';
@@ -70,7 +71,7 @@ describe('Planos', () => {
 
     const elemento = elementoDe(fixture);
     expect(elemento.querySelector('h1, h2, h3')).toBeNull();
-    const cabecalho = elemento.querySelector('div.bg-white') as HTMLElement;
+    const cabecalho = elemento.querySelector('div.bg-superficie') as HTMLElement;
     const controles = [...cabecalho.querySelectorAll('button, input')].map((item) =>
       item instanceof HTMLButtonElement ? item.textContent?.trim() : item.id,
     );
@@ -127,6 +128,11 @@ describe('Planos', () => {
     exclusao.flush(null);
     await fixture.whenStable();
 
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Plano excluído com sucesso!']);
     listagem().flush(pagina([AMIL_400]));
     await fixture.whenStable();
 

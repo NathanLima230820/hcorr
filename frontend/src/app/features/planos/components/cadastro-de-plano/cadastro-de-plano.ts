@@ -3,6 +3,7 @@ import { form, FormField, maxLength, required } from '@angular/forms/signals';
 import { firstValueFrom, forkJoin, of } from 'rxjs';
 
 import { ServicoDeAbas } from '../../../../core/abas/servico-de-abas';
+import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
 import {
   Acomodacao,
@@ -30,6 +31,7 @@ interface DadosDoPlano {
 })
 export class CadastroDePlano implements OnInit {
   private readonly servicoDeAbas = inject(ServicoDeAbas);
+  private readonly servicoDeAvisos = inject(ServicoDeAvisos);
   private readonly servicoDePermissoes = inject(ServicoDePermissoes);
   private readonly servicoDePlanos = inject(ServicoDePlanos);
 
@@ -163,6 +165,7 @@ export class CadastroDePlano implements OnInit {
       }
 
       this.aoSalvar()?.();
+      this.servicoDeAvisos.sucesso('Plano salvo com sucesso!');
       this.servicoDeAbas.fechar(this.idDaAba());
     } catch (falha) {
       this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível salvar!');

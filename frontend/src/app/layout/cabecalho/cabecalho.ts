@@ -11,6 +11,7 @@ import {
 
 import { ServicoDeAutenticacao } from '../../core/autenticacao/servico-de-autenticacao';
 import { ServicoDeVersao } from '../../core/sistema/servico-de-versao';
+import { ServicoDeTema } from '../../core/tema/servico-de-tema';
 import { UiIcone } from '../../ui/ui-icone/ui-icone';
 
 @Component({
@@ -27,6 +28,7 @@ export class Cabecalho {
   private readonly injector = inject(Injector);
 
   protected readonly servicoDeAutenticacao = inject(ServicoDeAutenticacao);
+  protected readonly servicoDeTema = inject(ServicoDeTema);
   protected readonly servicoDeVersao = inject(ServicoDeVersao);
 
   protected readonly aberto = signal(false);

@@ -1,8 +1,101 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --z-popover: 1000;
   --z-modal: 1100;
   --z-dialog: 1200;
   --z-toast: 1300;
+
+  --hc-fundo: var(--color-slate-100);
+  --hc-superficie: var(--color-white);
+  --hc-superficie-suave: var(--color-slate-50);
+  --hc-superficie-hover: var(--color-slate-100);
+  --hc-borda: var(--color-slate-200);
+  --hc-borda-suave: var(--color-slate-100);
+  --hc-borda-forte: var(--color-slate-300);
+  --hc-texto: var(--color-slate-800);
+  --hc-texto-medio: var(--color-slate-700);
+  --hc-texto-suave: var(--color-slate-500);
+  --hc-texto-apagado: var(--color-slate-400);
+  --hc-primario: var(--color-sky-700);
+  --hc-destaque: var(--color-sky-50);
+  --hc-destaque-texto: var(--color-sky-800);
+  --hc-erro: var(--color-red-700);
+  --hc-erro-suave: var(--color-red-50);
+  --hc-erro-borda: var(--color-red-200);
+  --hc-erro-forte: var(--color-red-900);
+  --hc-sucesso: var(--color-emerald-600);
+  --hc-sucesso-suave: var(--color-emerald-50);
+  --hc-sucesso-borda: var(--color-emerald-200);
+  --hc-sucesso-forte: var(--color-emerald-900);
+  --hc-alerta: var(--color-amber-800);
+  --hc-alerta-suave: var(--color-amber-50);
+  --hc-alerta-borda: var(--color-amber-300);
+
+  color-scheme: light;
+}
+
+:root.dark {
+  --hc-fundo: var(--color-slate-950);
+  --hc-superficie: var(--color-slate-900);
+  --hc-superficie-suave: var(--color-slate-800);
+  --hc-superficie-hover: var(--color-slate-700);
+  --hc-borda: var(--color-slate-700);
+  --hc-borda-suave: var(--color-slate-800);
+  --hc-borda-forte: var(--color-slate-500);
+  --hc-texto: var(--color-slate-100);
+  --hc-texto-medio: var(--color-slate-200);
+  --hc-texto-suave: var(--color-slate-400);
+  --hc-texto-apagado: var(--color-slate-500);
+  --hc-primario: var(--color-sky-400);
+  --hc-destaque: var(--color-sky-950);
+  --hc-destaque-texto: var(--color-sky-200);
+  --hc-erro: var(--color-red-300);
+  --hc-erro-suave: var(--color-red-950);
+  --hc-erro-borda: var(--color-red-800);
+  --hc-erro-forte: var(--color-red-200);
+  --hc-sucesso: var(--color-emerald-400);
+  --hc-sucesso-suave: var(--color-emerald-950);
+  --hc-sucesso-borda: var(--color-emerald-800);
+  --hc-sucesso-forte: var(--color-emerald-200);
+  --hc-alerta: var(--color-amber-200);
+  --hc-alerta-suave: var(--color-amber-950);
+  --hc-alerta-borda: var(--color-amber-700);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fundo: var(--hc-fundo);
+  --color-superficie: var(--hc-superficie);
+  --color-superficie-suave: var(--hc-superficie-suave);
+  --color-superficie-hover: var(--hc-superficie-hover);
+  --color-borda: var(--hc-borda);
+  --color-borda-suave: var(--hc-borda-suave);
+  --color-borda-forte: var(--hc-borda-forte);
+  --color-texto: var(--hc-texto);
+  --color-texto-medio: var(--hc-texto-medio);
+  --color-texto-suave: var(--hc-texto-suave);
+  --color-texto-apagado: var(--hc-texto-apagado);
+  --color-primario: var(--hc-primario);
+  --color-destaque: var(--hc-destaque);
+  --color-destaque-texto: var(--hc-destaque-texto);
+  --color-erro: var(--hc-erro);
+  --color-erro-suave: var(--hc-erro-suave);
+  --color-erro-borda: var(--hc-erro-borda);
+  --color-erro-forte: var(--hc-erro-forte);
+  --color-sucesso: var(--hc-sucesso);
+  --color-sucesso-suave: var(--hc-sucesso-suave);
+  --color-sucesso-borda: var(--hc-sucesso-borda);
+  --color-sucesso-forte: var(--hc-sucesso-forte);
+  --color-alerta: var(--hc-alerta);
+  --color-alerta-suave: var(--hc-alerta-suave);
+  --color-alerta-borda: var(--hc-alerta-borda);
+}
+
+body {
+  background-color: var(--hc-fundo);
+  color: var(--hc-texto);
 }

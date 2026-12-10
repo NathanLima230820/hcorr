@@ -1,20 +1,20 @@
 @if (servicoDeVersao.incompativel()) {
   <hcorr-versao-incompativel />
 } @else if (servicoDeAutenticacao.estaAutenticado()) {
-  <div class="flex h-screen bg-slate-100 text-slate-800">
-    <hcorr-menu-lateral />
+  <div class="flex h-screen flex-col bg-fundo text-texto">
+    <hcorr-cabecalho (sair)="sair()" />
+    <hcorr-barra-de-abas />
 
-    <div class="flex min-w-0 flex-1 flex-col">
-      <hcorr-cabecalho (sair)="sair()" />
-      <hcorr-barra-de-abas />
+    <div class="flex min-h-0 flex-1 gap-4 p-4">
+      <hcorr-menu-lateral />
 
-      <main class="min-h-0 flex-1 overflow-auto p-4">
+      <main class="min-h-0 min-w-0 flex-1 overflow-auto">
         @for (aba of servicoDeAbas.abas(); track aba.id) {
-          <section class="h-full" [hidden]="aba.id !== servicoDeAbas.idAtivo()">
+          <section class="h-full *:block *:h-full" [hidden]="aba.id !== servicoDeAbas.idAtivo()">
             <ng-container *ngComponentOutlet="aba.componente; inputs: aba.dados" />
           </section>
         } @empty {
-          <p class="mt-8 text-center text-sm text-slate-500">
+          <p class="mt-8 text-center text-sm text-texto-suave">
             Nenhuma aba aberta. Escolha uma opção no menu!
           </p>
         }
@@ -28,3 +28,5 @@
 } @else {
   <hcorr-login (autenticou)="aoAutenticar()" />
 }
+
+<hcorr-ui-toast [avisos]="servicoDeAvisos.avisos()" (fechar)="servicoDeAvisos.fechar($event)" />

@@ -1,14 +1,12 @@
-<div class="flex h-full min-h-0 flex-col">
-  <div
-    #rolagem
-    class="min-h-0 flex-1 overflow-auto rounded border border-slate-200 bg-white"
-    tabindex="0"
-  >
+<div
+  class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-borda bg-superficie shadow-sm"
+>
+  <div #rolagem class="min-h-0 flex-1 overflow-auto" tabindex="0">
     <table class="w-full border-collapse text-sm" [attr.aria-label]="rotulo()">
-      <thead class="sticky top-0 bg-slate-50">
+      <thead class="sticky top-0 bg-superficie-suave">
         <tr>
           @for (acao of acoes(); track acao.chave) {
-            <th scope="col" class="w-14 px-2 py-2 text-center font-semibold text-slate-700">
+            <th scope="col" class="w-14 px-2 py-2 text-center font-semibold text-texto-medio">
               {{ acao.titulo }}
             </th>
           }
@@ -16,7 +14,7 @@
           @for (coluna of colunas(); track coluna.chave) {
             <th
               scope="col"
-              class="px-3 py-2 font-semibold text-slate-700"
+              class="px-3 py-2 font-semibold text-texto-medio"
               [class]="classeDe(coluna)"
               [style.width]="coluna.largura"
             >
@@ -28,12 +26,12 @@
 
       <tbody [attr.aria-busy]="carregando()">
         @for (linha of linhas(); track $index) {
-          <tr class="border-t border-slate-100 hover:bg-slate-50">
+          <tr class="border-t border-borda-suave hover:bg-superficie-suave">
             @for (acao of acoes(); track acao.chave) {
               <td class="px-2 py-1 text-center">
                 <button
                   type="button"
-                  class="rounded p-1.5 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  class="rounded p-1.5 hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                   [attr.aria-label]="acao.rotulo(linha)"
                   [attr.title]="acao.dica ?? acao.titulo"
                   (click)="acao.aoAcionar(linha)"
@@ -44,7 +42,7 @@
             }
 
             @for (coluna of colunas(); track coluna.chave) {
-              <td class="px-3 py-2 text-slate-800" [class]="classeDe(coluna)">
+              <td class="px-3 py-2 text-texto" [class]="classeDe(coluna)">
                 @if (coluna.icone?.(linha); as icone) {
                   <hcorr-ui-icone
                     [nome]="icone.nome"
@@ -60,7 +58,7 @@
         } @empty {
           <tr>
             <td
-              class="px-3 py-10 text-center text-sm text-slate-500"
+              class="px-3 py-10 text-center text-sm text-texto-suave"
               [attr.colspan]="quantidadeDeColunas()"
             >
               @if (carregando()) {
@@ -77,8 +75,8 @@
     <div #sentinela class="h-px" aria-hidden="true"></div>
   </div>
 
-  <div class="flex items-center justify-between gap-3 px-1 py-2">
-    <p class="text-sm text-slate-600" role="status">
+  <div class="flex items-center justify-between gap-3 border-t border-borda px-3 py-2">
+    <p class="text-sm text-texto-suave" role="status">
       @if (carregando() && linhas().length > 0) {
         Carregando mais registros...
       } @else if (total() !== null) {
@@ -91,7 +89,7 @@
     @if (temMais()) {
       <button
         type="button"
-        class="rounded border border-slate-300 px-3 py-1 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:text-slate-400"
+        class="rounded border border-borda-forte px-3 py-1 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:text-texto-apagado"
         [disabled]="carregando()"
         (click)="pedirMais()"
       >

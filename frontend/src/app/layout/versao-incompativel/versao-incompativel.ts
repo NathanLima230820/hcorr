@@ -6,16 +6,14 @@ import { ServicoDeVersao } from '../../core/sistema/servico-de-versao';
 @Component({
   selector: 'hcorr-versao-incompativel',
   template: `
-    <main class="flex min-h-screen items-center justify-center bg-slate-100 p-4">
+    <main class="flex min-h-screen items-center justify-center bg-fundo p-4">
       <section
-        class="max-w-lg rounded-lg border border-amber-300 bg-white p-6 shadow-sm"
+        class="max-w-lg rounded-lg border border-alerta-borda bg-superficie p-6 shadow-sm"
         role="alert"
         aria-labelledby="titulo-da-versao"
       >
-        <h1 id="titulo-da-versao" class="text-lg font-semibold text-slate-800">
-          Versão incompatível
-        </h1>
-        <p class="mt-3 text-sm text-slate-700">
+        <h1 id="titulo-da-versao" class="text-lg font-semibold text-texto">Versão incompatível</h1>
+        <p class="mt-3 text-sm text-texto-medio">
           Esta tela ({{ servicoDeVersao.versaoDoFrontend }}) precisa da API
           {{ servicoDeVersao.apiMinima }} ou mais nova da série {{ servicoDeVersao.majorExigido }},
           mas o servidor está na {{ servicoDeVersao.versaoDaApi() }}. Atualize a página ou avise o

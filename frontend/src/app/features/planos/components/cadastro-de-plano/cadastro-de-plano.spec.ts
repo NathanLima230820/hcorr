@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { interceptorDeErro } from '../../../../core/http/interceptor-de-erro';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
 import { CadastroDePlano } from './cadastro-de-plano';
@@ -176,6 +177,12 @@ describe('CadastroDePlano', () => {
     });
     requisicao.flush({ ...EXISTENTE, id: 9 });
     await aguardar(fixture, () => salvou === 1);
+
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Plano salvo com sucesso!']);
   });
 
   it('código na ANS com letras deve criticar', async () => {

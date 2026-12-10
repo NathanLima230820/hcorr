@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { interceptorDeErro } from '../../../../core/http/interceptor-de-erro';
 import { Menu, Operacao } from '../../../../core/permissoes/permissao';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
@@ -247,6 +248,12 @@ describe('CadastroDePerfilAcesso', () => {
     });
     requisicao.flush({ ativo: true, id: 5, nome: 'Vendedor' });
     await aguardar(fixture, () => salvou === 1);
+
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Perfil de acesso salvo com sucesso!']);
   });
 
   it('edição deve marcar os checkboxes salvos e desmarcar deve ir no PUT', async () => {

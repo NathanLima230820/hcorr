@@ -1,11 +1,17 @@
-<aside class="flex w-56 shrink-0 flex-col border-r border-slate-200 bg-white">
-  <p class="px-4 py-4 text-lg font-semibold text-sky-700">HCorr</p>
-
+<aside
+  class="flex w-56 flex-col overflow-y-auto rounded-lg border border-borda bg-superficie py-3 shadow-sm"
+>
   <nav aria-label="Menu principal" class="flex flex-col gap-1 px-2">
     @for (definicao of catalogo(); track definicao.id) {
       <button
         type="button"
-        class="rounded px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        class="rounded px-3 py-2 text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [class.bg-destaque]="definicao.id === idDoMenuAtivo()"
+        [class.font-medium]="definicao.id === idDoMenuAtivo()"
+        [class.text-destaque-texto]="definicao.id === idDoMenuAtivo()"
+        [class.text-texto-medio]="definicao.id !== idDoMenuAtivo()"
+        [class.hover:bg-superficie-hover]="definicao.id !== idDoMenuAtivo()"
+        [attr.aria-current]="definicao.id === idDoMenuAtivo() ? 'page' : null"
         (click)="abrir(definicao)"
       >
         {{ definicao.titulo }}

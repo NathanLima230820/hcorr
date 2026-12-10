@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ServicoDeAvisos } from '../../core/avisos/servico-de-avisos';
 import { interceptorDeErro } from '../../core/http/interceptor-de-erro';
 import { ServicoDePermissoes } from '../../core/permissoes/servico-de-permissoes';
 import { PerfisAcesso } from './perfis-acesso';
@@ -54,7 +55,7 @@ describe('PerfisAcesso', () => {
 
     const elemento = elementoDe(fixture);
     expect(elemento.querySelector('h1, h2, h3')).toBeNull();
-    const cabecalho = elemento.querySelector('div.bg-white') as HTMLElement;
+    const cabecalho = elemento.querySelector('div.bg-superficie') as HTMLElement;
     const controles = [...cabecalho.querySelectorAll('button, input')].map((item) =>
       item instanceof HTMLButtonElement ? item.textContent?.trim() : item.id,
     );
@@ -90,6 +91,11 @@ describe('PerfisAcesso', () => {
     exclusao.flush(null);
     await fixture.whenStable();
 
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Perfil de acesso excluído com sucesso!']);
     listagem().flush(pagina([ATENDENTE]));
     await fixture.whenStable();
 

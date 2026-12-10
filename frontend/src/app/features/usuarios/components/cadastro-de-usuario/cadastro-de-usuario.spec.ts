@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { interceptorDeErro } from '../../../../core/http/interceptor-de-erro';
 import { Menu, Operacao } from '../../../../core/permissoes/permissao';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
@@ -237,6 +238,12 @@ describe('CadastroDeUsuario', () => {
     });
     requisicao.flush({ ...EXISTENTE, id: 9 });
     await aguardar(fixture, () => salvou === 1);
+
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Usuário salvo com sucesso!']);
   });
 
   it('edição deve carregar os dados com o perfil escolhido e não pedir senha', async () => {

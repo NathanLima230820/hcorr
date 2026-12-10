@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { interceptorDeErro } from '../../../../core/http/interceptor-de-erro';
 import { Menu, Operacao } from '../../../../core/permissoes/permissao';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
@@ -186,6 +187,12 @@ describe('CadastroDeOperadora', () => {
     });
     requisicao.flush(EXISTENTE);
     await aguardar(fixture, () => salvou === 1);
+
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Operadora salva com sucesso!']);
   });
 
   it('edição deve carregar os dados e salvar com PUT', async () => {

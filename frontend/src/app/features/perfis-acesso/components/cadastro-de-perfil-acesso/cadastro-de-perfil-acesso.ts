@@ -3,6 +3,7 @@ import { form, FormField, maxLength, required } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 
 import { ServicoDeAbas } from '../../../../core/abas/servico-de-abas';
+import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { MENUS, Menu } from '../../../../core/permissoes/permissao';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
 import {
@@ -43,6 +44,7 @@ function vazia(menu: Menu): Permissao {
 })
 export class CadastroDePerfilAcesso implements OnInit {
   private readonly servicoDeAbas = inject(ServicoDeAbas);
+  private readonly servicoDeAvisos = inject(ServicoDeAvisos);
   private readonly servicoDePerfisAcesso = inject(ServicoDePerfisAcesso);
   private readonly servicoDePermissoes = inject(ServicoDePermissoes);
 
@@ -161,6 +163,7 @@ export class CadastroDePerfilAcesso implements OnInit {
       }
 
       this.aoSalvar()?.();
+      this.servicoDeAvisos.sucesso('Perfil de acesso salvo com sucesso!');
       this.servicoDeAbas.fechar(this.idDaAba());
     } catch (falha) {
       this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível salvar!');

@@ -93,6 +93,21 @@ describe('App', () => {
     expect(elemento.querySelector('nav[aria-label="Abas abertas"]')).toBeNull();
   });
 
+  it('o cabeçalho e as abas devem vir na largura toda, com o menu e o conteúdo abaixo', async () => {
+    const fixture = TestBed.createComponent(App);
+    await autenticarPelaTela(fixture);
+
+    const elemento = fixture.nativeElement as HTMLElement;
+    const casca = elemento.querySelector('hcorr-cabecalho')?.parentElement as HTMLElement;
+    const filhos = [...casca.children].map((filho) => filho.tagName.toLowerCase());
+    expect(filhos.slice(0, 2)).toEqual(['hcorr-cabecalho', 'hcorr-barra-de-abas']);
+
+    const area = casca.children[2] as HTMLElement;
+    expect(area.querySelector('hcorr-menu-lateral')).toBeTruthy();
+    expect(area.querySelector('main')).toBeTruthy();
+    expect(elemento.querySelector('header')?.textContent).toContain('HCorr');
+  });
+
   it('após autenticar deve mostrar o menu e o botão do usuário no cabeçalho', async () => {
     const fixture = TestBed.createComponent(App);
     await autenticarPelaTela(fixture);

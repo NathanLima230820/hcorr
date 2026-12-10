@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ServicoDeAvisos } from '../../core/avisos/servico-de-avisos';
 import { interceptorDeErro } from '../../core/http/interceptor-de-erro';
 import { Menu, Operacao } from '../../core/permissoes/permissao';
 import { ServicoDePermissoes } from '../../core/permissoes/servico-de-permissoes';
@@ -122,7 +123,7 @@ describe('Usuarios', () => {
   it('o cabeçalho deve ter Novo, busca, apenas ativos e Atualizar nessa ordem', async () => {
     const fixture = await montar();
 
-    const cabecalho = elementoDe(fixture).querySelector('div.bg-white') as HTMLElement;
+    const cabecalho = elementoDe(fixture).querySelector('div.bg-superficie') as HTMLElement;
     const controles = [...cabecalho.querySelectorAll('button, input')].map((item) =>
       item instanceof HTMLButtonElement ? item.textContent?.trim() : item.id,
     );
@@ -293,6 +294,11 @@ describe('Usuarios', () => {
     exclusao.flush(null);
     await fixture.whenStable();
 
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Usuário excluído com sucesso!']);
     listagem().flush(pagina([NATHAN]));
     await fixture.whenStable();
 

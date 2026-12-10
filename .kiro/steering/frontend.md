@@ -93,11 +93,34 @@ npm start          # dev server
 - Mensagem de erro vinda do backend é exibida como está (já vem em pt-br com `!`).
 - Nunca `window.alert`, `window.confirm` ou `window.prompt`: usar os componentes de diálogo
   e toast de `ui/`.
+- **Toda gravação que deu certo avisa por toast**: `ServicoDeAvisos.sucesso(...)`
+  (`core/avisos`), com "<Registro> salvo com sucesso!" no cadastro e "<Registro> excluído com
+  sucesso!" na listagem, concordando em gênero ("Operadora salva"). Erro de tela continua no
+  alerta dentro da própria tela; `ServicoDeAvisos.erro` fica para erro sem lugar na tela.
+- O toast (`ui/ui-toast`) fica no meio, embaixo, some em 5 s, fecha no `×`, empilha até 5 (o
+  mais velho sai) e pausa a contagem com mouse ou foco em cima (WCAG 2.2.1). Vive no shell
+  (`app.html`), fora do `@if` do login.
 
 ## Tela de listagem — padrão de todas as telas
 
 - **Sem título na tela.** A aba já mostra o nome da feature; repetir é ruído.
-- A tela são **dois blocos brancos** (`rounded border border-slate-200 bg-white`) sobre o fundo
+- **Cores só por token** (`src/styles.css`): `fundo`, `superficie`, `superficie-suave`,
+  `superficie-hover`, `borda`, `borda-suave`, `borda-forte`, `texto`, `texto-medio`,
+  `texto-suave`, `texto-apagado`, `primario`, `destaque`, `destaque-texto`, `erro*`,
+  `sucesso*`, `alerta*`. Nunca `white`, `slate-*`, `red-*`, `emerald-*` ou `amber-*` direto: o
+  modo escuro troca o valor do token em `:root.dark`, e cor fixa fica clara no escuro.
+- Fixos de propósito, iguais nos dois temas: botão principal (`bg-sky-700`, `hover:bg-sky-800`,
+  `text-white`), botão destrutivo (`bg-red-700`), contorno de foco (`outline-sky-600`), fundo do
+  modal (`bg-slate-900/50`) e a bolinha branca do interruptor.
+- Tema: `ServicoDeTema` (`core/tema`) segue o sistema até a pessoa escolher, salva em
+  `localStorage` (`hcorr.tema`) e põe a classe `dark` no `<html>`. A variante `dark:` também
+  existe (`@custom-variant`), mas token novo é preferível a `dark:` espalhado.
+- **Raio padrão**: todo bloco (cartão, filtros, grid, alerta, modal, painel, menu) usa
+  `rounded-lg` (8 px). Só peça pequena (campo, botão, checkbox, badge) fica em `rounded` (4 px).
+- **Sombra padrão**: todo bloco branco que flutua na página (menu, filtros, grid, cadastros,
+  login) usa `shadow-sm`, igual ao menu. O que fica por cima da página (painel do usuário,
+  modal, diálogo, toast) usa `shadow-lg`. Bloco dentro de outro bloco não tem sombra.
+- A tela são **dois blocos brancos** (`rounded-lg border border-slate-200 bg-white`) sobre o fundo
   cinza, separados por `gap-3`: o cabeçalho de filtros e a grid. Nada flutuando no fundo.
 - O cabeçalho tem os controles **nesta ordem**: botão **Novo**, campo de **busca**, checkbox
   **Apenas ativos** e botão **Atualizar**.
@@ -118,6 +141,10 @@ npm start          # dev server
 
 ## Grid
 
+- O bloco da grid desce até o fim da área e termina no mesmo pixel que o menu: o host do
+  `ui-table` é `block h-full`, e a aba ativa estica o componente (`*:block *:h-full` na
+  `section` do `app.html`). O contador e o "Carregar mais" ficam dentro do bloco, numa barra
+  com `border-t`.
 - Toda listagem usa o `ui-table`, com rolagem infinita: carrega 100 registros por vez e busca os
   100 seguintes ao chegar no fim da rolagem. Só nesse sentido: não há voltar página nem número
   de página.

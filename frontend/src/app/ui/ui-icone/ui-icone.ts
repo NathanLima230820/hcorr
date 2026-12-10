@@ -27,10 +27,10 @@ const DEFINICOES: Record<NomeDoIcone, IconDefinition> = {
 
 const TONS: Record<TomDoIcone, string> = {
   herdado: '',
-  neutro: 'text-slate-600',
-  perigo: 'text-red-700',
-  primario: 'text-sky-700',
-  sucesso: 'text-emerald-600',
+  neutro: 'text-texto-suave',
+  perigo: 'text-erro',
+  primario: 'text-primario',
+  sucesso: 'text-sucesso',
 };
 
 @Component({

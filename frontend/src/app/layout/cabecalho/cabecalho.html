@@ -1,8 +1,8 @@
-<header
-  class="relative flex h-12 items-center justify-end gap-3 border-b border-slate-200 bg-white px-4"
->
+<header class="relative flex h-12 items-center gap-3 border-b border-borda bg-superficie px-4">
+  <span class="mr-auto text-lg font-semibold text-primario">HCorr</span>
+
   @if (servicoDeAutenticacao.expiraEmBreve()) {
-    <p class="rounded bg-amber-50 px-3 py-1 text-sm text-amber-800" role="status">
+    <p class="rounded-lg bg-alerta-suave px-3 py-1 text-sm text-alerta" role="status">
       Sua sessão expira em {{ servicoDeAutenticacao.minutosParaExpirar() }} min!
     </p>
   }
@@ -10,7 +10,7 @@
   <button
     #botao
     type="button"
-    class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+    class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-borda-forte text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
     aria-label="Dados do usuário"
     title="Dados do usuário"
     aria-haspopup="dialog"
@@ -26,27 +26,48 @@
       id="painel-do-usuario"
       role="dialog"
       aria-label="Dados do usuário"
-      class="absolute top-12 right-4 w-72 rounded-lg border border-slate-200 bg-white p-4 shadow-lg"
+      class="absolute top-12 right-4 w-72 rounded-lg border border-borda bg-superficie p-4 shadow-lg"
       [style.z-index]="'var(--z-popover)'"
     >
       @if (servicoDeAutenticacao.sessao(); as sessao) {
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt class="text-slate-500">Usuário</dt>
-          <dd class="text-slate-800">{{ sessao.nome }}</dd>
-          <dt class="text-slate-500">Perfil</dt>
-          <dd class="text-slate-800">{{ sessao.perfilAcessoNome }}</dd>
-          <dt class="text-slate-500">Versão Sistema</dt>
-          <dd class="text-slate-800">{{ servicoDeVersao.versaoDoFrontend }}</dd>
-          <dt class="text-slate-500">Versão API</dt>
-          <dd class="text-slate-800">{{ servicoDeVersao.versaoDaApi() ?? 'Consultando...' }}</dd>
+          <dt class="text-texto-suave">Usuário</dt>
+          <dd class="text-texto">{{ sessao.nome }}</dd>
+          <dt class="text-texto-suave">Perfil</dt>
+          <dd class="text-texto">{{ sessao.perfilAcessoNome }}</dd>
+          <dt class="text-texto-suave">Versão Sistema</dt>
+          <dd class="text-texto">{{ servicoDeVersao.versaoDoFrontend }}</dd>
+          <dt class="text-texto-suave">Versão API</dt>
+          <dd class="text-texto">{{ servicoDeVersao.versaoDaApi() ?? 'Consultando...' }}</dd>
         </dl>
       }
 
-      <div class="mt-4 flex justify-end border-t border-slate-200 pt-3">
+      <div class="mt-4 flex items-center justify-between border-t border-borda pt-3">
+        <span id="rotulo-modo-escuro" class="text-sm text-texto-medio">Modo escuro</span>
+        <button
+          id="modo-escuro"
+          type="button"
+          role="switch"
+          aria-labelledby="rotulo-modo-escuro"
+          class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 motion-reduce:transition-none"
+          [class.bg-sky-700]="servicoDeTema.escuro()"
+          [class.bg-borda-forte]="!servicoDeTema.escuro()"
+          [attr.aria-checked]="servicoDeTema.escuro()"
+          (click)="servicoDeTema.alternar()"
+        >
+          <span
+            class="inline-block h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none"
+            [class.translate-x-0.5]="!servicoDeTema.escuro()"
+            [class.translate-x-5]="servicoDeTema.escuro()"
+          ></span>
+        </button>
+      </div>
+
+      <div class="mt-3 flex justify-end border-t border-borda pt-3">
         <button
           #botaoSair
           type="button"
-          class="rounded px-3 py-1 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          class="rounded px-3 py-1 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
           (click)="aoSair()"
         >
           Sair

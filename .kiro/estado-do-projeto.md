@@ -41,12 +41,100 @@
 | 25.4 | Painel do usuário com versão da tela e da API | concluída |
 | 25.5 | CHANGELOGs, regra e ritual no steering, seção no README | concluída |
 | 25.6 | Validação e estado | concluída |
+| 26.1 | Toast: `ui/ui-toast` e `ServicoDeAvisos` no shell | concluída |
+| 26.2 | Aviso de sucesso ao salvar (4 cadastros) e ao excluir (4 listagens) | concluída |
+| 26.3 | Validação, steering e estado | concluída |
+| 27.1 | Shell novo: cabeçalho e abas na largura toda, menu e conteúdo abaixo | concluída |
+| 27.2 | Menu flutuante (cartão) e destaque do item da aba ativa | concluída |
+| 27.3 | Validação e estado | concluída |
+| 28.1 | Raio padrão: blocos em `rounded-lg`, campos e botões em `rounded` | concluída |
+| 28.2 | Contador e "Carregar mais" dentro do bloco da grid, grid até o fim da área | concluída |
+| 28.3 | Validação e estado | concluída |
+| 29.1 | Sombra padrão: `shadow-sm` nos filtros das 4 listagens e na grid, igual ao menu | concluída |
+| 29.2 | Validação, steering e estado | concluída |
+| 30.1 | Tokens de cor e `ServicoDeTema` | concluída |
+| 30.2 | Todas as telas com tokens no lugar das cores fixas | concluída |
+| 30.3 | Interruptor "Modo escuro" no painel do usuário | concluída |
+| 30.4 | Validação, contraste, steering e estado | concluída |
 
-Testes hoje: **171 no backend, 226 no frontend**.
+Testes hoje: **171 no backend, 246 no frontend**.
 
-Versões: commit `480dd91` = base `1.0.0` dos dois lados. O próximo commit (Tasks 24 e 25) é
-**API 1.1.0, tela 1.1.0, `apiMinima` 1.1.0**, já gravado no `pom.xml`, no `package.json` e
-nos dois `CHANGELOG.md`.
+### O que a Task 30 entregou
+
+- `styles.css`: variáveis `--hc-*` em `:root` (claro) e `:root.dark` (escuro), expostas como
+  cores do Tailwind por `@theme inline` (`bg-superficie`, `text-texto`...). `color-scheme`
+  troca junto, para campos nativos, select e barra de rolagem acompanharem.
+- Troca mecânica das classes de cor em 21 arquivos (html e ts, fora os specs). Sobraram só os
+  fixos de propósito (botão principal, destrutivo, foco, fundo do modal).
+- `core/tema/servico-de-tema.ts`: `tema`, `escuro`, `alternar`, `escolher`. Segue
+  `prefers-color-scheme` até haver escolha; vale também no login. O `App` instancia o serviço no
+  construtor.
+- Interruptor no painel do usuário: `role="switch"`, `aria-checked`, rótulo por
+  `aria-labelledby`, sem animação com `prefers-reduced-motion`.
+- Contraste no escuro conferido nos pares principais (texto, texto suave, erro, sucesso,
+  alerta, destaque, primário): todos acima de 4,5:1. A `borda-forte` do escuro foi para
+  `slate-500` para a borda dos campos passar de 3:1.
+- Conhecido e anterior a esta task: no claro, a borda dos campos (`slate-300` no branco) fica
+  abaixo de 3:1 (WCAG 1.4.11). Não mudou, para não alterar o visual aprovado.
+
+### O que a Task 28 entregou
+
+- Blocos que estavam em `rounded` (filtros das 4 listagens, tabela de permissões, alertas de
+  erro em listagens, cadastros, login e reautenticação, aviso de expiração e a grid) foram
+  para `rounded-lg`. Campos, botões e checkboxes ficaram em `rounded`.
+- `ui-table`: um único bloco branco `overflow-hidden rounded-lg` com a área de rolagem e, no
+  fim, a barra do contador e do "Carregar mais" (`border-t`). Host `block h-full`.
+- `app.html`: a `section` de cada aba tem `*:block *:h-full`, para o componente da aba (host
+  inline por padrão) ocupar a altura toda. Sem isso o `h-full` interno não resolvia.
+- Versão segue a proposta do commit pendente: **tela 1.2.0**.
+
+### O que a Task 27 entregou
+
+- `app.html`: coluna com cabeçalho, barra de abas e, embaixo, uma linha com `gap-4 p-4` para o
+  menu e o `main` (que rola sozinho). O HCorr saiu do menu e foi para a esquerda do cabeçalho
+  (`mr-auto`).
+- Menu lateral: `aside` com `rounded-lg border shadow-sm`, host `flex shrink-0` para ocupar a
+  altura toda. O item da aba ativa ganha `bg-sky-50`, `text-sky-800` e `aria-current="page"`;
+  aba de edição (`usuarios-editar-7`) acende o item dela pelo prefixo do id.
+- Versão: soma ao toast. Proposta para o próximo commit segue **tela 1.2.0 (MINOR)**, API
+  1.1.0 sem mudança.
+
+### O que a Task 26 entregou
+
+- `ui/ui-toast` (`aviso.ts`, `ui-toast.ts/html`): cada aviso conta os próprios 5 s; mouse ou
+  foco em cima pausa e retoma do ponto em que parou. Região `aria-live="polite"`; sucesso com
+  `role="status"`, erro com `role="alert"`.
+- `core/avisos/servico-de-avisos.ts`: `sucesso`, `erro`, `fechar`, fila de até 5.
+- Usado nos 4 cadastros (salvar) e nas 4 listagens (excluir).
+- O teste do painel do usuário foi ajustado para os rótulos "Versão Sistema" e "Versão API",
+  que o usuário trocou antes do commit `bc71049`. O teste antigo procurava "Tela" e falhava.
+- Versão proposta para o próximo commit: **tela 1.2.0 (MINOR)**, API sem mudança (1.1.0),
+  `apiMinima` sem mudança (1.1.0). Aplicar só depois do aval do usuário, pelo ritual.
+
+Versões publicadas no git:
+
+| Commit | API | Tela | `apiMinima` |
+|---|---|---|---|
+| `480dd91` (até a Task 23) | 1.0.0 | 1.0.0 | 1.0.0 |
+| `bc71049` (Tasks 24 e 25) | 1.1.0 | 1.1.0 | 1.1.0 |
+
+Ainda sem tags `api-v*` e `front-v*` no repositório: são comando do usuário.
+
+### Roteiro combinado em 10/12/2026 (ordem do usuário)
+
+| # | Item | Observação |
+|---|---|---|
+| 1 | Toast de sucesso | concluído (Task 26) |
+| 2 | Mudanças visuais | concluído (Tasks 27 a 30, com modo escuro) |
+| 3 | Clientes | titular PF/PJ, contato, endereço, dependentes |
+| 4 | Tabela de preços | valor por plano nas 10 faixas da ANS, com vigência |
+| 5 | Vendedores | também são usuários, mas só acessam um site próprio, a criar depois |
+| 6 | Tabelas de comissão | duas: operadora → corretora e corretora → vendedor |
+| 7 | Propostas | cliente, plano, vidas, valor, situação, vendedor |
+| 8 | Painel do Início | números do mês |
+
+Vendedores subiu para antes das comissões (decisão do usuário em 10/12): a comissão
+corretora → vendedor e a proposta precisam saber quem é o vendedor.
 
 ### O que a Task 25 entregou
 
@@ -225,7 +313,8 @@ Decisões do usuário (09/12/2026):
 Sessão de 10/12/2026: a Task 21 inteira foi aprovada de uma vez e feita em sequência. A próxima
 feature ainda não foi definida: propor a lista e esperar o aval.
 
-- **Até a Task 23 está no commit `480dd91`. Tasks 24 e 25 validadas mas não commitadas.** Os comandos git são do usuário.
+- **Tudo commitado até a Task 25** (`bc71049`, em 10/12/2026). Só falta commitar esta
+  atualização dos CHANGELOGs e do estado, que entra no próximo commit. Os comandos git são do usuário.
 - A `V6` já rodou na base de dev. A `V7` ainda não rodou no banco de desenvolvimento: se aplicam no próximo
   `spring-boot:run`. Lembrar do `JWT_SECRET` no ambiente, senão a API não sobe.
 - Para o frontend, usar o PATH prefixado com a pasta do Node 22: `nvm use 22` trava nesta máquina.
@@ -384,7 +473,7 @@ a dependência ali.
 - Dois commits em `main`; histórico reescrito uma vez para tirar segredo da branch.
 - O commit `cbee81e` levou as tasks 9, 11, 12, 13 e 14 inteiras, mais o movimento de `Usuario`
   e `UsuarioRepository` para `common/`. A árvore ficou limpa depois dele.
-- **Falta commitar as Tasks 24 e 25** (operadoras, planos, acomodação, máscaras e perfis). Os comandos git são do usuário.
+- **Tasks até a 25 commitadas em `bc71049`** (operadoras, planos, acomodação, máscaras e perfis). Os comandos git são do usuário.
 - `git log -S "<trecho>"` é a forma de checar se um valor sensível está alcançável na branch.
 
 ## Validação

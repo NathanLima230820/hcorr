@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ServicoDeAutenticacao } from '../../core/autenticacao/servico-de-autenticacao';
 import { ServicoDeVersao } from '../../core/sistema/servico-de-versao';
+import { CHAVE_DO_TEMA } from '../../core/tema/servico-de-tema';
 import { Cabecalho } from './cabecalho';
 
 const SESSAO = {
@@ -35,6 +36,8 @@ describe('Cabecalho', () => {
 
   afterEach(() => {
     TestBed.inject(ServicoDeAutenticacao).sair();
+    localStorage.removeItem(CHAVE_DO_TEMA);
+    document.documentElement.classList.remove('dark');
   });
 
   async function montar(): Promise<ComponentFixture<Cabecalho>> {
@@ -63,6 +66,16 @@ describe('Cabecalho', () => {
     await fixture.whenStable();
   }
 
+  it('deve ter o HCorr à esquerda e o botão do usuário à direita', async () => {
+    const fixture = await montar();
+
+    const cabecalho = elementoDe(fixture).querySelector('header') as HTMLElement;
+    const primeiro = cabecalho.firstElementChild as HTMLElement;
+    expect(primeiro.textContent?.trim()).toBe('HCorr');
+    expect(primeiro.className).toContain('mr-auto');
+    expect(cabecalho.lastElementChild?.tagName).toBe('BUTTON');
+  });
+
   it('fechado deve mostrar só o botão do usuário, sem nome nem Sair', async () => {
     const fixture = await montar();
 
@@ -84,8 +97,8 @@ describe('Cabecalho', () => {
     expect(painel(fixture)?.getAttribute('role')).toBe('dialog');
     expect(texto).toContain('Andressa Farias');
     expect(texto).toContain('Vendedor');
-    expect(texto).toContain(`Tela${TestBed.inject(ServicoDeVersao).versaoDoFrontend}`);
-    expect(texto).toContain('API1.0.0');
+    expect(texto).toContain(`Versão Sistema${TestBed.inject(ServicoDeVersao).versaoDoFrontend}`);
+    expect(texto).toContain('Versão API1.0.0');
   });
 
   it('a versão deve ser consultada uma vez só', async () => {
@@ -124,6 +137,32 @@ describe('Cabecalho', () => {
 
     expect(saiu).toBe(1);
     expect(painel(fixture)).toBeNull();
+  });
+
+  it('o interruptor de modo escuro deve ligar, desligar e não fechar o painel', async () => {
+    const fixture = await montar();
+    await abrir(fixture);
+
+    const interruptor = elementoDe(fixture).querySelector('#modo-escuro') as HTMLButtonElement;
+    expect(interruptor.getAttribute('role')).toBe('switch');
+    expect(interruptor.getAttribute('aria-checked')).toBe('false');
+    expect(
+      elementoDe(fixture).querySelector(`#${interruptor.getAttribute('aria-labelledby')}`)
+        ?.textContent,
+    ).toContain('Modo escuro');
+
+    interruptor.click();
+    await fixture.whenStable();
+
+    expect(interruptor.getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(painel(fixture)).toBeTruthy();
+
+    interruptor.click();
+    await fixture.whenStable();
+
+    expect(interruptor.getAttribute('aria-checked')).toBe('false');
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 
   it('Esc deve fechar o painel e devolver o foco ao botão', async () => {

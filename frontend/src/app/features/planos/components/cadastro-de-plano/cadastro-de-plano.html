@@ -1,18 +1,20 @@
-<section class="mx-auto max-w-xl rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-  <h2 class="text-lg font-semibold text-slate-800">
+<section class="mx-auto max-w-xl rounded-lg border border-borda bg-superficie p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-texto">
     {{ titulo() }}
   </h2>
 
   @if (carregando()) {
-    <p class="mt-4 text-sm text-slate-500" role="status">Carregando o plano...</p>
+    <p class="mt-4 text-sm text-texto-suave" role="status">Carregando o plano...</p>
   } @else {
     <form class="mt-4" (submit)="enviar($event)">
       <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="!podeSalvar()">
         <div>
-          <label for="operadora" class="block text-sm font-medium text-slate-700">Operadora</label>
+          <label for="operadora" class="block text-sm font-medium text-texto-medio"
+            >Operadora</label
+          >
           <select
             id="operadora"
-            class="mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            class="mt-1 w-full rounded border border-borda-forte bg-superficie px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             [attr.aria-invalid]="
               formulario.operadoraId().touched() && formulario.operadoraId().invalid()
             "
@@ -31,35 +33,35 @@
             }
           </select>
           @if (formulario.operadoraId().touched() && formulario.operadoraId().invalid()) {
-            <p id="erro-operadora" class="mt-1 text-sm text-red-700">Selecione a operadora!</p>
+            <p id="erro-operadora" class="mt-1 text-sm text-erro">Selecione a operadora!</p>
           }
         </div>
 
         <div class="mt-4">
-          <label for="nome" class="block text-sm font-medium text-slate-700">Nome</label>
+          <label for="nome" class="block text-sm font-medium text-texto-medio">Nome</label>
           <input
             id="nome"
             type="text"
-            class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             [formField]="formulario.nome"
             [attr.aria-describedby]="
               formulario.nome().touched() && formulario.nome().invalid() ? 'erro-nome' : null
             "
           />
           @if (formulario.nome().touched() && formulario.nome().invalid()) {
-            <p id="erro-nome" class="mt-1 text-sm text-red-700">Informe o nome!</p>
+            <p id="erro-nome" class="mt-1 text-sm text-erro">Informe o nome!</p>
           }
         </div>
 
         <div class="mt-4">
-          <label for="codigo-ans" class="block text-sm font-medium text-slate-700">
+          <label for="codigo-ans" class="block text-sm font-medium text-texto-medio">
             Código na ANS
           </label>
           <input
             id="codigo-ans"
             type="text"
             inputmode="numeric"
-            class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             [formField]="formulario.codigoAns"
             [attr.aria-describedby]="
               formulario.codigoAns().touched() && formulario.codigoAns().invalid()
@@ -68,7 +70,7 @@
             "
           />
           @if (formulario.codigoAns().touched() && formulario.codigoAns().invalid()) {
-            <p id="erro-codigo-ans" class="mt-1 text-sm text-red-700">Informe o código na ANS!</p>
+            <p id="erro-codigo-ans" class="mt-1 text-sm text-erro">Informe o código na ANS!</p>
           }
         </div>
 
@@ -80,27 +82,27 @@
               : null
           "
         >
-          <legend class="block text-sm font-medium text-slate-700">Acomodação</legend>
+          <legend class="block text-sm font-medium text-texto-medio">Acomodação</legend>
           <div class="mt-2 flex items-center gap-6">
             @for (opcao of acomodacoes; track opcao.valor) {
               <div class="flex items-center gap-2">
                 <input
                   type="radio"
                   name="acomodacao"
-                  class="h-4 w-4 border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  class="h-4 w-4 border-borda-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
                   [id]="'acomodacao-' + opcao.valor"
                   [value]="opcao.valor"
                   [checked]="acomodacaoEh(opcao.valor)"
                   (change)="aoEscolherAcomodacao(opcao.valor)"
                 />
-                <label [for]="'acomodacao-' + opcao.valor" class="text-sm text-slate-700">
+                <label [for]="'acomodacao-' + opcao.valor" class="text-sm text-texto-medio">
                   {{ opcao.rotulo }}
                 </label>
               </div>
             }
           </div>
           @if (formulario.acomodacao().touched() && formulario.acomodacao().invalid()) {
-            <p id="erro-acomodacao" class="mt-1 text-sm text-red-700">Selecione a acomodação!</p>
+            <p id="erro-acomodacao" class="mt-1 text-sm text-erro">Selecione a acomodação!</p>
           }
         </fieldset>
 
@@ -108,15 +110,15 @@
           <input
             id="ativo"
             type="checkbox"
-            class="h-4 w-4 rounded border-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            class="h-4 w-4 rounded border-borda-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
             [formField]="formulario.ativo"
           />
-          <label for="ativo" class="text-sm text-slate-700">Ativo</label>
+          <label for="ativo" class="text-sm text-texto-medio">Ativo</label>
         </div>
       </fieldset>
 
       @if (erro(); as mensagem) {
-        <p class="mt-4 rounded bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+        <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
           {{ mensagem }}
         </p>
       }
@@ -124,7 +126,7 @@
       <div class="mt-6 flex items-center justify-end gap-3">
         <button
           type="button"
-          class="rounded px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          class="rounded px-3 py-2 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
           (click)="cancelar()"
         >
           {{ podeSalvar() ? 'Cancelar' : 'Fechar' }}

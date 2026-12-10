@@ -3,6 +3,7 @@ import { form, FormField, maxLength, required } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 
 import { ServicoDeAbas } from '../../../../core/abas/servico-de-abas';
+import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
 import { mascararCnpj } from '../../../../shared/formatadores/cnpj';
 import { somenteDigitos } from '../../../../shared/formatadores/cpf';
@@ -19,6 +20,7 @@ const CODIGO_ANS_INVALIDO = 'O código na ANS deve ter de 1 a 10 dígitos!';
 })
 export class CadastroDeOperadora implements OnInit {
   private readonly servicoDeAbas = inject(ServicoDeAbas);
+  private readonly servicoDeAvisos = inject(ServicoDeAvisos);
   private readonly servicoDeOperadoras = inject(ServicoDeOperadoras);
   private readonly servicoDePermissoes = inject(ServicoDePermissoes);
 
@@ -109,6 +111,7 @@ export class CadastroDeOperadora implements OnInit {
       }
 
       this.aoSalvar()?.();
+      this.servicoDeAvisos.sucesso('Operadora salva com sucesso!');
       this.servicoDeAbas.fechar(this.idDaAba());
     } catch (falha) {
       this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível salvar!');

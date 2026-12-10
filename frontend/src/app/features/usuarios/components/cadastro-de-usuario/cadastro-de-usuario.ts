@@ -3,6 +3,7 @@ import { form, FormField, maxLength, required } from '@angular/forms/signals';
 import { firstValueFrom, forkJoin, of } from 'rxjs';
 
 import { ServicoDeAbas } from '../../../../core/abas/servico-de-abas';
+import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
 import { mascararCpf, somenteDigitos } from '../../../../shared/formatadores/cpf';
 import { PerfilDaSelecao, UsuarioEdicao, UsuarioRequisicao } from '../../models/usuario';
@@ -20,6 +21,7 @@ const SENHA_OBRIGATORIA = 'Informe a senha!';
 })
 export class CadastroDeUsuario implements OnInit {
   private readonly servicoDeAbas = inject(ServicoDeAbas);
+  private readonly servicoDeAvisos = inject(ServicoDeAvisos);
   private readonly servicoDePermissoes = inject(ServicoDePermissoes);
   private readonly servicoDeUsuarios = inject(ServicoDeUsuarios);
 
@@ -137,6 +139,7 @@ export class CadastroDeUsuario implements OnInit {
       }
 
       this.aoSalvar()?.();
+      this.servicoDeAvisos.sucesso('Usuário salvo com sucesso!');
       this.servicoDeAbas.fechar(this.idDaAba());
     } catch (falha) {
       this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível salvar!');

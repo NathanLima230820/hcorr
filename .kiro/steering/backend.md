@@ -102,6 +102,18 @@ cd backend
 - CORS declarado na config de segurança para a origem do frontend, não espalhado em
   `@CrossOrigin`.
 
+### Integração com serviço externo
+
+- Sempre pelo backend, nunca direto da tela: o navegador não fala com terceiro.
+- O provedor fica atrás de uma interface no `service/` da feature (ex.: `ConsultaDeCep`,
+  implementada por `ConsultaDeCepViaCep`). Trocar de provedor custa uma classe.
+- `RestClient` montado na própria classe, com tempo limite (`SimpleClientHttpRequestFactory`) e
+  URL por propriedade com valor padrão (`hcorr.cep.url`). Um construtor recebe o `RestClient`
+  pronto, para o teste usar `MockRestServiceServer` sem rede.
+- "Não achei" vira 404; falha ou tempo esgotado do terceiro vira
+  `ServicoExternoIndisponivelException` → 503, com mensagem que deixa o usuário seguir à mão.
+- Decisão de 10/12/2026: sem consulta de CPF nem de CNPJ (CPF só existe pago, pelo Serpro).
+
 ### Permissões (perfis de acesso)
 
 - O `FiltroJwt` lê do banco, a cada requisição, o usuário e o perfil dele

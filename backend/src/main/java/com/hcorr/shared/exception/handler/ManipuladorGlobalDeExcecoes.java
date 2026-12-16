@@ -3,6 +3,7 @@ package com.hcorr.shared.exception.handler;
 import com.hcorr.shared.exception.CredencialInvalidaException;
 import com.hcorr.shared.exception.RecursoNaoEncontradoException;
 import com.hcorr.shared.exception.RegraNegocioException;
+import com.hcorr.shared.exception.ServicoExternoIndisponivelException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Comparator;
 import java.util.List;
@@ -33,6 +34,13 @@ public class ManipuladorGlobalDeExcecoes {
     public ResponseEntity<ApiError> naoEncontrado(RecursoNaoEncontradoException excecao,
             HttpServletRequest requisicao) {
         return resposta(HttpStatus.NOT_FOUND, "Não encontrado", excecao.getMessage(), requisicao);
+    }
+
+    @ExceptionHandler(ServicoExternoIndisponivelException.class)
+    public ResponseEntity<ApiError> servicoExternoIndisponivel(ServicoExternoIndisponivelException excecao,
+            HttpServletRequest requisicao) {
+        return resposta(HttpStatus.SERVICE_UNAVAILABLE, "Serviço externo indisponível", excecao.getMessage(),
+                requisicao);
     }
 
     @ExceptionHandler(CredencialInvalidaException.class)

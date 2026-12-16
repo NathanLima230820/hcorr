@@ -59,7 +59,7 @@ class AutenticacaoIntegracaoTest {
 
         ResponseEntity<String> protegida = RestClient.create("http://localhost:" + porta)
                 .get()
-                .uri("/api/clientes")
+                .uri("/api/rota-inexistente")
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                 .retrieve()
                 .onStatus(status -> true, (requisicao, resposta) -> {

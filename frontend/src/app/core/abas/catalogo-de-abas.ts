@@ -8,6 +8,12 @@ export const CATALOGO_DE_ABAS: readonly DefinicaoDeAba[] = [
     titulo: 'Início',
   },
   {
+    carregar: () => import('../../features/clientes/clientes').then((modulo) => modulo.Clientes),
+    id: 'clientes',
+    menu: 'CLIENTES',
+    titulo: 'Clientes',
+  },
+  {
     carregar: () =>
       import('../../features/operadoras/operadoras').then((modulo) => modulo.Operadoras),
     id: 'operadoras',

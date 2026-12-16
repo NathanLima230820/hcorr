@@ -49,6 +49,11 @@
                     [rotulo]="coluna.texto(linha)"
                     [tom]="icone.tom"
                   />
+                } @else if (coluna.extenso) {
+                  <span aria-hidden="true" [attr.title]="coluna.extenso(linha)">{{
+                    coluna.texto(linha)
+                  }}</span>
+                  <span class="sr-only">{{ coluna.extenso(linha) }}</span>
                 } @else {
                   {{ coluna.texto(linha) }}
                 }

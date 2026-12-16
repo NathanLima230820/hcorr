@@ -10,6 +10,7 @@ export interface IconeDaCelula {
 export interface ColunaDaTabela<T> {
   readonly alinhamento?: AlinhamentoDaColuna;
   readonly chave: string;
+  readonly extenso?: (linha: T) => string;
   readonly icone?: (linha: T) => IconeDaCelula | null;
   readonly largura?: string;
   readonly texto: (linha: T) => string;

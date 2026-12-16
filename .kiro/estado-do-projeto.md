@@ -56,8 +56,13 @@
 | 30.2 | Todas as telas com tokens no lugar das cores fixas | concluída |
 | 30.3 | Interruptor "Modo escuro" no painel do usuário | concluída |
 | 30.4 | Validação, contraste, steering e estado | concluída |
+| 31.1 | Clientes: `V8`, menu `CLIENTES`, CRUD com validação por tipo | concluída |
+| 31.2 | Busca de CEP pelo backend (ViaCEP) | concluída |
+| 31.3 | Listagem de clientes | concluída |
+| 31.4 | Cadastro de cliente PF/PJ com máscaras e CEP | concluída |
+| 31.5 | Validação, steering, README e estado | concluída |
 
-Testes hoje: **171 no backend, 246 no frontend**.
+Testes hoje: **207 no backend, 268 no frontend**.
 
 ### O que a Task 30 entregou
 
@@ -74,8 +79,8 @@ Testes hoje: **171 no backend, 246 no frontend**.
 - Contraste no escuro conferido nos pares principais (texto, texto suave, erro, sucesso,
   alerta, destaque, primário): todos acima de 4,5:1. A `borda-forte` do escuro foi para
   `slate-500` para a borda dos campos passar de 3:1.
-- Conhecido e anterior a esta task: no claro, a borda dos campos (`slate-300` no branco) fica
-  abaixo de 3:1 (WCAG 1.4.11). Não mudou, para não alterar o visual aprovado.
+- Corrigido em 16/12/2026, a pedido do usuário: no claro, `--hc-borda-forte` foi de
+  `slate-300` (1,5:1 no branco) para `slate-500` (4,8:1), atendendo o WCAG 1.4.11.
 
 ### O que a Task 28 entregou
 
@@ -117,6 +122,11 @@ Versões publicadas no git:
 |---|---|---|---|
 | `480dd91` (até a Task 23) | 1.0.0 | 1.0.0 | 1.0.0 |
 | `bc71049` (Tasks 24 e 25) | 1.1.0 | 1.1.0 | 1.1.0 |
+| `2d32578` (Tasks 26 a 30) | 1.1.0 | 1.2.0 | 1.1.0 |
+
+Tags: `api-v1.0.0` e `front-v1.0.0` em `480dd91`, `api-v1.1.0` e `front-v1.1.0` em
+`bc71049`, `front-v1.2.0` em `2d32578` (movida pelo usuário em 10/12/2026, depois de ter sido
+criada antes do commit).
 
 Ainda sem tags `api-v*` e `front-v*` no repositório: são comando do usuário.
 
@@ -126,7 +136,7 @@ Ainda sem tags `api-v*` e `front-v*` no repositório: são comando do usuário.
 |---|---|---|
 | 1 | Toast de sucesso | concluído (Task 26) |
 | 2 | Mudanças visuais | concluído (Tasks 27 a 30, com modo escuro) |
-| 3 | Clientes | titular PF/PJ, contato, endereço, dependentes |
+| 3 | Clientes | concluído (Task 31); dependentes ficaram para Propostas |
 | 4 | Tabela de preços | valor por plano nas 10 faixas da ANS, com vigência |
 | 5 | Vendedores | também são usuários, mas só acessam um site próprio, a criar depois |
 | 6 | Tabelas de comissão | duas: operadora → corretora e corretora → vendedor |
@@ -313,8 +323,37 @@ Decisões do usuário (09/12/2026):
 Sessão de 10/12/2026: a Task 21 inteira foi aprovada de uma vez e feita em sequência. A próxima
 feature ainda não foi definida: propor a lista e esperar o aval.
 
-- **Tudo commitado até a Task 25** (`bc71049`, em 10/12/2026). Só falta commitar esta
-  atualização dos CHANGELOGs e do estado, que entra no próximo commit. Os comandos git são do usuário.
+- **Tudo commitado até a Task 30** (`2d32578`, em 10/12/2026). Só falta commitar o hash no
+  `frontend/CHANGELOG.md` e esta atualização do estado, no próximo commit.
+- **Task 31 (Clientes) concluída e validada, sem commit.** Próximo item: **4, Tabela de preços**.
+  A `V8` já rodou na base de dev e o usuário já marcou Clientes no perfil (16/12/2026).
+- Versões propostas para o commit da Task 31 (aplicar só com o aval, pelo ritual):
+  **API 1.2.0 (MINOR)**, **tela 1.3.0 (MINOR)**, **`apiMinima` 1.2.0** (a tela usa `/clientes`).
+
+### O que a Task 31 entregou
+
+- Decisões do usuário: sem integração para CPF nem CNPJ; só CEP (ViaCEP), pelo backend.
+  Dependentes ficam para Propostas. Sexo obrigatório na PF (Feminino ou Masculino).
+- `V8`: tabela `cliente` (tipo, documento único, nome, campos de PF e de PJ, contato,
+  endereço, ativo), com `ck_cliente_tipo` e `ck_cliente_sexo`. Recria `ck_permissao_menu` com
+  `CLIENTES` e cria a linha `CLIENTES` (tudo desmarcado) em cada perfil não administrador.
+- `common/entity`: `Cliente`, `TipoDePessoa`, `Sexo`; `Menu.CLIENTES`. `ClienteRepository`.
+- `shared/util/DocumentoBrasileiro`: dígito de CPF e CNPJ, sem depender de classe interna do
+  Hibernate Validator. `shared/config/ConfiguracaoDeRelogio` (`Clock`), usado para recusar
+  nascimento no futuro.
+- `/clientes` com permissão `CLIENTES:*`. O serviço limpa a pontuação, valida pelo tipo, zera
+  os campos do outro tipo, confere telefone (10 ou 11 dígitos), CEP (8) e UF (27 siglas).
+  A busca aceita CPF ou CNPJ com pontuação.
+- `/enderecos/cep/{cep}` (`isAuthenticated()`), `ConsultaDeCepViaCep` com 5 s de tempo
+  limite. Falha vira 503 com "Não foi possível buscar o CEP. Preencha o endereço manualmente!"
+  (`ServicoExternoIndisponivelException`).
+- Frontend: `features/clientes` (listagem padrão e cadastro). O tipo vem primeiro, e os campos
+  só aparecem depois dele; na edição o tipo fica travado. Máscaras de CPF, CNPJ, telefone e
+  CEP (`shared/formatadores/cep.ts`, `telefone.ts`). O CEP completo busca o endereço e só
+  preenche campos vazios; a situação sai num `role="status"`.
+- `ui-table`: coluna aceita `extenso` (sigla na tela, texto por extenso para o leitor de tela).
+- Testes que usavam `/api/clientes` como rota inexistente passaram a usar
+  `/api/rota-inexistente`. Os comandos git são do usuário.
 - A `V6` já rodou na base de dev. A `V7` ainda não rodou no banco de desenvolvimento: se aplicam no próximo
   `spring-boot:run`. Lembrar do `JWT_SECRET` no ambiente, senão a API não sobe.
 - Para o frontend, usar o PATH prefixado com a pasta do Node 22: `nvm use 22` trava nesta máquina.

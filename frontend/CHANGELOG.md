@@ -3,7 +3,18 @@
 Versões em `major.minor.patch`. A versão fica em `frontend/package.json` (`version`), junto da
 versão mínima da API que esta tela aceita (`hcorr.apiMinima`).
 
-## [1.2.0] — a commitar — exige API 1.1.0
+## [1.3.0] — a commitar — exige API 1.2.0
+
+### Adicionado
+
+- Tela de clientes: listagem e cadastro PF ou PJ, com campos que mudam pelo tipo, máscaras de
+  CPF, CNPJ, telefone e CEP, e endereço preenchido pelo CEP.
+
+### Alterado
+
+- Borda dos campos no tema claro mais escura, com contraste de 4,8:1 (WCAG 1.4.11).
+
+## [1.2.0] — commit `2d32578` — exige API 1.1.0
 
 ### Adicionado
 

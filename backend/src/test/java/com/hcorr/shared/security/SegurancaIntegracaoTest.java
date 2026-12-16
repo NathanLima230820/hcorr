@@ -33,7 +33,7 @@ class SegurancaIntegracaoTest {
 
     @Test
     void semTokenDeveRetornarNaoAutorizadoComApiError() {
-        ResponseEntity<String> resposta = requisicao("/api/clientes", null);
+        ResponseEntity<String> resposta = requisicao("/api/rota-inexistente", null);
 
         assertThat(resposta.getStatusCode().value()).isEqualTo(401);
         assertThat(resposta.getBody()).contains("Faça login para acessar este recurso!");
@@ -42,7 +42,7 @@ class SegurancaIntegracaoTest {
 
     @Test
     void comTokenInvalidoDeveRetornarNaoAutorizado() {
-        ResponseEntity<String> resposta = requisicao("/api/clientes", "token.completamente.invalido");
+        ResponseEntity<String> resposta = requisicao("/api/rota-inexistente", "token.completamente.invalido");
 
         assertThat(resposta.getStatusCode().value()).isEqualTo(401);
     }
@@ -59,7 +59,7 @@ class SegurancaIntegracaoTest {
                 .build());
         String token = servicoDeToken.gerar("nathan", List.of());
 
-        ResponseEntity<String> resposta = requisicao("/api/clientes", token);
+        ResponseEntity<String> resposta = requisicao("/api/rota-inexistente", token);
 
         assertThat(resposta.getStatusCode().value()).isEqualTo(404);
         assertThat(resposta.getBody()).contains("Recurso não encontrado!");
@@ -70,7 +70,7 @@ class SegurancaIntegracaoTest {
         usuarioRepository.deleteAll();
         String token = servicoDeToken.gerar("fantasma", List.of());
 
-        ResponseEntity<String> resposta = requisicao("/api/clientes", token);
+        ResponseEntity<String> resposta = requisicao("/api/rota-inexistente", token);
 
         assertThat(resposta.getStatusCode().value()).isEqualTo(401);
     }
@@ -78,7 +78,7 @@ class SegurancaIntegracaoTest {
     @Test
     void todaRespostaDeveLevarAVersaoDaApiNoCabecalho() {
         ResponseEntity<String> publica = requisicao("/api/status", null);
-        ResponseEntity<String> negada = requisicao("/api/clientes", null);
+        ResponseEntity<String> negada = requisicao("/api/rota-inexistente", null);
 
         String versao = publica.getHeaders().getFirst("X-Versao-Api");
         assertThat(versao).matches("\\d+\\.\\d+\\.\\d+");

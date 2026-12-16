@@ -15,6 +15,7 @@ const EXISTENTE = {
   id: 5,
   nome: 'Vendedor',
   permissoes: [
+    { ...NADA, menu: 'CLIENTES' },
     { ...NADA, menu: 'OPERADORAS' },
     { ...NADA, menu: 'PERFIS_ACESSO' },
     { ...NADA, inclusao: true, leitura: true, menu: 'PLANOS' },
@@ -115,8 +116,8 @@ describe('CadastroDePerfilAcesso', () => {
     const menus = [...elemento.querySelectorAll('tbody th')].map((th) => th.textContent?.trim());
 
     expect(cabecalhos).toEqual(['Menu', 'Leitura', 'Inclusão', 'Alteração', 'Exclusão']);
-    expect(menus).toEqual(['Operadoras', 'Perfis de acesso', 'Planos', 'Usuários']);
-    expect(elemento.querySelectorAll('tbody input[type="checkbox"]')).toHaveLength(16);
+    expect(menus).toEqual(['Clientes', 'Operadoras', 'Perfis de acesso', 'Planos', 'Usuários']);
+    expect(elemento.querySelectorAll('tbody input[type="checkbox"]')).toHaveLength(20);
     expect(caixa(fixture, 'PLANOS', 'leitura').getAttribute('aria-label')).toBe(
       'Leitura em Planos',
     );
@@ -135,7 +136,7 @@ describe('CadastroDePerfilAcesso', () => {
     fixture: ComponentFixture<CadastroDePerfilAcesso>,
     operacao: string,
   ): boolean[] {
-    return ['OPERADORAS', 'PERFIS_ACESSO', 'PLANOS', 'USUARIOS'].map(
+    return ['CLIENTES', 'OPERADORAS', 'PERFIS_ACESSO', 'PLANOS', 'USUARIOS'].map(
       (menu) => caixa(fixture, menu, operacao).checked,
     );
   }
@@ -157,14 +158,14 @@ describe('CadastroDePerfilAcesso', () => {
     colunaToda(fixture, 'leitura').click();
     await fixture.whenStable();
 
-    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([true, true, true, true]);
-    expect(marcadosNaColuna(fixture, 'inclusao')).toEqual([false, false, false, false]);
+    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([true, true, true, true, true]);
+    expect(marcadosNaColuna(fixture, 'inclusao')).toEqual([false, false, false, false, false]);
     expect(colunaToda(fixture, 'leitura').checked).toBe(true);
 
     colunaToda(fixture, 'leitura').click();
     await fixture.whenStable();
 
-    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([false, false, false, false]);
+    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([false, false, false, false, false]);
     expect(colunaToda(fixture, 'leitura').checked).toBe(false);
   });
 
@@ -177,14 +178,14 @@ describe('CadastroDePerfilAcesso', () => {
     colunaToda(fixture, 'leitura').click();
     await fixture.whenStable();
 
-    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([true, true, true, true]);
+    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([true, true, true, true, true]);
     expect(colunaToda(fixture, 'leitura').indeterminate).toBe(false);
   });
 
   it('marcar todas as linhas uma a uma deve marcar o cabeçalho', async () => {
     const fixture = await novo();
 
-    for (const menu of ['OPERADORAS', 'PERFIS_ACESSO', 'PLANOS', 'USUARIOS']) {
+    for (const menu of ['CLIENTES', 'OPERADORAS', 'PERFIS_ACESSO', 'PLANOS', 'USUARIOS']) {
       caixa(fixture, menu, 'exclusao').click();
     }
     await fixture.whenStable();
@@ -240,6 +241,7 @@ describe('CadastroDePerfilAcesso', () => {
       ativo: true,
       nome: 'Vendedor',
       permissoes: [
+        { ...NADA, menu: 'CLIENTES' },
         { ...NADA, menu: 'OPERADORAS' },
         { ...NADA, menu: 'PERFIS_ACESSO' },
         { ...NADA, inclusao: true, leitura: true, menu: 'PLANOS' },

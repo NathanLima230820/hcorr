@@ -89,6 +89,8 @@ não há semeadura nem senha padrão.
 | `SERVER_PORT` | `8080` | |
 | `JWT_EXPIRATION_MS` | `28800000` | 8 horas |
 | `HCORR_CORS_ORIGENS` | `http://localhost:4200` | origem liberada no CORS |
+| `HCORR_CEP_URL` | `https://viacep.com.br/ws` | serviço de busca de endereço por CEP |
+| `HCORR_CEP_TEMPO_LIMITE_MS` | `5000` | tempo máximo da busca de CEP |
 | `HCORR_ADMIN_LOGIN` | `admin` | só no `dev` |
 | `HCORR_ADMIN_SENHA` | `admin` | só no `dev` |
 | `HCORR_DB_URL` | — | obrigatória no `prod` |

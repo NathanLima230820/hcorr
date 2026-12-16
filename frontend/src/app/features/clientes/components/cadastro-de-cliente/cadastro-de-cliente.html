@@ -1,0 +1,311 @@
+<section class="mx-auto max-w-3xl rounded-lg border border-borda bg-superficie p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-texto">{{ titulo() }}</h2>
+
+  @if (carregando()) {
+    <p class="mt-4 text-sm text-texto-suave" role="status">Carregando o cliente...</p>
+  } @else {
+    <form class="mt-4" (submit)="enviar($event)">
+      <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="!podeSalvar()">
+        <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="edicao()">
+          <legend class="block text-sm font-medium text-texto-medio">Tipo de cliente</legend>
+          <div class="mt-2 flex items-center gap-6">
+            @for (opcao of tipos; track opcao.valor) {
+              <div class="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="tipo"
+                  class="h-4 w-4 border-borda-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  [id]="'tipo-' + opcao.valor"
+                  [value]="opcao.valor"
+                  [checked]="tipoEh(opcao.valor)"
+                  (change)="aoEscolherTipo(opcao.valor)"
+                />
+                <label [for]="'tipo-' + opcao.valor" class="text-sm text-texto-medio">
+                  {{ opcao.rotulo }}
+                </label>
+              </div>
+            }
+          </div>
+        </fieldset>
+
+        @if (!tipoEscolhido()) {
+          <p class="mt-4 text-sm text-texto-suave">Selecione o tipo de cliente para continuar.</p>
+        } @else {
+          <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="documento" class="block text-sm font-medium text-texto-medio">
+                {{ fisica() ? 'CPF' : 'CNPJ' }}
+              </label>
+              <input
+                id="documento"
+                type="text"
+                inputmode="numeric"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [attr.maxlength]="fisica() ? 14 : 18"
+                [attr.placeholder]="fisica() ? '000.000.000-00' : '00.000.000/0000-00'"
+                [value]="dados().documento"
+                (input)="aoDigitarDocumento($event)"
+              />
+            </div>
+
+            <div>
+              <label for="nome" class="block text-sm font-medium text-texto-medio">
+                {{ fisica() ? 'Nome' : 'Razão social' }}
+              </label>
+              <input
+                id="nome"
+                type="text"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [formField]="formulario.nome"
+                [attr.aria-describedby]="
+                  formulario.nome().touched() && formulario.nome().invalid() ? 'erro-nome' : null
+                "
+              />
+              @if (formulario.nome().touched() && formulario.nome().invalid()) {
+                <p id="erro-nome" class="mt-1 text-sm text-erro">
+                  {{ fisica() ? 'Informe o nome!' : 'Informe a razão social!' }}
+                </p>
+              }
+            </div>
+
+            @if (fisica()) {
+              <div>
+                <label for="data-nascimento" class="block text-sm font-medium text-texto-medio">
+                  Data de nascimento
+                </label>
+                <input
+                  id="data-nascimento"
+                  type="date"
+                  class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  [formField]="formulario.dataNascimento"
+                />
+              </div>
+
+              <fieldset class="m-0 min-w-0 border-0 p-0">
+                <legend class="block text-sm font-medium text-texto-medio">Sexo</legend>
+                <div class="mt-3 flex items-center gap-6">
+                  @for (opcao of sexos; track opcao.valor) {
+                    <div class="flex items-center gap-2">
+                      <input
+                        type="radio"
+                        name="sexo"
+                        class="h-4 w-4 border-borda-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                        [id]="'sexo-' + opcao.valor"
+                        [value]="opcao.valor"
+                        [checked]="sexoEh(opcao.valor)"
+                        (change)="aoEscolherSexo(opcao.valor)"
+                      />
+                      <label [for]="'sexo-' + opcao.valor" class="text-sm text-texto-medio">
+                        {{ opcao.rotulo }}
+                      </label>
+                    </div>
+                  }
+                </div>
+              </fieldset>
+            } @else {
+              <div>
+                <label for="nome-fantasia" class="block text-sm font-medium text-texto-medio">
+                  Nome fantasia <span class="font-normal text-texto-suave">(opcional)</span>
+                </label>
+                <input
+                  id="nome-fantasia"
+                  type="text"
+                  class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  [formField]="formulario.nomeFantasia"
+                />
+              </div>
+
+              <div>
+                <label for="nome-contato" class="block text-sm font-medium text-texto-medio">
+                  Nome do contato <span class="font-normal text-texto-suave">(opcional)</span>
+                </label>
+                <input
+                  id="nome-contato"
+                  type="text"
+                  class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                  [formField]="formulario.nomeContato"
+                />
+              </div>
+            }
+          </div>
+
+          <h3 class="mt-6 text-sm font-semibold text-texto">Contato</h3>
+          <div class="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="sm:col-span-3">
+              <label for="email" class="block text-sm font-medium text-texto-medio">
+                E-mail <span class="font-normal text-texto-suave">(opcional)</span>
+              </label>
+              <input
+                id="email"
+                type="email"
+                autocomplete="off"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [formField]="formulario.email"
+              />
+            </div>
+
+            <div>
+              <label for="telefone" class="block text-sm font-medium text-texto-medio">
+                Telefone <span class="font-normal text-texto-suave">(opcional)</span>
+              </label>
+              <input
+                id="telefone"
+                type="tel"
+                inputmode="numeric"
+                maxlength="15"
+                placeholder="(00) 0000-0000"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [value]="dados().telefone"
+                (input)="aoDigitarTelefone('telefone', $event)"
+              />
+            </div>
+
+            <div>
+              <label for="celular" class="block text-sm font-medium text-texto-medio">
+                Celular <span class="font-normal text-texto-suave">(opcional)</span>
+              </label>
+              <input
+                id="celular"
+                type="tel"
+                inputmode="numeric"
+                maxlength="15"
+                placeholder="(00) 00000-0000"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [value]="dados().celular"
+                (input)="aoDigitarTelefone('celular', $event)"
+              />
+            </div>
+          </div>
+
+          <h3 class="mt-6 text-sm font-semibold text-texto">Endereço</h3>
+          <div class="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-6">
+            <div class="sm:col-span-2">
+              <label for="cep" class="block text-sm font-medium text-texto-medio">
+                CEP <span class="font-normal text-texto-suave">(opcional)</span>
+              </label>
+              <input
+                id="cep"
+                type="text"
+                inputmode="numeric"
+                maxlength="9"
+                placeholder="00000-000"
+                aria-describedby="situacao-do-cep"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [value]="dados().cep"
+                (input)="aoDigitarCep($event)"
+              />
+              <p id="situacao-do-cep" class="mt-1 min-h-5 text-sm text-texto-suave" role="status">
+                {{ situacaoDoCep() ?? '' }}
+              </p>
+            </div>
+
+            <div class="sm:col-span-4">
+              <label for="logradouro" class="block text-sm font-medium text-texto-medio">
+                Logradouro
+              </label>
+              <input
+                id="logradouro"
+                type="text"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [formField]="formulario.logradouro"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="numero" class="block text-sm font-medium text-texto-medio">Número</label>
+              <input
+                id="numero"
+                type="text"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [formField]="formulario.numero"
+              />
+            </div>
+
+            <div class="sm:col-span-4">
+              <label for="complemento" class="block text-sm font-medium text-texto-medio">
+                Complemento
+              </label>
+              <input
+                id="complemento"
+                type="text"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [formField]="formulario.complemento"
+              />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="bairro" class="block text-sm font-medium text-texto-medio">Bairro</label>
+              <input
+                id="bairro"
+                type="text"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [formField]="formulario.bairro"
+              />
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="cidade" class="block text-sm font-medium text-texto-medio">Cidade</label>
+              <input
+                id="cidade"
+                type="text"
+                class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [formField]="formulario.cidade"
+              />
+            </div>
+
+            <div class="sm:col-span-1">
+              <label for="uf" class="block text-sm font-medium text-texto-medio">UF</label>
+              <select
+                id="uf"
+                class="mt-1 w-full rounded border border-borda-forte bg-superficie px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                (change)="aoEscolherUf($event)"
+              >
+                <option value="" [selected]="semUf()">—</option>
+                @for (uf of ufs; track uf) {
+                  <option [value]="uf" [selected]="ufEh(uf)">{{ uf }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-6 flex items-center gap-2">
+            <input
+              id="ativo"
+              type="checkbox"
+              class="h-4 w-4 rounded border-borda-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [formField]="formulario.ativo"
+            />
+            <label for="ativo" class="text-sm text-texto-medio">Ativo</label>
+          </div>
+        }
+      </fieldset>
+
+      @if (erro(); as mensagem) {
+        <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
+          {{ mensagem }}
+        </p>
+      }
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          class="rounded px-3 py-2 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          (click)="cancelar()"
+        >
+          {{ podeSalvar() ? 'Cancelar' : 'Fechar' }}
+        </button>
+
+        @if (podeSalvar()) {
+          <button
+            type="submit"
+            class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+            [disabled]="salvando()"
+            [attr.aria-busy]="salvando()"
+          >
+            {{ salvando() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        }
+      </div>
+    </form>
+  }
+</section>

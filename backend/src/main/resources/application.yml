@@ -18,6 +18,9 @@ server:
     context-path: /api
 
 hcorr:
+  cep:
+    url: ${HCORR_CEP_URL:https://viacep.com.br/ws}
+    tempo-limite-ms: ${HCORR_CEP_TEMPO_LIMITE_MS:5000}
   cors:
     origens: ${HCORR_CORS_ORIGENS:http://localhost:4200}
   jwt:

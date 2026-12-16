@@ -28,6 +28,10 @@ class PermissaoIntegracaoTest {
     private static final String PLANO_VALIDO = """
             {"acomodacao":"ENFERMARIA","ativo":true,"codigoAns":"471234561","nome":"Essencial","operadoraId":999}""";
 
+    private static final String CLIENTE_VALIDO = """
+            {"ativo":true,"dataNascimento":"1990-05-10","documento":"52998224725","nome":"Mariana Souza",
+            "sexo":"FEMININO","tipo":"PESSOA_FISICA"}""";
+
     @Autowired
     private PerfilAcessoRepository perfilAcessoRepository;
 
@@ -96,6 +100,8 @@ class PermissaoIntegracaoTest {
         assertThat(resposta.getBody()).contains("Você não tem permissão para esta operação!");
         assertThat(status(HttpMethod.GET, "/api/usuarios", token, null)).isEqualTo(403);
         assertThat(status(HttpMethod.GET, "/api/perfis-acesso", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.GET, "/api/clientes", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.POST, "/api/clientes", token, CLIENTE_VALIDO)).isEqualTo(403);
     }
 
     @Test

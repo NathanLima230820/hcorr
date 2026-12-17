@@ -4,6 +4,7 @@ import com.hcorr.shared.exception.CredencialInvalidaException;
 import com.hcorr.shared.exception.RecursoNaoEncontradoException;
 import com.hcorr.shared.exception.RegraNegocioException;
 import com.hcorr.shared.exception.ServicoExternoIndisponivelException;
+import com.hcorr.shared.security.TrocaDeSenhaPendente;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Comparator;
 import java.util.List;
@@ -96,7 +97,7 @@ public class ManipuladorGlobalDeExcecoes {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiError> acessoNegado(AccessDeniedException excecao, HttpServletRequest requisicao) {
-        return resposta(HttpStatus.FORBIDDEN, "Acesso negado", "Você não tem permissão para esta operação!",
+        return resposta(HttpStatus.FORBIDDEN, "Acesso negado", TrocaDeSenhaPendente.mensagemDeAcessoNegado(),
                 requisicao);
     }
 

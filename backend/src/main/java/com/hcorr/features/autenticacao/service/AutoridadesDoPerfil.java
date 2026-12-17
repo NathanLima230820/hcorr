@@ -3,6 +3,7 @@ package com.hcorr.features.autenticacao.service;
 import com.hcorr.common.entity.Menu;
 import com.hcorr.common.entity.PerfilAcesso;
 import com.hcorr.common.entity.PerfilAcessoPermissao;
+import com.hcorr.shared.security.PortalDoVendedor;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +22,10 @@ public final class AutoridadesDoPerfil {
         List<String> autoridades = new ArrayList<>();
         if (!perfil.isAtivo()) {
             return autoridades;
+        }
+
+        if (perfil.isVendedor()) {
+            return new ArrayList<>(PortalDoVendedor.autoridades());
         }
 
         if (perfil.isAdministrador()) {

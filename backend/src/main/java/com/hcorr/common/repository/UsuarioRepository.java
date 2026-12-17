@@ -30,8 +30,14 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @Query("select count(u) from Usuario u where u.cpf = :cpf and (:id is null or u.id <> :id)")
     long contarPorCpf(@Param("cpf") String cpf, @Param("id") Long id);
 
-    @Query("select count(u) from Usuario u where u.ativo = true and (:id is null or u.id <> :id)")
+    @Query("""
+            select count(u) from Usuario u
+            where u.ativo = true and u.perfilAcesso.vendedor = false and (:id is null or u.id <> :id)
+            """)
     long contarAtivos(@Param("id") Long id);
+
+    @Query("select count(u) from Usuario u where lower(u.login) = :login")
+    long contarPorLoginSemCaixa(@Param("login") String login);
 
     @Query("select count(u) from Usuario u where u.perfilAcesso.id = :perfilAcessoId")
     long contarPorPerfilAcesso(@Param("perfilAcessoId") Long perfilAcessoId);

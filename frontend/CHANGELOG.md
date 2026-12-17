@@ -3,7 +3,23 @@
 Versões em `major.minor.patch`. A versão fica em `frontend/package.json` (`version`), junto da
 versão mínima da API que esta tela aceita (`hcorr.apiMinima`).
 
-## [1.4.0] — a commitar — exige API 1.3.0
+## [1.5.0] — a commitar — exige API 1.4.0
+
+### Adicionado
+
+- Tela de Parâmetros gerais, com a senha padrão do vendedor.
+- Modal de troca de senha obrigatória, só com "Gravar", na frente do sistema.
+- Telas de Bancos e de Vendedores (login gerado e dados de pagamento).
+- Na tela de usuários, o usuário de vendedor abre com aviso em modal, campos travados e o botão
+  "Redefinir senha".
+- No cadastro de cliente, "Cadastrado por" quando o cliente veio do site do vendedor.
+
+### Alterado
+
+- Mudar o CEP do cliente troca logradouro, bairro, cidade e UF, mesmo já preenchidos; número
+  e complemento ficam.
+
+## [1.4.0] — commit `324df8b` — exige API 1.3.0
 
 ### Adicionado
 

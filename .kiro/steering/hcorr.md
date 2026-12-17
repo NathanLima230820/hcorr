@@ -52,6 +52,8 @@ Quando uma task parecer exigir remoção, parar, mostrar o que sairia e esperar 
 
 - `backend/` — API REST (Spring Boot, packaging war).
 - `frontend/` — SPA Angular, navegação por abas, SEM rotas.
+- `site-vendedor/` — site do vendedor, Angular separado e mais simples, COM rotas
+  (`site-vendedor.md`).
 - `.kiro/steering/` — estas regras.
 
 ## Banco de dados
@@ -75,6 +77,8 @@ Duas versões independentes em `major.minor.patch`:
 - API: `backend/pom.xml` → `<version>`. Sai em `GET /status` e no cabeçalho `X-Versao-Api`.
 - Tela: `frontend/package.json` → `version`, mais `hcorr.apiMinima`, a menor API que a tela
   aceita.
+- Site do vendedor: `site-vendedor/package.json` → `version`, com o próprio `hcorr.apiMinima`
+  e a mesma regra da tela. Tag `site-vX.Y.Z`.
 
 A tela aceita a API quando o major é o mesmo de `apiMinima` e a API é igual ou mais nova.
 Fora disso, a tela bloqueia o uso com a mensagem de versão incompatível.
@@ -95,9 +99,9 @@ aquilo. Major novo da API exige `apiMinima` no mesmo major.
 2. Mostrar uma tabela: lado, versão atual, versão proposta, tipo e motivo, mais o
    `apiMinima`. Lado sem mudança fica igual.
 3. Esperar o usuário confirmar ou trocar o tipo.
-4. Só então atualizar `pom.xml`, `package.json` e os `CHANGELOG.md` (`backend/` e
-   `frontend/`), e rodar a validação.
-5. Sugerir as tags `api-vX.Y.Z` e `front-vX.Y.Z`. Tag é comando do usuário.
+4. Só então atualizar `pom.xml`, os `package.json` e os `CHANGELOG.md` (`backend/`,
+   `frontend/` e `site-vendedor/`), e rodar a validação.
+5. Sugerir as tags `api-vX.Y.Z`, `front-vX.Y.Z` e `site-vX.Y.Z`. Tag é comando do usuário.
 
 ## Regras invioláveis
 
@@ -121,5 +125,8 @@ cd backend
 .\mvnw.cmd -q -DskipTests compile
 
 cd frontend
+npx ng build
+
+cd site-vendedor
 npx ng build
 ```

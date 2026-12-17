@@ -80,13 +80,23 @@ class UsuarioControllerTest {
     @Test
     void editarDeveDevolverOsDadosSemASenha() throws Exception {
         given(servicoDeUsuario.editar(7L))
-                .willReturn(new UsuarioEditarResponse(7L, false, true, "52998224725", "nathan", "Nathan Lima", 3L, "Vendedor"));
+                .willReturn(new UsuarioEditarResponse(7L, false, true, "52998224725", "nathan", "Nathan Lima", 3L,
+                        "Vendedor", false));
 
         mockMvc.perform(get("/usuarios/7/editar"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.login").value("nathan"))
                 .andExpect(jsonPath("$.perfilAcessoId").value(3))
+                .andExpect(jsonPath("$.vendedor").value(false))
                 .andExpect(jsonPath("$.senha").doesNotExist());
+    }
+
+    @Test
+    void redefinirSenhaDeveResponder204() throws Exception {
+        mockMvc.perform(post("/usuarios/7/redefinir-senha"))
+                .andExpect(status().isNoContent());
+
+        verify(servicoDeUsuario).redefinirSenha(7L);
     }
 
     @Test

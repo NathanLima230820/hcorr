@@ -59,6 +59,13 @@ public class UsuarioController {
         return servicoDeUsuario.atualizar(id, requisicao);
     }
 
+    @PostMapping("/{id}/redefinir-senha")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('USUARIOS:ALTERACAO')")
+    public void redefinirSenha(@PathVariable Long id) {
+        servicoDeUsuario.redefinirSenha(id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('USUARIOS:EXCLUSAO')")

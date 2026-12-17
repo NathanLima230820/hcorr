@@ -67,6 +67,18 @@ npm start
 Aplicação em `http://localhost:4200`. O endereço da API é lido em runtime de
 `frontend/public/config.json`, para trocar de ambiente sem rebuild.
 
+### Site do vendedor
+
+```
+cd site-vendedor
+npm install
+npm start
+```
+
+Site em `http://localhost:4300`, só para usuários de vendedor (criados pelo cadastro de
+vendedores do HCorr). A API é a mesma, lida de `site-vendedor/public/config.json`; as rotas do
+site ficam em `/api/portal/...`.
+
 ## Usuário inicial
 
 No perfil `dev`, se a tabela `usuario` estiver vazia, o primeiro boot cria:
@@ -88,7 +100,7 @@ não há semeadura nem senha padrão.
 | `SPRING_PROFILES_ACTIVE` | `dev` | perfis: `dev`, `test`, `prod` |
 | `SERVER_PORT` | `8080` | |
 | `JWT_EXPIRATION_MS` | `28800000` | 8 horas |
-| `HCORR_CORS_ORIGENS` | `http://localhost:4200` | origem liberada no CORS |
+| `HCORR_CORS_ORIGENS` | `http://localhost:4200,http://localhost:4300` | origens liberadas no CORS (HCorr e site do vendedor), separadas por vírgula |
 | `HCORR_CEP_URL` | `https://viacep.com.br/ws` | serviço de busca de endereço por CEP |
 | `HCORR_CEP_TEMPO_LIMITE_MS` | `5000` | tempo máximo da busca de CEP |
 | `HCORR_ADMIN_LOGIN` | `admin` | só no `dev` |
@@ -117,6 +129,7 @@ API e tela têm versões próprias, em `major.minor.patch`:
 |---|---|---|
 | API | `backend/pom.xml` (`<version>`) | `backend/CHANGELOG.md` |
 | Tela | `frontend/package.json` (`version`) | `frontend/CHANGELOG.md` |
+| Site do vendedor | `site-vendedor/package.json` (`version`) | `site-vendedor/CHANGELOG.md` |
 
 A tela declara a menor API que aceita em `frontend/package.json` → `hcorr.apiMinima`. Toda
 resposta da API leva a versão no cabeçalho `X-Versao-Api`. Se o major for outro, ou se a API
@@ -129,6 +142,7 @@ de quando subir cada número estão em `.kiro/steering/hcorr.md`.
 |---|---|---|
 | `GET` | `/api/status` | aplicação, versão, perfil e instante |
 | `POST` | `/api/autenticacao/login` | recebe `login` e `senha`, devolve o JWT |
+| `POST` | `/api/portal/autenticacao/login` | login do site, só para vendedor |
 
 Todo o resto exige o cabeçalho `Authorization: Bearer <token>`.
 
@@ -147,6 +161,7 @@ frontend/           SPA Angular
   src/app/layout/   shell, barra de abas, menu
   src/app/ui/       componentes de interface reutilizáveis
   src/app/features/ uma pasta por feature
+site-vendedor/      site do vendedor (Angular com rotas), clientes e meus dados
 .kiro/              regras do projeto e estado do trabalho
 ```
 
@@ -160,6 +175,11 @@ cd backend
 .\mvnw.cmd -B -DskipTests package
 
 cd frontend
+npx ng build
+npx ng test --watch=false
+npx prettier --check .
+
+cd site-vendedor
 npx ng build
 npx ng test --watch=false
 npx prettier --check .

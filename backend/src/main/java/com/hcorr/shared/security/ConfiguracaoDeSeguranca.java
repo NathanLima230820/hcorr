@@ -43,7 +43,9 @@ public class ConfiguracaoDeSeguranca {
                 .cors(cors -> cors.configurationSource(fonteDeConfiguracaoDeCors()))
                 .sessionManagement(sessao -> sessao.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(autorizacao -> autorizacao
+                        .requestMatchers("/autenticacao/trocar-senha").authenticated()
                         .requestMatchers("/autenticacao/**").permitAll()
+                        .requestMatchers("/portal/autenticacao/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/status").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(tratamento -> tratamento

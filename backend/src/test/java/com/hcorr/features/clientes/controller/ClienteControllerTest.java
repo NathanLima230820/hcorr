@@ -73,7 +73,7 @@ class ClienteControllerTest {
     void editarDeveDevolverADataEmIso() throws Exception {
         given(servicoDeCliente.editar(7L)).willReturn(new ClienteEditarResponse(7L, true, null, null, null, null,
                 null, LocalDate.of(1990, 5, 10), "52998224725", null, null, "Mariana Souza", null, null, null,
-                Sexo.FEMININO, null, TipoDePessoa.PESSOA_FISICA, null));
+                Sexo.FEMININO, null, TipoDePessoa.PESSOA_FISICA, null, null));
 
         mockMvc.perform(get("/clientes/7/editar"))
                 .andExpect(status().isOk())

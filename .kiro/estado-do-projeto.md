@@ -1,6 +1,6 @@
 # HCorr — estado do projeto
 
-Última atualização: 16/12/2026, ao fim da Task 33 (tabela de preço).
+Última atualização: 17/12/2026, ao fim da Task 37 (site do vendedor).
 
 ## Onde paramos
 
@@ -67,8 +67,29 @@
 | 33.3 | Frontend: listagem de tabelas de preço | concluída |
 | 33.4 | Frontend: cadastro com faixas editáveis e máscara de moeda | concluída |
 | 33.5 | Validação, steering e estado | concluída |
+| 34.1 | Backend: Parâmetros gerais (`V11`, menu `PARAMETROS_GERAIS`, senha padrão em hash) | concluída |
+| 34.2 | Backend: troca obrigatória de senha (`V12`, login, endpoint, bloqueio) | concluída |
+| 34.3 | Frontend: tela de Parâmetros gerais | concluída |
+| 34.4 | Frontend: modal de troca de senha só com "Gravar" | concluída |
+| 35.1 | Backend: bancos (`V13`, menu `BANCOS`, combo, trava de exclusão) | concluída |
+| 35.2 | Frontend: listagem e cadastro de bancos | concluída |
+| 36.1 | Backend: vendedores (`V14`, usuário gerado, login automático, HCorr barra o vendedor) | concluída |
+| 36.2 | Backend: usuários com trava de vendedor e "redefinir senha" | concluída |
+| 36.3 | Frontend: listagem e cadastro de vendedores | concluída |
+| 36.4 | Frontend: aviso em modal e "Redefinir senha" na tela de usuários | concluída |
+| 36.5 | Validação, steering, estado e meta "Site do vendedor" | concluída |
+| 37.1 | Backend: login do portal, `PORTAL:VENDEDOR`, CORS do site, Meus dados | concluída |
+| 37.2 | Backend: `V15` (`cliente.vendedor_id`), clientes do portal só do vendedor | concluída |
+| 37.3 | Site: projeto `site-vendedor/`, login, troca no primeiro acesso, menu | concluída |
+| 37.4 | Site: listagem e cadastro de clientes | concluída |
+| 37.5 | Site: Meus dados com edição | concluída |
+| 37.6 | HCorr: "Cadastrado por" no cliente | concluída |
+| 37.7 | Validação, steering `site-vendedor.md`, README, estado e CHANGELOG | concluída |
+| 38.1 | Site: ícone e painel do usuário (Meus dados, modo escuro, Sair); menu só com Clientes | concluída |
+| 39.1 | HCorr: CEP novo troca logradouro, bairro, cidade e UF; mantém número e complemento | concluída |
+| 39.2 | Site: a mesma regra do CEP no cadastro de cliente | concluída |
 
-Testes hoje: **230 no backend, 286 no frontend**.
+Testes hoje: **286 no backend, 317 no frontend, 108 no site do vendedor**.
 
 ### O que a Task 30 entregou
 
@@ -130,6 +151,7 @@ Versões publicadas no git:
 | `bc71049` (Tasks 24 e 25) | 1.1.0 | 1.1.0 | 1.1.0 |
 | `2d32578` (Tasks 26 a 30) | 1.1.0 | 1.2.0 | 1.1.0 |
 | `8db97c2` (Task 31 e borda) | 1.2.0 | 1.3.0 | 1.2.0 |
+| `324df8b` (Tasks 32 e 33) | 1.3.0 | 1.4.0 | 1.3.0 |
 
 Tags: `api-v1.0.0` e `front-v1.0.0` em `480dd91`, `api-v1.1.0` e `front-v1.1.0` em
 `bc71049`, `front-v1.2.0` em `2d32578` (movida pelo usuário em 10/12/2026, depois de ter sido
@@ -145,10 +167,11 @@ Ainda sem tags `api-v*` e `front-v*` no repositório: são comando do usuário.
 | 2 | Mudanças visuais | concluído (Tasks 27 a 30, com modo escuro) |
 | 3 | Clientes | concluído (Task 31); dependentes ficaram para Propostas |
 | 4 | Tabela de preços | concluído (Tasks 32 e 33): faixas editáveis por tabela, sem contratação nem coparticipação |
-| 5 | Vendedores | também são usuários, mas só acessam um site próprio, a criar depois |
+| 5 | Vendedores | concluído (Tasks 34 a 36): parâmetros gerais, troca obrigatória de senha, bancos e vendedores com usuário gerado |
 | 6 | Tabelas de comissão | duas: operadora → corretora e corretora → vendedor |
 | 7 | Propostas | cliente, plano, vidas, valor, situação, vendedor |
 | 8 | Painel do Início | números do mês |
+| 9 | Site do vendedor | versão 1 feita (Task 37): clientes do próprio vendedor e Meus dados; depois entram propostas e comissões dele |
 
 Vendedores subiu para antes das comissões (decisão do usuário em 10/12): a comissão
 corretora → vendedor e a proposta precisam saber quem é o vendedor.
@@ -338,11 +361,46 @@ feature ainda não foi definida: propor a lista e esperar o aval.
 - Versões propostas para o commit da Task 31 (aplicar só com o aval, pelo ritual):
   **API 1.2.0 (MINOR)**, **tela 1.3.0 (MINOR)**, **`apiMinima` 1.2.0** (a tela usa `/clientes`).
 
-- **Tasks 32 e 33 prontas, a commitar** (16/12/2026). Ao subir o backend rodam a `V9` e a
-  `V10`; depois marcar "Tabelas de preço" nos perfis. Próximo item: **5, Vendedores**.
-- Versões aplicadas para o commit das Tasks 32 e 33 (17/12/2026): **API 1.3.0 (MINOR)**,
-  **tela 1.4.0 (MINOR)**, **`apiMinima` 1.3.0** (a tela usa `/tabelas-preco` e `AMBULATORIAL`).
-  Depois do commit, trocar "a commitar" pelo hash nos dois `CHANGELOG.md`.
+- **Tudo commitado até a Task 33** (`324df8b`, tags `api-v1.3.0` e `front-v1.4.0`, em
+  17/12/2026): API 1.3.0, tela 1.4.0, `apiMinima` 1.3.0. Só falta commitar o hash nos
+  `CHANGELOG.md` e esta atualização do estado, no próximo commit.
+- Ao subir o backend rodam a `V9` e a `V10`; depois marcar "Tabelas de preço" nos perfis.
+- **Tasks 34 a 36 prontas, a commitar** (17/12/2026). Ao subir o backend rodam `V11` a `V14`.
+  Depois: marcar Parâmetros gerais, Bancos e Vendedores nos perfis e cadastrar a senha padrão
+  em Parâmetros gerais antes do primeiro vendedor. Próximo item: **6, Tabelas de comissão**.
+
+- **Task 37 pronta, a commitar** (17/12/2026), junto com as Tasks 34 a 36. Ao subir o backend
+  roda a `V15`. O site sobe com `cd site-vendedor` e `npm start` (porta 4300).
+- Versões aplicadas (17/12/2026) para o commit das Tasks 34 a 39: API 1.4.0, tela 1.5.0,
+  site 1.0.0; `apiMinima` da tela e do site 1.4.0. Tags: `api-v1.4.0`, `front-v1.5.0`,
+  `site-v1.0.0`. Depois do commit, trocar "a commitar" pelo hash nos três `CHANGELOG.md`.
+
+### O que a Task 37 entregou
+
+- Decisões do usuário: site separado (jeito B), simples; o vendedor cadastra e edita só os
+  clientes dele, sem excluir; muda os próprios dados de contato e pagamento; não troca a senha
+  sozinho, só no primeiro acesso.
+- Backend: `POST /portal/autenticacao/login` (só vendedor), autoridade `PORTAL:VENDEDOR`,
+  `/portal/clientes` e `/portal/meus-dados`; `V15` com `cliente.vendedor_id`; vendedor com
+  clientes não é excluído; CORS com a porta 4300.
+- Site (`site-vendedor/`): rotas Clientes, Novo/Editar cliente e Meus dados; código de base
+  copiado do HCorr (`ui/`, formatadores, interceptors, tema, troca de senha).
+- HCorr: o cadastro de cliente mostra "Cadastrado por" quando veio do site.
+
+### O que as Tasks 34 a 36 entregaram
+
+- Parâmetros gerais (`V11`): tabela de uma linha; senha padrão do vendedor só em hash.
+- Troca obrigatória de senha (`V12`, `usuario.trocar_senha`): liga ao criar usuário, ao mudar a
+  senha pela tela de usuários, ao criar vendedor e ao redefinir a senha dele. Enquanto pendente,
+  a API responde 403 "Troque a senha para continuar!" e a tela mostra um modal só com "Gravar".
+- Bancos (`V13`): código de 3 dígitos único, nome e ativo; combo `/bancos/selecao` liberado
+  também para quem acessa Vendedores; banco em vendedor não é excluído.
+- Vendedores (`V14`): nome, CPF (obrigatório e único), telefone, e-mail, ativo e dados de
+  pagamento opcionais (banco, agência, conta, PIX). Criar gera o usuário no perfil escondido
+  "Vendedor (site)" com login `nlima`, `nlima1`... e a senha padrão. Excluir apaga o usuário.
+- Tela de usuários: usuário de vendedor abre com aviso em modal, campos travados e só
+  "Redefinir senha" (volta para a padrão e pede troca). A API recusa alterar ou excluir.
+- Vendedor tentando entrar no HCorr: "Vendedor acessa pelo site do vendedor!".
 
 ### O que as Tasks 32 e 33 entregaram
 

@@ -39,6 +39,9 @@ public class PerfilAcesso {
     @Column(name = "nome", nullable = false, length = 60, unique = true)
     private String nome;
 
+    @Column(name = "vendedor", nullable = false)
+    private boolean vendedor;
+
     @Builder.Default
     @OneToMany(mappedBy = "perfilAcesso", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PerfilAcessoPermissao> permissoes = new ArrayList<>();

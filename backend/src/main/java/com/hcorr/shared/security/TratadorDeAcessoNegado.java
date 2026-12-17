@@ -22,7 +22,7 @@ public class TratadorDeAcessoNegado implements AccessDeniedHandler {
     public void handle(HttpServletRequest requisicao, HttpServletResponse resposta,
             AccessDeniedException excecao) throws IOException {
         ApiError corpo = ApiError.de(HttpStatus.FORBIDDEN.value(), "Acesso negado",
-                "Você não tem permissão para esta operação!", requisicao.getRequestURI());
+                TrocaDeSenhaPendente.mensagemDeAcessoNegado(), requisicao.getRequestURI());
         resposta.setStatus(HttpStatus.FORBIDDEN.value());
         resposta.setContentType(MediaType.APPLICATION_JSON_VALUE);
         resposta.setCharacterEncoding("UTF-8");

@@ -7,5 +7,6 @@ public record LoginResponse(
         String nome,
         String perfilAcessoNome,
         List<String> permissoes,
-        String token) {
+        String token,
+        boolean trocarSenha) {
 }

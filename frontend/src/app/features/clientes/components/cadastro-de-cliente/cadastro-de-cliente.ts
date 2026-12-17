@@ -42,15 +42,9 @@ interface DadosDoCliente {
   readonly uf: string;
 }
 
-type CampoDoEndereco = 'bairro' | 'cidade' | 'complemento' | 'logradouro' | 'uf';
+type CampoDoEndereco = 'bairro' | 'cidade' | 'logradouro' | 'uf';
 
-const CAMPOS_DO_ENDERECO: readonly CampoDoEndereco[] = [
-  'bairro',
-  'cidade',
-  'complemento',
-  'logradouro',
-  'uf',
-];
+const CAMPOS_DO_ENDERECO: readonly CampoDoEndereco[] = ['bairro', 'cidade', 'logradouro', 'uf'];
 
 const VAZIO: DadosDoCliente = {
   ativo: true,
@@ -107,6 +101,7 @@ export class CadastroDeCliente implements OnInit {
   protected readonly erro = signal<string | null>(null);
   protected readonly salvando = signal(false);
   protected readonly situacaoDoCep = signal<string | null>(null);
+  protected readonly vendedorNome = signal<string | null>(null);
 
   private buscaDoCep = 0;
   private ultimoCepBuscado = '';
@@ -283,13 +278,15 @@ export class CadastroDeCliente implements OnInit {
 
   private completarEndereco(endereco: Endereco): void {
     this.dados.update((atuais) => {
-      const vazios = CAMPOS_DO_ENDERECO.filter((campo) => !atuais[campo].trim() && endereco[campo]);
-      const novos = Object.fromEntries(vazios.map((campo) => [campo, endereco[campo]]));
+      const novos = Object.fromEntries(
+        CAMPOS_DO_ENDERECO.map((campo) => [campo, endereco[campo] ?? '']),
+      );
       return { ...atuais, ...novos };
     });
   }
 
   private preencher(cliente: ClienteEdicao): void {
+    this.vendedorNome.set(cliente.vendedorNome);
     const fisica = cliente.tipo === 'PESSOA_FISICA';
     this.ultimoCepBuscado = cliente.cep ?? '';
     this.dados.set({

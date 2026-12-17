@@ -1,0 +1,84 @@
+<section class="mx-auto max-w-xl rounded-lg border border-borda bg-superficie p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-texto">
+    {{ titulo() }}
+  </h2>
+
+  @if (carregando()) {
+    <p class="mt-4 text-sm text-texto-suave" role="status">Carregando o banco...</p>
+  } @else {
+    <form class="mt-4" (submit)="enviar($event)">
+      <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="!podeSalvar()">
+        <div>
+          <label for="codigo" class="block text-sm font-medium text-texto-medio">Código</label>
+          <input
+            id="codigo"
+            type="text"
+            inputmode="numeric"
+            placeholder="000"
+            class="mt-1 w-32 rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            [formField]="formulario.codigo"
+            [attr.aria-describedby]="
+              formulario.codigo().touched() && formulario.codigo().invalid() ? 'erro-codigo' : null
+            "
+          />
+          @if (formulario.codigo().touched() && formulario.codigo().invalid()) {
+            <p id="erro-codigo" class="mt-1 text-sm text-erro">Informe o código!</p>
+          }
+        </div>
+
+        <div class="mt-4">
+          <label for="nome" class="block text-sm font-medium text-texto-medio">Nome</label>
+          <input
+            id="nome"
+            type="text"
+            class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            [formField]="formulario.nome"
+            [attr.aria-describedby]="
+              formulario.nome().touched() && formulario.nome().invalid() ? 'erro-nome' : null
+            "
+          />
+          @if (formulario.nome().touched() && formulario.nome().invalid()) {
+            <p id="erro-nome" class="mt-1 text-sm text-erro">Informe o nome!</p>
+          }
+        </div>
+
+        <div class="mt-4 flex items-center gap-2">
+          <input
+            id="ativo"
+            type="checkbox"
+            class="h-4 w-4 rounded border-borda-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            [formField]="formulario.ativo"
+          />
+          <label for="ativo" class="text-sm text-texto-medio">Ativo</label>
+        </div>
+      </fieldset>
+
+      @if (erro(); as mensagem) {
+        <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
+          {{ mensagem }}
+        </p>
+      }
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          class="rounded px-3 py-2 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          (click)="cancelar()"
+        >
+          {{ podeSalvar() ? 'Cancelar' : 'Fechar' }}
+        </button>
+
+        @if (podeSalvar()) {
+          <button
+            type="submit"
+            class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+            [disabled]="salvando()"
+            [attr.aria-busy]="salvando()"
+          >
+            {{ salvando() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        }
+      </div>
+    </form>
+  }
+</section>

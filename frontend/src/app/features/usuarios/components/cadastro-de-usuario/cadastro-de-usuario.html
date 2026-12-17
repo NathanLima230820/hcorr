@@ -6,6 +6,17 @@
   @if (carregando()) {
     <p class="mt-4 text-sm text-texto-suave" role="status">Carregando o usuário...</p>
   } @else {
+    @if (vendedor()) {
+      <p
+        id="nota-vendedor"
+        class="mt-4 rounded-lg bg-alerta-suave px-3 py-2 text-sm text-alerta"
+        role="note"
+      >
+        Este usuário é de um vendedor. Para inativar ou mudar os dados, use a tela de Vendedores.
+        Aqui só dá para redefinir a senha.
+      </p>
+    }
+
     <form class="mt-4" (submit)="enviar($event)">
       <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="!podeSalvar()">
         <div>
@@ -41,7 +52,7 @@
           }
         </div>
 
-        @if (!administrador()) {
+        @if (!administrador() && !vendedor()) {
           <div class="mt-4">
             <label for="perfil" class="block text-sm font-medium text-texto-medio">
               Perfil de acesso
@@ -132,6 +143,18 @@
           {{ podeSalvar() ? 'Cancelar' : 'Fechar' }}
         </button>
 
+        @if (podeRedefinirSenha()) {
+          <button
+            type="button"
+            class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+            [disabled]="redefinindo()"
+            [attr.aria-busy]="redefinindo()"
+            (click)="confirmandoRedefinicao.set(true)"
+          >
+            {{ redefinindo() ? 'Redefinindo...' : 'Redefinir senha' }}
+          </button>
+        }
+
         @if (podeSalvar()) {
           <button
             type="submit"
@@ -144,5 +167,33 @@
         }
       </div>
     </form>
+  }
+
+  @if (avisoDeVendedor()) {
+    <hcorr-ui-modal titulo="Usuário de vendedor" (fechar)="avisoDeVendedor.set(false)">
+      <p class="text-sm text-texto-medio">
+        Este usuário é de um vendedor. Para inativar ou mudar qualquer informação, use a tela de
+        Vendedores. Aqui só dá para redefinir a senha.
+      </p>
+      <div class="mt-6 flex justify-end">
+        <button
+          type="button"
+          class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          (click)="avisoDeVendedor.set(false)"
+        >
+          Entendi
+        </button>
+      </div>
+    </hcorr-ui-modal>
+  }
+
+  @if (confirmandoRedefinicao()) {
+    <hcorr-ui-dialog
+      titulo="Redefinir senha"
+      textoDeConfirmacao="Redefinir"
+      [mensagem]="mensagemDeRedefinicao()"
+      (cancelar)="confirmandoRedefinicao.set(false)"
+      (confirmar)="redefinirSenha()"
+    />
   }
 </section>

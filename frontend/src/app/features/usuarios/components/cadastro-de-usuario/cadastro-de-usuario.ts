@@ -6,6 +6,8 @@ import { ServicoDeAbas } from '../../../../core/abas/servico-de-abas';
 import { ServicoDeAvisos } from '../../../../core/avisos/servico-de-avisos';
 import { ServicoDePermissoes } from '../../../../core/permissoes/servico-de-permissoes';
 import { mascararCpf, somenteDigitos } from '../../../../shared/formatadores/cpf';
+import { UiDialog } from '../../../../ui/ui-dialog/ui-dialog';
+import { UiModal } from '../../../../ui/ui-modal/ui-modal';
 import { PerfilDaSelecao, UsuarioEdicao, UsuarioRequisicao } from '../../models/usuario';
 import { ServicoDeUsuarios } from '../../services/servico-de-usuarios';
 
@@ -15,7 +17,7 @@ const SENHA_CURTA = 'A senha deve ter no mínimo 6 caracteres!';
 const SENHA_OBRIGATORIA = 'Informe a senha!';
 
 @Component({
-  imports: [FormField],
+  imports: [FormField, UiDialog, UiModal],
   selector: 'hcorr-cadastro-de-usuario',
   templateUrl: './cadastro-de-usuario.html',
 })
@@ -47,9 +49,13 @@ export class CadastroDeUsuario implements OnInit {
 
   protected readonly administrador = signal(false);
   protected readonly alterarSenha = signal(false);
+  protected readonly avisoDeVendedor = signal(false);
   protected readonly carregando = signal(true);
+  protected readonly confirmandoRedefinicao = signal(false);
   protected readonly erro = signal<string | null>(null);
+  protected readonly redefinindo = signal(false);
   protected readonly salvando = signal(false);
+  protected readonly vendedor = signal(false);
 
   private readonly ativos = signal<PerfilDaSelecao[]>([]);
   private readonly perfilAtual = signal<PerfilDaSelecao | null>(null);
@@ -58,8 +64,16 @@ export class CadastroDeUsuario implements OnInit {
   protected readonly pedeSenha = computed(() => !this.edicao() || this.alterarSenha());
   protected readonly semPerfil = computed(() => this.dados().perfilAcessoId === '');
 
-  protected readonly podeSalvar = computed(() =>
+  private readonly temPermissao = computed(() =>
     this.servicoDePermissoes.pode('USUARIOS', this.edicao() ? 'ALTERACAO' : 'INCLUSAO'),
+  );
+
+  protected readonly podeSalvar = computed(() => this.temPermissao() && !this.vendedor());
+  protected readonly podeRedefinirSenha = computed(() => this.temPermissao() && this.vendedor());
+
+  protected readonly mensagemDeRedefinicao = computed(
+    () =>
+      `Voltar a senha de ${this.dados().nome} para a senha padrão? No próximo acesso, será preciso trocar a senha.`,
   );
 
   protected readonly titulo = computed(() => {
@@ -159,8 +173,29 @@ export class CadastroDeUsuario implements OnInit {
     this.servicoDeAbas.fechar(this.idDaAba());
   }
 
+  protected async redefinirSenha(): Promise<void> {
+    const id = this.id();
+    this.confirmandoRedefinicao.set(false);
+    if (id === undefined || !this.podeRedefinirSenha()) {
+      return;
+    }
+
+    this.erro.set(null);
+    this.redefinindo.set(true);
+    try {
+      await firstValueFrom(this.servicoDeUsuarios.redefinirSenha(id));
+      this.servicoDeAvisos.sucesso('Senha redefinida com sucesso!');
+    } catch (falha) {
+      this.erro.set(falha instanceof Error ? falha.message : 'Não foi possível redefinir a senha!');
+    } finally {
+      this.redefinindo.set(false);
+    }
+  }
+
   private preencher(usuario: UsuarioEdicao): void {
     this.administrador.set(usuario.administrador);
+    this.vendedor.set(usuario.vendedor);
+    this.avisoDeVendedor.set(usuario.vendedor);
     if (usuario.perfilAcessoId !== null && usuario.perfilAcessoNome !== null) {
       this.perfilAtual.set({ id: usuario.perfilAcessoId, nome: usuario.perfilAcessoNome });
     }

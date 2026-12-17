@@ -15,14 +15,32 @@ const EXISTENTE = {
   id: 5,
   nome: 'Vendedor',
   permissoes: [
+    { ...NADA, menu: 'BANCOS' },
     { ...NADA, menu: 'CLIENTES' },
     { ...NADA, menu: 'OPERADORAS' },
+    { ...NADA, menu: 'PARAMETROS_GERAIS' },
     { ...NADA, menu: 'PERFIS_ACESSO' },
     { ...NADA, inclusao: true, leitura: true, menu: 'PLANOS' },
     { ...NADA, menu: 'TABELAS_PRECO' },
     { ...NADA, menu: 'USUARIOS' },
+    { ...NADA, menu: 'VENDEDORES' },
   ],
 };
+
+const MENUS_EM_ORDEM = [
+  'BANCOS',
+  'CLIENTES',
+  'OPERADORAS',
+  'PARAMETROS_GERAIS',
+  'PERFIS_ACESSO',
+  'PLANOS',
+  'TABELAS_PRECO',
+  'USUARIOS',
+  'VENDEDORES',
+];
+
+const TODAS = MENUS_EM_ORDEM.map(() => true);
+const NENHUMA = MENUS_EM_ORDEM.map(() => false);
 
 async function aguardar(
   fixture: ComponentFixture<CadastroDePerfilAcesso>,
@@ -118,14 +136,17 @@ describe('CadastroDePerfilAcesso', () => {
 
     expect(cabecalhos).toEqual(['Menu', 'Leitura', 'Inclusão', 'Alteração', 'Exclusão']);
     expect(menus).toEqual([
+      'Bancos',
       'Clientes',
       'Operadoras',
+      'Parâmetros gerais',
       'Perfis de acesso',
       'Planos',
       'Tabelas de preço',
       'Usuários',
+      'Vendedores',
     ]);
-    expect(elemento.querySelectorAll('tbody input[type="checkbox"]')).toHaveLength(24);
+    expect(elemento.querySelectorAll('tbody input[type="checkbox"]')).toHaveLength(36);
     expect(caixa(fixture, 'PLANOS', 'leitura').getAttribute('aria-label')).toBe(
       'Leitura em Planos',
     );
@@ -144,9 +165,7 @@ describe('CadastroDePerfilAcesso', () => {
     fixture: ComponentFixture<CadastroDePerfilAcesso>,
     operacao: string,
   ): boolean[] {
-    return ['CLIENTES', 'OPERADORAS', 'PERFIS_ACESSO', 'PLANOS', 'TABELAS_PRECO', 'USUARIOS'].map(
-      (menu) => caixa(fixture, menu, operacao).checked,
-    );
+    return MENUS_EM_ORDEM.map((menu) => caixa(fixture, menu, operacao).checked);
   }
 
   it('cada coluna deve ter um checkbox no cabeçalho com nome acessível', async () => {
@@ -166,28 +185,14 @@ describe('CadastroDePerfilAcesso', () => {
     colunaToda(fixture, 'leitura').click();
     await fixture.whenStable();
 
-    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([true, true, true, true, true, true]);
-    expect(marcadosNaColuna(fixture, 'inclusao')).toEqual([
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-    ]);
+    expect(marcadosNaColuna(fixture, 'leitura')).toEqual(TODAS);
+    expect(marcadosNaColuna(fixture, 'inclusao')).toEqual(NENHUMA);
     expect(colunaToda(fixture, 'leitura').checked).toBe(true);
 
     colunaToda(fixture, 'leitura').click();
     await fixture.whenStable();
 
-    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-    ]);
+    expect(marcadosNaColuna(fixture, 'leitura')).toEqual(NENHUMA);
     expect(colunaToda(fixture, 'leitura').checked).toBe(false);
   });
 
@@ -200,21 +205,14 @@ describe('CadastroDePerfilAcesso', () => {
     colunaToda(fixture, 'leitura').click();
     await fixture.whenStable();
 
-    expect(marcadosNaColuna(fixture, 'leitura')).toEqual([true, true, true, true, true, true]);
+    expect(marcadosNaColuna(fixture, 'leitura')).toEqual(TODAS);
     expect(colunaToda(fixture, 'leitura').indeterminate).toBe(false);
   });
 
   it('marcar todas as linhas uma a uma deve marcar o cabeçalho', async () => {
     const fixture = await novo();
 
-    for (const menu of [
-      'CLIENTES',
-      'OPERADORAS',
-      'PERFIS_ACESSO',
-      'PLANOS',
-      'TABELAS_PRECO',
-      'USUARIOS',
-    ]) {
+    for (const menu of MENUS_EM_ORDEM) {
       caixa(fixture, menu, 'exclusao').click();
     }
     await fixture.whenStable();
@@ -270,12 +268,15 @@ describe('CadastroDePerfilAcesso', () => {
       ativo: true,
       nome: 'Vendedor',
       permissoes: [
+        { ...NADA, menu: 'BANCOS' },
         { ...NADA, menu: 'CLIENTES' },
         { ...NADA, menu: 'OPERADORAS' },
+        { ...NADA, menu: 'PARAMETROS_GERAIS' },
         { ...NADA, menu: 'PERFIS_ACESSO' },
         { ...NADA, inclusao: true, leitura: true, menu: 'PLANOS' },
         { ...NADA, menu: 'TABELAS_PRECO' },
         { ...NADA, exclusao: true, menu: 'USUARIOS' },
+        { ...NADA, menu: 'VENDEDORES' },
       ],
     });
     requisicao.flush({ ativo: true, id: 5, nome: 'Vendedor' });

@@ -1,0 +1,19 @@
+@if (servicoDeVersao.incompativel()) {
+  <hcorr-versao-incompativel />
+} @else if (servicoDeAutenticacao.estaAutenticado()) {
+  <div class="flex h-screen flex-col bg-fundo text-texto">
+    <hcorr-cabecalho (sair)="sair()" />
+
+    <main class="mx-auto min-h-0 w-full max-w-6xl flex-1 overflow-auto p-4">
+      <router-outlet />
+    </main>
+  </div>
+
+  @if (servicoDeAutenticacao.trocaDeSenhaPendente()) {
+    <hcorr-troca-de-senha />
+  }
+} @else {
+  <hcorr-login (autenticou)="aoAutenticar()" />
+}
+
+<hcorr-ui-toast [avisos]="servicoDeAvisos.avisos()" (fechar)="servicoDeAvisos.fechar($event)" />

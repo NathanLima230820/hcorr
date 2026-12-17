@@ -1,0 +1,65 @@
+<hcorr-ui-modal titulo="Troque a sua senha" [fechavel]="false">
+  <form (submit)="enviar($event)">
+    <p class="text-sm text-texto-suave">
+      Para continuar, troque a senha que você recebeu por uma só sua.
+    </p>
+
+    <div class="mt-4">
+      <label for="senha-atual" class="block text-sm font-medium text-texto-medio">
+        Senha atual
+      </label>
+      <input
+        id="senha-atual"
+        type="password"
+        autocomplete="current-password"
+        class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [formField]="formulario.senhaAtual"
+      />
+    </div>
+
+    <div class="mt-4">
+      <label for="nova-senha" class="block text-sm font-medium text-texto-medio">Nova senha</label>
+      <input
+        id="nova-senha"
+        type="password"
+        autocomplete="new-password"
+        aria-describedby="regra-nova-senha"
+        class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [formField]="formulario.novaSenha"
+      />
+      <p id="regra-nova-senha" class="mt-1 text-xs text-texto-suave">
+        De 6 a 60 caracteres, diferente da atual.
+      </p>
+    </div>
+
+    <div class="mt-4">
+      <label for="confirmacao-senha" class="block text-sm font-medium text-texto-medio">
+        Confirme a nova senha
+      </label>
+      <input
+        id="confirmacao-senha"
+        type="password"
+        autocomplete="new-password"
+        class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [formField]="formulario.confirmacao"
+      />
+    </div>
+
+    @if (erro(); as mensagem) {
+      <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
+        {{ mensagem }}
+      </p>
+    }
+
+    <div class="mt-6 flex justify-end">
+      <button
+        type="submit"
+        class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+        [disabled]="gravando()"
+        [attr.aria-busy]="gravando()"
+      >
+        {{ gravando() ? 'Gravando...' : 'Gravar' }}
+      </button>
+    </div>
+  </form>
+</hcorr-ui-modal>

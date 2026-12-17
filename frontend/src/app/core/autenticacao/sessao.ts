@@ -9,4 +9,10 @@ export interface Sessao {
   readonly perfilAcessoNome: string;
   readonly permissoes: readonly string[];
   readonly token: string;
+  readonly trocarSenha: boolean;
+}
+
+export interface TrocaDeSenha {
+  readonly novaSenha: string;
+  readonly senhaAtual: string;
 }

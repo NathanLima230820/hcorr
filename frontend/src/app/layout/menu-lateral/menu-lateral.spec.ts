@@ -82,21 +82,27 @@ describe('MenuLateral', () => {
 
   it('com todos os acessos deve mostrar todos os menus', async () => {
     const elemento = await montarCom([
+      'BANCOS:ACESSO',
       'CLIENTES:ACESSO',
       'OPERADORAS:ACESSO',
+      'PARAMETROS_GERAIS:ACESSO',
       'PERFIS_ACESSO:ACESSO',
       'PLANOS:ACESSO',
       'TABELAS_PRECO:ACESSO',
       'USUARIOS:ACESSO',
+      'VENDEDORES:ACESSO',
     ]);
 
     expect(itens(elemento)).toEqual([
+      'Bancos',
       'Clientes',
       'Operadoras',
+      'Parâmetros gerais',
       'Perfis de acesso',
       'Planos',
       'Tabelas de preço',
       'Usuários',
+      'Vendedores',
     ]);
   });
 });

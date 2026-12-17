@@ -26,6 +26,7 @@ export interface UsuarioEdicao {
   readonly nome: string;
   readonly perfilAcessoId: number | null;
   readonly perfilAcessoNome: string | null;
+  readonly vendedor: boolean;
 }
 
 export interface UsuarioRequisicao {

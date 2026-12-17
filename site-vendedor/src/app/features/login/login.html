@@ -1,0 +1,60 @@
+<div class="flex min-h-screen items-center justify-center bg-fundo p-4">
+  <form
+    class="w-full max-w-sm rounded-lg border border-borda bg-superficie p-6 shadow-sm"
+    (submit)="enviar($event)"
+  >
+    <h1 class="text-xl font-semibold text-primario">HCorr Vendedor</h1>
+    <p class="mt-1 text-sm text-texto-suave">
+      Entre com o usuário que a corretora passou para você.
+    </p>
+
+    <div class="mt-6">
+      <label for="login" class="block text-sm font-medium text-texto-medio">Usuário</label>
+      <input
+        id="login"
+        type="text"
+        autocomplete="username"
+        class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [formField]="formulario.login"
+        [attr.aria-describedby]="
+          formulario.login().touched() && formulario.login().invalid() ? 'erro-login' : null
+        "
+      />
+      @if (formulario.login().touched() && formulario.login().invalid()) {
+        <p id="erro-login" class="mt-1 text-sm text-erro">Informe o usuário!</p>
+      }
+    </div>
+
+    <div class="mt-4">
+      <label for="senha" class="block text-sm font-medium text-texto-medio">Senha</label>
+      <input
+        id="senha"
+        type="password"
+        autocomplete="current-password"
+        class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+        [formField]="formulario.senha"
+        [attr.aria-describedby]="
+          formulario.senha().touched() && formulario.senha().invalid() ? 'erro-senha' : null
+        "
+      />
+      @if (formulario.senha().touched() && formulario.senha().invalid()) {
+        <p id="erro-senha" class="mt-1 text-sm text-erro">Informe a senha!</p>
+      }
+    </div>
+
+    @if (erro(); as mensagem) {
+      <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
+        {{ mensagem }}
+      </p>
+    }
+
+    <button
+      type="submit"
+      class="mt-6 w-full rounded bg-sky-700 px-3 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+      [disabled]="entrando()"
+      [attr.aria-busy]="entrando()"
+    >
+      {{ entrando() ? 'Entrando...' : 'Entrar' }}
+    </button>
+  </form>
+</div>

@@ -24,6 +24,8 @@
 
   @if (servicoDeReautenticacao.estaSolicitada()) {
     <hcorr-reautenticacao (sair)="sair()" />
+  } @else if (servicoDeAutenticacao.trocaDeSenhaPendente()) {
+    <hcorr-troca-de-senha />
   }
 } @else {
   <hcorr-login (autenticou)="aoAutenticar()" />

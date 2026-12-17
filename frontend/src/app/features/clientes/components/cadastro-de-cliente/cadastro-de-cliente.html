@@ -1,6 +1,10 @@
 <section class="mx-auto max-w-3xl rounded-lg border border-borda bg-superficie p-6 shadow-sm">
   <h2 class="text-lg font-semibold text-texto">{{ titulo() }}</h2>
 
+  @if (vendedorNome(); as vendedor) {
+    <p id="cadastrado-por" class="mt-1 text-sm text-texto-suave">Cadastrado por: {{ vendedor }}</p>
+  }
+
   @if (carregando()) {
     <p class="mt-4 text-sm text-texto-suave" role="status">Carregando o cliente...</p>
   } @else {

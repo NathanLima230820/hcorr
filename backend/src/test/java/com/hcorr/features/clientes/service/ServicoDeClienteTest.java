@@ -11,9 +11,11 @@ import com.hcorr.common.entity.Cliente;
 import com.hcorr.common.entity.Sexo;
 import com.hcorr.common.entity.TipoDePessoa;
 import com.hcorr.common.repository.ClienteRepository;
+import com.hcorr.common.repository.VendedorRepository;
 import com.hcorr.features.clientes.dto.request.ClienteRequest;
 import com.hcorr.shared.exception.RecursoNaoEncontradoException;
 import com.hcorr.shared.exception.RegraNegocioException;
+import com.hcorr.shared.security.UsuarioAutenticado;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -40,9 +42,15 @@ class ServicoDeClienteTest {
 
     private ServicoDeCliente servicoDeCliente;
 
+    @Mock
+    private UsuarioAutenticado usuarioAutenticado;
+
+    @Mock
+    private VendedorRepository vendedorRepository;
+
     @BeforeEach
     void preparar() {
-        servicoDeCliente = new ServicoDeCliente(clienteRepository, HOJE);
+        servicoDeCliente = new ServicoDeCliente(clienteRepository, HOJE, usuarioAutenticado, vendedorRepository);
         given(clienteRepository.save(any())).willAnswer(invocacao -> invocacao.getArgument(0));
     }
 

@@ -130,6 +130,46 @@ cd backend
   `@PreAuthorize` no controller. O Administrador já ganha o menu sozinho.
 - `@WebMvcTest` não carrega a segurança de método: o 403 de cada regra é testado em
   `PermissaoIntegracaoTest`, com usuário e perfil de verdade.
+- Perfis escondidos: `administrador = true` e `vendedor = true` não aparecem na tela de perfis nem
+  no combo do usuário. Toda consulta de perfil editável filtra os dois.
+
+### Senha e troca obrigatória
+
+- `usuario.trocar_senha` marca a troca pendente. Liga quando o admin cria o usuário, muda a
+  senha dele, cria um vendedor ou redefine a senha do vendedor.
+- Com a troca pendente, o `FiltroJwt` dá só a autoridade `SENHA:TROCA_PENDENTE`
+  (`TrocaDeSenhaPendente`). Todo endpoint com `@PreAuthorize` responde 403 "Troque a senha para
+  continuar!". Só `POST /autenticacao/trocar-senha` passa.
+- A nova senha tem de 6 a 60 caracteres, não pode ser a atual nem a senha padrão do vendedor.
+
+### Parâmetros gerais
+
+- Tabela `parametro_geral` com uma linha só e uma coluna por parâmetro, tipada.
+  `ParametroGeralRepository.buscar()` devolve a linha.
+- Senha padrão do vendedor guardada só como hash BCrypt. A API diz apenas se ela foi definida;
+  o vendedor novo recebe uma cópia do hash.
+
+### Vendedores
+
+- `vendedor` aponta para um `usuario` (1 para 1) do perfil escondido "Vendedor (site)". O
+  cadastro de vendedor cria e mantém esse usuário: nome e ativo vão junto, o login nunca muda.
+- Login gerado por `GeradorDeLogin`: primeira letra do nome + última palavra, sem acento e em
+  minúsculas; se já existir, ganha 1, 2, ...
+- Vendedor não entra no HCorr ("Vendedor acessa pelo site do vendedor!") e não conta como
+  "único usuário ativo". Na tela de usuários só se redefine a senha dele.
+- Vendedor com clientes não é excluído: inativa.
+
+### Portal (site do vendedor)
+
+- Rotas em `/portal/...`, no controller `PortalXxxController` da própria feature
+  (`clientes`, `vendedores`, `autenticacao`), para reaproveitar o service sem importar outra
+  feature.
+- O perfil de vendedor dá só a autoridade `PORTAL:VENDEDOR` (`PortalDoVendedor`). Toda rota do
+  portal leva `@PreAuthorize("hasAuthority('PORTAL:VENDEDOR')")`; rota do HCorr nunca aceita
+  essa autoridade, a não ser combo liberado de propósito (`/bancos/selecao`).
+- `POST /portal/autenticacao/login` aceita só vendedor ("Este acesso é só para vendedores!").
+- O vendedor da sessão vem de `UsuarioAutenticado` + `VendedorRepository.buscarPorLogin`.
+  Cliente do portal sempre filtra por `cliente.vendedor_id`; o de outro vendedor é 404.
 
 ## Configuração
 

@@ -1,13 +1,16 @@
 package com.hcorr.features.autenticacao.controller;
 
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.hcorr.features.autenticacao.dto.request.LoginRequest;
+import com.hcorr.features.autenticacao.dto.request.TrocaDeSenhaRequest;
 import com.hcorr.features.autenticacao.dto.response.LoginResponse;
 import com.hcorr.features.autenticacao.service.ServicoDeAutenticacao;
+import com.hcorr.features.autenticacao.service.ServicoDeTrocaDeSenha;
 import com.hcorr.shared.exception.CredencialInvalidaException;
 import com.hcorr.shared.security.FonteDeAutoridades;
 import com.hcorr.shared.security.ServicoDeToken;
@@ -39,11 +42,14 @@ class AutenticacaoControllerTest {
     @MockitoBean
     private ServicoDeToken servicoDeToken;
 
+    @MockitoBean
+    private ServicoDeTrocaDeSenha servicoDeTrocaDeSenha;
+
     @Test
     void deveDevolverTokenQuandoACredencialEValida() throws Exception {
         given(servicoDeAutenticacao.login(new LoginRequest("admin", "admin")))
                 .willReturn(new LoginResponse("admin", "Administrador", "Administrador", List.of("PLANOS:ACESSO"),
-                        "jwt-de-teste"));
+                        "jwt-de-teste", true));
 
         mockMvc.perform(requisicao("admin", "admin"))
                 .andExpect(status().isOk())
@@ -51,7 +57,29 @@ class AutenticacaoControllerTest {
                 .andExpect(jsonPath("$.nome").value("Administrador"))
                 .andExpect(jsonPath("$.perfilAcessoNome").value("Administrador"))
                 .andExpect(jsonPath("$.permissoes[0]").value("PLANOS:ACESSO"))
-                .andExpect(jsonPath("$.token").value("jwt-de-teste"));
+                .andExpect(jsonPath("$.token").value("jwt-de-teste"))
+                .andExpect(jsonPath("$.trocarSenha").value(true));
+    }
+
+    @Test
+    void trocarSenhaDeveResponder204() throws Exception {
+        mockMvc.perform(post("/autenticacao/trocar-senha")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"novaSenha":"nova123","senhaAtual":"padrao123"}"""))
+                .andExpect(status().isNoContent());
+
+        verify(servicoDeTrocaDeSenha).trocar(new TrocaDeSenhaRequest("nova123", "padrao123"));
+    }
+
+    @Test
+    void novaSenhaCurtaDeveResponder400ComOCampoCriticado() throws Exception {
+        mockMvc.perform(post("/autenticacao/trocar-senha")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"novaSenha":"123","senhaAtual":"padrao123"}"""))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos[0].campo").value("novaSenha"));
     }
 
     @Test

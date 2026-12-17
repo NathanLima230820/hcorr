@@ -3,7 +3,7 @@ import { computed, inject, Service, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { expiracaoDe } from './leitor-de-token';
-import { Credencial, Sessao } from './sessao';
+import { Credencial, Sessao, TrocaDeSenha } from './sessao';
 
 const INTERVALO_DO_RELOGIO_MS = 30_000;
 const MINUTOS_DE_AVISO = 5;
@@ -17,6 +17,7 @@ export class ServicoDeAutenticacao {
 
   readonly sessao = this.sessaoAtual.asReadonly();
   readonly estaAutenticado = computed(() => this.sessaoAtual() !== null);
+  readonly trocaDeSenhaPendente = computed(() => this.sessaoAtual()?.trocarSenha === true);
 
   readonly expiracao = computed(() => {
     const sessao = this.sessaoAtual();
@@ -42,6 +43,11 @@ export class ServicoDeAutenticacao {
     );
     this.sessaoAtual.set(sessao);
     this.iniciarRelogio();
+  }
+
+  async trocarSenha(troca: TrocaDeSenha): Promise<void> {
+    await firstValueFrom(this.httpClient.post<void>('/autenticacao/trocar-senha', troca));
+    this.sessaoAtual.update((sessao) => (sessao ? { ...sessao, trocarSenha: false } : sessao));
   }
 
   sair(): void {

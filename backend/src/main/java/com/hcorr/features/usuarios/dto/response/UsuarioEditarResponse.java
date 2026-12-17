@@ -10,10 +10,13 @@ public record UsuarioEditarResponse(
         String login,
         String nome,
         Long perfilAcessoId,
-        String perfilAcessoNome) {
+        String perfilAcessoNome,
+        boolean vendedor) {
 
     public static UsuarioEditarResponse from(Usuario usuario) {
         boolean administrador = usuario.getPerfilAcesso().isAdministrador();
+        boolean vendedor = usuario.getPerfilAcesso().isVendedor();
+        boolean perfilFixo = administrador || vendedor;
         return new UsuarioEditarResponse(
                 usuario.getId(),
                 administrador,
@@ -21,7 +24,8 @@ public record UsuarioEditarResponse(
                 usuario.getCpf(),
                 usuario.getLogin(),
                 usuario.getNome(),
-                administrador ? null : usuario.getPerfilAcesso().getId(),
-                administrador ? null : usuario.getPerfilAcesso().getNome());
+                perfilFixo ? null : usuario.getPerfilAcesso().getId(),
+                perfilFixo ? null : usuario.getPerfilAcesso().getNome(),
+                vendedor);
     }
 }

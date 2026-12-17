@@ -196,6 +196,15 @@ npm start          # dev server
   Cancelar vira "Fechar". O `enviar` também confere, por garantia.
 - Nos testes, `ServicoDePermissoes` é trocado por um objeto com `pode`, via `providers`.
 
+## Troca de senha e usuário de vendedor
+
+- `Sessao.trocarSenha` vem do login. Com ela ligada, o shell mostra o modal `troca-de-senha`
+  (`layout/`) na frente de tudo: `fechavel=false`, sem `×`, sem Cancelar, Esc não fecha, só
+  "Gravar". Ao gravar, `ServicoDeAutenticacao.trocarSenha` tira a pendência da sessão.
+- Tela de parâmetros é um bloco só, sem listagem: carrega no `ngOnInit` e salva no mesmo lugar.
+- Usuário de vendedor (`UsuarioEdicao.vendedor`) abre com um modal de aviso, campos travados e
+  só o botão "Redefinir senha", confirmado pelo `ui-dialog`.
+
 ## Acessibilidade
 
 - Precisa passar nos checks do AXE e atender o mínimo WCAG AA: contraste, gestão de foco

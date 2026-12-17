@@ -7,8 +7,10 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.hcorr.common.entity.ParametroGeral;
 import com.hcorr.common.entity.PerfilAcesso;
 import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.ParametroGeralRepository;
 import com.hcorr.common.repository.PerfilAcessoRepository;
 import com.hcorr.common.repository.UsuarioRepository;
 import com.hcorr.features.usuarios.dto.request.UsuarioRequest;
@@ -37,8 +39,14 @@ class ServicoDeUsuarioTest {
     private static final PerfilAcesso VENDEDOR =
             PerfilAcesso.builder().administrador(false).ativo(true).id(3L).nome("Vendedor").build();
 
+    private static final PerfilAcesso DO_VENDEDOR =
+            PerfilAcesso.builder().ativo(true).id(9L).nome("Vendedor (site)").vendedor(true).build();
+
     @Mock
     private PasswordEncoder codificadorDeSenha;
+
+    @Mock
+    private ParametroGeralRepository parametroGeralRepository;
 
     @Mock
     private PerfilAcessoRepository perfilAcessoRepository;
@@ -124,6 +132,7 @@ class ServicoDeUsuarioTest {
         Usuario salvo = capturarSalvo();
         assertThat(salvo.getSenha()).isEqualTo("$2a$10$hash");
         assertThat(salvo.getPerfilAcesso()).isSameAs(VENDEDOR);
+        assertThat(salvo.isTrocarSenha()).isTrue();
     }
 
     @Test
@@ -152,6 +161,7 @@ class ServicoDeUsuarioTest {
         servicoDeUsuario.atualizar(7L, requisicao(null, "nathan", true));
 
         assertThat(capturarSalvo().getSenha()).isEqualTo("hash-antiga");
+        assertThat(capturarSalvo().isTrocarSenha()).isFalse();
         verify(codificadorDeSenha, never()).encode(any());
     }
 
@@ -164,6 +174,7 @@ class ServicoDeUsuarioTest {
         servicoDeUsuario.atualizar(7L, requisicao("nova-senha", "nathan", true));
 
         assertThat(capturarSalvo().getSenha()).isEqualTo("hash-nova");
+        assertThat(capturarSalvo().isTrocarSenha()).isTrue();
     }
 
     @Test
@@ -270,6 +281,55 @@ class ServicoDeUsuarioTest {
         servicoDeUsuario.excluir(7L);
 
         verify(usuarioRepository).delete(usuario);
+    }
+
+    @Test
+    void alterarOuExcluirUsuarioDeVendedorDeveMandarParaATelaDeVendedores() {
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(DO_VENDEDOR)));
+        given(usuarioAutenticado.login()).willReturn(Optional.of("admin"));
+
+        assertThatThrownBy(() -> servicoDeUsuario.atualizar(7L, requisicao(null, "nathan", false)))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Este usuário é de um vendedor: altere pela tela de vendedores!");
+        assertThatThrownBy(() -> servicoDeUsuario.excluir(7L))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Este usuário é de um vendedor: altere pela tela de vendedores!");
+
+        verify(usuarioRepository, never()).save(any());
+        verify(usuarioRepository, never()).delete(any());
+    }
+
+    @Test
+    void redefinirSenhaDoVendedorDeveVoltarParaAPadraoEPedirTroca() {
+        Usuario usuario = existente(DO_VENDEDOR);
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(usuario));
+        given(parametroGeralRepository.buscar())
+                .willReturn(Optional.of(ParametroGeral.builder().senhaPadraoVendedor("hash-padrao").build()));
+
+        servicoDeUsuario.redefinirSenha(7L);
+
+        assertThat(usuario.getSenha()).isEqualTo("hash-padrao");
+        assertThat(usuario.isTrocarSenha()).isTrue();
+        verify(usuarioRepository).save(usuario);
+    }
+
+    @Test
+    void redefinirSenhaSemSenhaPadraoDeveSerErroDeNegocio() {
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(DO_VENDEDOR)));
+        given(parametroGeralRepository.buscar()).willReturn(Optional.of(ParametroGeral.builder().build()));
+
+        assertThatThrownBy(() -> servicoDeUsuario.redefinirSenha(7L))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Cadastre a senha padrão em Parâmetros gerais!");
+    }
+
+    @Test
+    void redefinirSenhaDeUsuarioDoSistemaDeveSerErroDeNegocio() {
+        given(usuarioRepository.findById(7L)).willReturn(Optional.of(existente(VENDEDOR)));
+
+        assertThatThrownBy(() -> servicoDeUsuario.redefinirSenha(7L))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Só o usuário de vendedor volta para a senha padrão!");
     }
 
     private Usuario capturarSalvo() {

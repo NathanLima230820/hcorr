@@ -64,6 +64,22 @@ class ServicoDeAutenticacaoTest {
     }
 
     @Test
+    void vendedorNaoDeveEntrarNoSistema() {
+        PerfilAcesso perfil = PerfilAcesso.builder().ativo(true).nome("Vendedor (site)").vendedor(true).build();
+        given(usuarioRepository.buscarComPermissoes("nlima")).willReturn(Optional.of(Usuario.builder()
+                .ativo(true)
+                .login("nlima")
+                .nome("Nathan Lima")
+                .perfilAcesso(perfil)
+                .senha("hash")
+                .build()));
+
+        assertThatThrownBy(() -> servicoDeAutenticacao.login(new LoginRequest("nlima", "padrao123")))
+                .isInstanceOf(CredencialInvalidaException.class)
+                .hasMessage("Vendedor acessa pelo site do vendedor!");
+    }
+
+    @Test
     void senhaErradaDeveVirarCredencialInvalidaComMensagemGenerica() {
         given(gerenciadorDeAutenticacao.authenticate(any())).willThrow(new BadCredentialsException("ruim"));
 

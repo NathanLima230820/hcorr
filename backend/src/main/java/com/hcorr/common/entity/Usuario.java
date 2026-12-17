@@ -47,4 +47,7 @@ public class Usuario {
 
     @Column(name = "senha", nullable = false, length = 100)
     private String senha;
+
+    @Column(name = "trocar_senha", nullable = false)
+    private boolean trocarSenha;
 }

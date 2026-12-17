@@ -20,6 +20,13 @@ class AutoridadesDoPerfilTest {
     }
 
     @Test
+    void perfilDeVendedorDeveDarSoOAcessoAoPortal() {
+        PerfilAcesso perfil = PerfilAcesso.builder().ativo(true).nome("Vendedor (site)").vendedor(true).build();
+
+        assertThat(AutoridadesDoPerfil.de(perfil)).containsExactly("PORTAL:VENDEDOR");
+    }
+
+    @Test
     void menuSemNenhumCheckboxNaoDeveDarAcesso() {
         PerfilAcesso perfil = perfil(true, false);
         perfil.getPermissoes().add(permissao(Menu.OPERADORAS, false, false, false, false));

@@ -13,6 +13,7 @@ import { BarraDeAbas } from './layout/barra-de-abas/barra-de-abas';
 import { Cabecalho } from './layout/cabecalho/cabecalho';
 import { MenuLateral } from './layout/menu-lateral/menu-lateral';
 import { Reautenticacao } from './layout/reautenticacao/reautenticacao';
+import { TrocaDeSenha } from './layout/troca-de-senha/troca-de-senha';
 import { VersaoIncompativel } from './layout/versao-incompativel/versao-incompativel';
 import { UiToast } from './ui/ui-toast/ui-toast';
 
@@ -24,6 +25,7 @@ import { UiToast } from './ui/ui-toast/ui-toast';
     MenuLateral,
     NgComponentOutlet,
     Reautenticacao,
+    TrocaDeSenha,
     UiToast,
     VersaoIncompativel,
   ],

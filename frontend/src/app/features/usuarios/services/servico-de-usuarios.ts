@@ -52,4 +52,8 @@ export class ServicoDeUsuarios {
   excluir(id: number): Observable<void> {
     return this.httpClient.delete<void>(`/usuarios/${id}`);
   }
+
+  redefinirSenha(id: number): Observable<void> {
+    return this.httpClient.post<void>(`/usuarios/${id}/redefinir-senha`, null);
+  }
 }

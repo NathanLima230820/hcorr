@@ -29,6 +29,7 @@ const MARIANA: ClienteEdicao = {
   telefone: null,
   tipo: 'PESSOA_FISICA',
   uf: 'SP',
+  vendedorNome: null,
 };
 
 async function aguardar(
@@ -190,10 +191,13 @@ describe('CadastroDeCliente', () => {
     expect(campo(fixture, 'documento').value).toBe('');
   });
 
-  it('CEP completo deve buscar e preencher só os campos vazios', async () => {
+  it('CEP completo deve trocar o endereço todo e manter número e complemento', async () => {
     const fixture = await novo();
     await escolherTipo(fixture, 'PESSOA_FISICA');
     await preencher(fixture, 'cidade', 'Minha Cidade');
+    await preencher(fixture, 'bairro', 'Meu Bairro');
+    await preencher(fixture, 'numero', '1000');
+    await preencher(fixture, 'complemento', 'apto 12');
 
     await preencher(fixture, 'cep', '01310100');
     expect(elementoDe(fixture).querySelector('#situacao-do-cep')?.textContent).toContain(
@@ -213,8 +217,42 @@ describe('CadastroDeCliente', () => {
     expect(campo(fixture, 'cep').value).toBe('01310-100');
     expect(campo(fixture, 'logradouro').value).toBe('Avenida Paulista');
     expect(campo(fixture, 'bairro').value).toBe('Bela Vista');
-    expect(campo(fixture, 'cidade').value).toBe('Minha Cidade');
+    expect(campo(fixture, 'cidade').value).toBe('São Paulo');
+    expect(campo(fixture, 'numero').value).toBe('1000');
+    expect(campo(fixture, 'complemento').value).toBe('apto 12');
     expect((elementoDe(fixture).querySelector('#uf') as HTMLSelectElement).value).toBe('SP');
+  });
+
+  it('trocar o CEP deve trocar o endereço de novo e limpar o que o CEP não tem', async () => {
+    const fixture = await novo();
+    await escolherTipo(fixture, 'PESSOA_FISICA');
+
+    await preencher(fixture, 'cep', '01310100');
+    controlador.expectOne('/enderecos/cep/01310100').flush({
+      bairro: 'Bela Vista',
+      cep: '01310100',
+      cidade: 'São Paulo',
+      complemento: null,
+      logradouro: 'Avenida Paulista',
+      uf: 'SP',
+    });
+    await fixture.whenStable();
+
+    await preencher(fixture, 'cep', '29900000');
+    controlador.expectOne('/enderecos/cep/29900000').flush({
+      bairro: null,
+      cep: '29900000',
+      cidade: 'Linhares',
+      complemento: null,
+      logradouro: null,
+      uf: 'ES',
+    });
+    await fixture.whenStable();
+
+    expect(campo(fixture, 'logradouro').value).toBe('');
+    expect(campo(fixture, 'bairro').value).toBe('');
+    expect(campo(fixture, 'cidade').value).toBe('Linhares');
+    expect((elementoDe(fixture).querySelector('#uf') as HTMLSelectElement).value).toBe('ES');
   });
 
   it('falha na busca do CEP deve mostrar a mensagem e deixar preencher à mão', async () => {
@@ -340,5 +378,24 @@ describe('CadastroDeCliente', () => {
     expect(elemento.textContent).toContain('Visualizar cliente');
     expect((elemento.querySelector('form > fieldset') as HTMLFieldSetElement).disabled).toBe(true);
     expect(botoes).toEqual(['Fechar']);
+  });
+
+  it('cliente cadastrado pelo site deve mostrar o vendedor', async () => {
+    const fixture = TestBed.createComponent(CadastroDeCliente);
+    fixture.componentRef.setInput('idDaAba', 'clientes-editar-7');
+    fixture.componentRef.setInput('id', 7);
+    await fixture.whenStable();
+    controlador.expectOne('/clientes/7/editar').flush({ ...MARIANA, vendedorNome: 'Nathan Lima' });
+    await aguardar(fixture, () => elementoDe(fixture).querySelector('#cadastrado-por') !== null);
+
+    expect(elementoDe(fixture).querySelector('#cadastrado-por')?.textContent?.trim()).toBe(
+      'Cadastrado por: Nathan Lima',
+    );
+  });
+
+  it('cliente cadastrado no HCorr não deve mostrar vendedor', async () => {
+    const fixture = await edicao();
+
+    expect(elementoDe(fixture).querySelector('#cadastrado-por')).toBeNull();
   });
 });

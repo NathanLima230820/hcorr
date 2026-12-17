@@ -2,7 +2,9 @@ package com.hcorr.features.clientes.service;
 
 import com.hcorr.common.entity.Cliente;
 import com.hcorr.common.entity.TipoDePessoa;
+import com.hcorr.common.entity.Vendedor;
 import com.hcorr.common.repository.ClienteRepository;
+import com.hcorr.common.repository.VendedorRepository;
 import com.hcorr.features.clientes.dto.request.ClienteRequest;
 import com.hcorr.features.clientes.dto.response.ClienteEditarResponse;
 import com.hcorr.features.clientes.dto.response.ClienteListarResponse;
@@ -11,6 +13,7 @@ import com.hcorr.features.clientes.filter.ClienteFilter;
 import com.hcorr.shared.dto.PaginaResponse;
 import com.hcorr.shared.exception.RecursoNaoEncontradoException;
 import com.hcorr.shared.exception.RegraNegocioException;
+import com.hcorr.shared.security.UsuarioAutenticado;
 import com.hcorr.shared.util.DocumentoBrasileiro;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -36,6 +39,7 @@ public class ServicoDeCliente {
     private static final String SEXO_OBRIGATORIO = "Selecione o sexo!";
     private static final String TELEFONE_INVALIDO = "O telefone deve ter DDD e número!";
     private static final String UF_INVALIDA = "Informe uma UF válida!";
+    private static final String VENDEDOR_NAO_ENCONTRADO = "Vendedor não encontrado!";
 
     private static final Set<String> UFS = Set.of(
             "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA",
@@ -43,6 +47,8 @@ public class ServicoDeCliente {
 
     private final ClienteRepository clienteRepository;
     private final Clock relogio;
+    private final UsuarioAutenticado usuarioAutenticado;
+    private final VendedorRepository vendedorRepository;
 
     @Transactional(readOnly = true)
     public PaginaResponse<ClienteListarResponse> listar(ClienteFilter filtro, Pageable pagina) {
@@ -73,6 +79,44 @@ public class ServicoDeCliente {
     @Transactional
     public void excluir(Long id) {
         clienteRepository.delete(buscar(id));
+    }
+
+    @Transactional(readOnly = true)
+    public PaginaResponse<ClienteListarResponse> listarDoVendedor(ClienteFilter filtro, Pageable pagina) {
+        return PaginaResponse.de(
+                clienteRepository.listarDoVendedor(vendedorDaSessao().getId(), filtro.apenasAtivos(),
+                        termoDe(filtro), pagina),
+                ClienteListarResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public ClienteEditarResponse editarDoVendedor(Long id) {
+        return ClienteEditarResponse.from(buscarDoVendedor(id));
+    }
+
+    @Transactional
+    public ClienteResponse criarPeloVendedor(ClienteRequest requisicao) {
+        Cliente cliente = Cliente.builder().vendedor(vendedorDaSessao()).build();
+        preencher(cliente, requisicao, null);
+        return ClienteResponse.from(clienteRepository.save(cliente));
+    }
+
+    @Transactional
+    public ClienteResponse atualizarPeloVendedor(Long id, ClienteRequest requisicao) {
+        Cliente cliente = buscarDoVendedor(id);
+        preencher(cliente, requisicao, id);
+        return ClienteResponse.from(clienteRepository.save(cliente));
+    }
+
+    private Vendedor vendedorDaSessao() {
+        return usuarioAutenticado.login()
+                .flatMap(vendedorRepository::buscarPorLogin)
+                .orElseThrow(() -> new RecursoNaoEncontradoException(VENDEDOR_NAO_ENCONTRADO));
+    }
+
+    private Cliente buscarDoVendedor(Long id) {
+        return clienteRepository.buscarDoVendedor(id, vendedorDaSessao().getId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADO));
     }
 
     private void preencher(Cliente cliente, ClienteRequest requisicao, Long id) {

@@ -18,6 +18,16 @@ const EXISTENTE: UsuarioEdicao = {
   nome: 'Nathan Lima',
   perfilAcessoId: 3,
   perfilAcessoNome: 'Vendedor',
+  vendedor: false,
+};
+
+const DE_VENDEDOR: UsuarioEdicao = {
+  ...EXISTENTE,
+  cpf: null,
+  login: 'nlima',
+  perfilAcessoId: null,
+  perfilAcessoNome: null,
+  vendedor: true,
 };
 
 const PERFIS = [
@@ -373,5 +383,71 @@ describe('CadastroDeUsuario', () => {
 
     expect(alerta(fixture)).toContain('Já existe usuário com este login!');
     expect(salvou).toBe(0);
+  });
+
+  it('usuário de vendedor deve abrir com o aviso em modal e os campos travados', async () => {
+    const fixture = await edicao(DE_VENDEDOR);
+
+    const elemento = elementoDe(fixture);
+    const modal = elemento.querySelector('[role="dialog"]') as HTMLElement;
+    expect(modal.textContent).toContain('Usuário de vendedor');
+    expect(modal.textContent).toContain('use a tela de Vendedores');
+    expect(elemento.textContent).toContain('Visualizar usuário');
+    expect((elemento.querySelector('form fieldset') as HTMLFieldSetElement).disabled).toBe(true);
+    expect(elemento.querySelector('#perfil')).toBeNull();
+    expect(elemento.querySelector('#alterar-senha')).toBeNull();
+
+    const entendi = [...modal.querySelectorAll('button')].find(
+      (botao) => botao.textContent?.trim() === 'Entendi',
+    ) as HTMLButtonElement;
+    entendi.click();
+    await fixture.whenStable();
+
+    const botoes = [...elemento.querySelectorAll('form button')].map((botao) =>
+      botao.textContent?.trim(),
+    );
+    expect(elemento.querySelector('[role="dialog"]')).toBeNull();
+    expect(botoes).toEqual(['Fechar', 'Redefinir senha']);
+  });
+
+  it('redefinir a senha do vendedor deve pedir confirmação, chamar a API e avisar', async () => {
+    const fixture = await edicao(DE_VENDEDOR);
+    const elemento = elementoDe(fixture);
+    (elemento.querySelector('[role="dialog"] button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+
+    const redefinir = [...elemento.querySelectorAll('form button')].find(
+      (botao) => botao.textContent?.trim() === 'Redefinir senha',
+    ) as HTMLButtonElement;
+    redefinir.click();
+    await fixture.whenStable();
+
+    const dialogo = elemento.querySelector('[role="alertdialog"], [role="dialog"]') as HTMLElement;
+    expect(dialogo.textContent).toContain('Voltar a senha de Nathan Lima para a senha padrão?');
+    controlador.expectNone('/usuarios/7/redefinir-senha');
+
+    const confirmar = [...dialogo.querySelectorAll('button')].find(
+      (botao) => botao.textContent?.trim() === 'Redefinir',
+    ) as HTMLButtonElement;
+    confirmar.click();
+    await fixture.whenStable();
+
+    const requisicao = controlador.expectOne('/usuarios/7/redefinir-senha');
+    expect(requisicao.request.method).toBe('POST');
+    requisicao.flush(null, { status: 204, statusText: 'No Content' });
+    await aguardar(fixture, () => TestBed.inject(ServicoDeAvisos).avisos().length === 1);
+
+    expect(
+      TestBed.inject(ServicoDeAvisos)
+        .avisos()
+        .map((aviso) => aviso.mensagem),
+    ).toEqual(['Senha redefinida com sucesso!']);
+  });
+
+  it('sem permissão de alteração não deve mostrar o Redefinir senha', async () => {
+    concedidas = ['USUARIOS:LEITURA'];
+    const fixture = await edicao(DE_VENDEDOR);
+
+    expect(elementoDe(fixture).textContent).not.toContain('Redefinir senha');
   });
 });

@@ -8,6 +8,12 @@ export const CATALOGO_DE_ABAS: readonly DefinicaoDeAba[] = [
     titulo: 'Início',
   },
   {
+    carregar: () => import('../../features/bancos/bancos').then((modulo) => modulo.Bancos),
+    id: 'bancos',
+    menu: 'BANCOS',
+    titulo: 'Bancos',
+  },
+  {
     carregar: () => import('../../features/clientes/clientes').then((modulo) => modulo.Clientes),
     id: 'clientes',
     menu: 'CLIENTES',
@@ -19,6 +25,15 @@ export const CATALOGO_DE_ABAS: readonly DefinicaoDeAba[] = [
     id: 'operadoras',
     menu: 'OPERADORAS',
     titulo: 'Operadoras',
+  },
+  {
+    carregar: () =>
+      import('../../features/parametros-gerais/parametros-gerais').then(
+        (modulo) => modulo.ParametrosGerais,
+      ),
+    id: 'parametros-gerais',
+    menu: 'PARAMETROS_GERAIS',
+    titulo: 'Parâmetros gerais',
   },
   {
     carregar: () =>
@@ -45,5 +60,12 @@ export const CATALOGO_DE_ABAS: readonly DefinicaoDeAba[] = [
     id: 'usuarios',
     menu: 'USUARIOS',
     titulo: 'Usuários',
+  },
+  {
+    carregar: () =>
+      import('../../features/vendedores/vendedores').then((modulo) => modulo.Vendedores),
+    id: 'vendedores',
+    menu: 'VENDEDORES',
+    titulo: 'Vendedores',
   },
 ];

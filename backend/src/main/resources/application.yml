@@ -22,7 +22,7 @@ hcorr:
     url: ${HCORR_CEP_URL:https://viacep.com.br/ws}
     tempo-limite-ms: ${HCORR_CEP_TEMPO_LIMITE_MS:5000}
   cors:
-    origens: ${HCORR_CORS_ORIGENS:http://localhost:4200}
+    origens: ${HCORR_CORS_ORIGENS:http://localhost:4200,http://localhost:4300}
   jwt:
     expiracao-ms: ${JWT_EXPIRATION_MS:28800000}
   versao: '@project.version@'

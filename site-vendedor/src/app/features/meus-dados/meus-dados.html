@@ -1,0 +1,136 @@
+<section class="mx-auto max-w-2xl rounded-lg border border-borda bg-superficie p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-texto">Meus dados</h2>
+
+  @if (carregando()) {
+    <p class="mt-4 text-sm text-texto-suave" role="status">Carregando os seus dados...</p>
+  } @else {
+    @if (fixos(); as fixos) {
+      <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+        <div>
+          <dt class="text-texto-suave">Nome</dt>
+          <dd class="font-medium text-texto">{{ fixos.nome }}</dd>
+        </div>
+        <div>
+          <dt class="text-texto-suave">CPF</dt>
+          <dd class="font-medium text-texto">{{ fixos.cpf }}</dd>
+        </div>
+        <div>
+          <dt class="text-texto-suave">Login</dt>
+          <dd class="font-medium text-texto">{{ fixos.login }}</dd>
+        </div>
+      </dl>
+      <p class="mt-2 text-xs text-texto-suave">Para mudar nome ou CPF, fale com a corretora.</p>
+    }
+
+    <form class="mt-6" (submit)="enviar($event)">
+      <fieldset class="m-0 min-w-0 border-0 p-0">
+        <legend class="text-base font-semibold text-texto">Contato</legend>
+
+        <div class="mt-3 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="telefone" class="block text-sm font-medium text-texto-medio"
+              >Telefone</label
+            >
+            <input
+              id="telefone"
+              type="tel"
+              inputmode="numeric"
+              maxlength="15"
+              placeholder="(00) 00000-0000"
+              class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [value]="dados().telefone"
+              (input)="aoDigitarTelefone($event)"
+            />
+          </div>
+
+          <div>
+            <label for="email" class="block text-sm font-medium text-texto-medio">E-mail</label>
+            <input
+              id="email"
+              type="email"
+              class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [formField]="formulario.email"
+              [attr.aria-describedby]="
+                formulario.email().touched() && formulario.email().invalid() ? 'erro-email' : null
+              "
+            />
+            @if (formulario.email().touched() && formulario.email().invalid()) {
+              <p id="erro-email" class="mt-1 text-sm text-erro">Informe um e-mail válido!</p>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="m-0 mt-6 min-w-0 border-0 border-t border-borda p-0 pt-4">
+        <legend class="text-base font-semibold text-texto">Dados de pagamento</legend>
+        <p class="mt-1 text-sm text-texto-suave">Usados para pagar a sua comissão.</p>
+
+        <div class="mt-3">
+          <label for="banco" class="block text-sm font-medium text-texto-medio">Banco</label>
+          <select
+            id="banco"
+            class="mt-1 w-full rounded border border-borda-forte bg-superficie px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            (change)="aoEscolherBanco($event)"
+          >
+            <option value="" [selected]="dados().bancoId === null">Nenhum</option>
+            @for (opcao of opcoesDeBanco(); track opcao.id) {
+              <option [value]="opcao.id" [selected]="bancoEscolhido(opcao.id)">
+                {{ opcao.rotulo }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="agencia" class="block text-sm font-medium text-texto-medio">Agência</label>
+            <input
+              id="agencia"
+              type="text"
+              class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [formField]="formulario.agencia"
+            />
+          </div>
+
+          <div>
+            <label for="conta" class="block text-sm font-medium text-texto-medio">Conta</label>
+            <input
+              id="conta"
+              type="text"
+              class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [formField]="formulario.conta"
+            />
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label for="pix" class="block text-sm font-medium text-texto-medio">PIX</label>
+          <input
+            id="pix"
+            type="text"
+            placeholder="CPF, e-mail, telefone ou chave aleatória"
+            class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            [formField]="formulario.pix"
+          />
+        </div>
+      </fieldset>
+
+      @if (erro(); as mensagem) {
+        <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
+          {{ mensagem }}
+        </p>
+      }
+
+      <div class="mt-6 flex justify-end">
+        <button
+          type="submit"
+          class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+          [disabled]="salvando()"
+          [attr.aria-busy]="salvando()"
+        >
+          {{ salvando() ? 'Salvando...' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

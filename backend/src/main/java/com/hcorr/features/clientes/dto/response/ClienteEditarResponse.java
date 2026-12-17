@@ -24,7 +24,8 @@ public record ClienteEditarResponse(
         Sexo sexo,
         String telefone,
         TipoDePessoa tipo,
-        String uf) {
+        String uf,
+        String vendedorNome) {
 
     public static ClienteEditarResponse from(Cliente cliente) {
         return new ClienteEditarResponse(
@@ -46,6 +47,7 @@ public record ClienteEditarResponse(
                 cliente.getSexo(),
                 cliente.getTelefone(),
                 cliente.getTipo(),
-                cliente.getUf());
+                cliente.getUf(),
+                cliente.getVendedor() == null ? null : cliente.getVendedor().getNome());
     }
 }

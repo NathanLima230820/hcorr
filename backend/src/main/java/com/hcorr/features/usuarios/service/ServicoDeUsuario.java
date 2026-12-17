@@ -1,7 +1,9 @@
 package com.hcorr.features.usuarios.service;
 
+import com.hcorr.common.entity.ParametroGeral;
 import com.hcorr.common.entity.PerfilAcesso;
 import com.hcorr.common.entity.Usuario;
+import com.hcorr.common.repository.ParametroGeralRepository;
 import com.hcorr.common.repository.PerfilAcessoRepository;
 import com.hcorr.common.repository.UsuarioRepository;
 import com.hcorr.features.usuarios.dto.request.UsuarioRequest;
@@ -34,8 +36,13 @@ public class ServicoDeUsuario {
     private static final String SENHA_OBRIGATORIA = "Informe a senha do novo usuário!";
     private static final String SEM_OUTRO_ATIVO = "Não é possível excluir o único usuário ativo!";
     private static final String SEM_PROPRIA_EXCLUSAO = "Você não pode excluir o seu próprio usuário!";
+    private static final String SEM_SENHA_PADRAO = "Cadastre a senha padrão em Parâmetros gerais!";
+    private static final String SO_VENDEDOR_REDEFINE = "Só o usuário de vendedor volta para a senha padrão!";
+    private static final String USUARIO_DE_VENDEDOR =
+            "Este usuário é de um vendedor: altere pela tela de vendedores!";
 
     private final PasswordEncoder codificadorDeSenha;
+    private final ParametroGeralRepository parametroGeralRepository;
     private final PerfilAcessoRepository perfilAcessoRepository;
     private final UsuarioAutenticado usuarioAutenticado;
     private final UsuarioRepository usuarioRepository;
@@ -71,6 +78,7 @@ public class ServicoDeUsuario {
                 .nome(requisicao.nome().trim())
                 .perfilAcesso(perfilAcesso)
                 .senha(codificadorDeSenha.encode(requisicao.senha()))
+                .trocarSenha(true)
                 .build();
 
         return UsuarioResponse.from(usuarioRepository.save(usuario));
@@ -79,6 +87,7 @@ public class ServicoDeUsuario {
     @Transactional
     public UsuarioResponse atualizar(Long id, UsuarioRequest requisicao) {
         Usuario usuario = buscar(id);
+        barrarVendedor(usuario);
         String cpf = cpfDe(requisicao);
 
         validarLogin(requisicao.login(), id);
@@ -104,14 +113,32 @@ public class ServicoDeUsuario {
 
         if (requisicao.senha() != null && !requisicao.senha().isBlank()) {
             usuario.setSenha(codificadorDeSenha.encode(requisicao.senha()));
+            usuario.setTrocarSenha(true);
         }
 
         return UsuarioResponse.from(usuarioRepository.save(usuario));
     }
 
     @Transactional
+    public void redefinirSenha(Long id) {
+        Usuario usuario = buscar(id);
+        if (!usuario.getPerfilAcesso().isVendedor()) {
+            throw new RegraNegocioException(SO_VENDEDOR_REDEFINE);
+        }
+
+        String senhaPadrao = parametroGeralRepository.buscar()
+                .map(ParametroGeral::getSenhaPadraoVendedor)
+                .orElseThrow(() -> new RegraNegocioException(SEM_SENHA_PADRAO));
+
+        usuario.setSenha(senhaPadrao);
+        usuario.setTrocarSenha(true);
+        usuarioRepository.save(usuario);
+    }
+
+    @Transactional
     public void excluir(Long id) {
         Usuario usuario = buscar(id);
+        barrarVendedor(usuario);
 
         if (usuario.getPerfilAcesso().isAdministrador()) {
             throw new RegraNegocioException(ADMINISTRADOR_SEM_EXCLUSAO);
@@ -131,6 +158,12 @@ public class ServicoDeUsuario {
     private Usuario buscar(Long id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADO));
+    }
+
+    private void barrarVendedor(Usuario usuario) {
+        if (usuario.getPerfilAcesso().isVendedor()) {
+            throw new RegraNegocioException(USUARIO_DE_VENDEDOR);
+        }
     }
 
     private PerfilAcesso perfilDe(UsuarioRequest requisicao) {

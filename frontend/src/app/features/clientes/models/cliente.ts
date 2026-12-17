@@ -85,6 +85,7 @@ export interface ClienteRequisicao {
 
 export interface ClienteEdicao extends ClienteRequisicao {
   readonly id: number;
+  readonly vendedorNome: string | null;
 }
 
 export interface ClienteSalvo {

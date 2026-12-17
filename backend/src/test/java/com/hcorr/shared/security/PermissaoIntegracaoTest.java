@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.RestClient;
 
@@ -31,6 +32,9 @@ class PermissaoIntegracaoTest {
     private static final String CLIENTE_VALIDO = """
             {"ativo":true,"dataNascimento":"1990-05-10","documento":"52998224725","nome":"Mariana Souza",
             "sexo":"FEMININO","tipo":"PESSOA_FISICA"}""";
+
+    @Autowired
+    private PasswordEncoder codificadorDeSenha;
 
     @Autowired
     private PerfilAcessoRepository perfilAcessoRepository;
@@ -48,7 +52,7 @@ class PermissaoIntegracaoTest {
     void limpar() {
         usuarioRepository.deleteAll();
         perfilAcessoRepository.findAll().stream()
-                .filter(perfil -> !perfil.isAdministrador())
+                .filter(perfil -> !perfil.isAdministrador() && !perfil.isVendedor())
                 .forEach(perfilAcessoRepository::delete);
     }
 
@@ -104,6 +108,56 @@ class PermissaoIntegracaoTest {
         assertThat(status(HttpMethod.GET, "/api/tabelas-preco", token, null)).isEqualTo(403);
         assertThat(status(HttpMethod.GET, "/api/tabelas-preco/planos?operadoraId=1", token, null)).isEqualTo(403);
         assertThat(status(HttpMethod.POST, "/api/clientes", token, CLIENTE_VALIDO)).isEqualTo(403);
+    }
+
+    @Test
+    void trocaDeSenhaPendenteDeveBarrarTudoAteTrocar() {
+        String token = usuarioCom("pendente", permissao(Menu.PLANOS, true, false, false, false));
+        Usuario usuario = usuarioRepository.buscarPorLogin("pendente").orElseThrow();
+        usuario.setSenha(codificadorDeSenha.encode("antiga123"));
+        usuario.setTrocarSenha(true);
+        usuarioRepository.save(usuario);
+
+        ResponseEntity<String> barrada = chamar(HttpMethod.GET, "/api/planos", token, null);
+        assertThat(barrada.getStatusCode().value()).isEqualTo(403);
+        assertThat(barrada.getBody()).contains("Troque a senha para continuar!");
+
+        assertThat(status(HttpMethod.POST, "/api/autenticacao/trocar-senha", token, """
+                {"novaSenha":"nova1234","senhaAtual":"antiga123"}""")).isEqualTo(204);
+        assertThat(status(HttpMethod.GET, "/api/planos", token, null)).isEqualTo(200);
+    }
+
+    @Test
+    void trocarSenhaSemTokenDeveSer401() {
+        assertThat(status(HttpMethod.POST, "/api/autenticacao/trocar-senha", "token-invalido", """
+                {"novaSenha":"nova1234","senhaAtual":"antiga123"}""")).isEqualTo(401);
+    }
+
+    @Test
+    void bancosEVendedoresDevemExigirOMenu() {
+        String token = usuarioCom("leitor", permissao(Menu.PLANOS, true, false, false, false));
+
+        assertThat(status(HttpMethod.GET, "/api/bancos", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.GET, "/api/bancos/selecao", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.GET, "/api/vendedores", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.POST, "/api/usuarios/1/redefinir-senha", token, null)).isEqualTo(403);
+    }
+
+    @Test
+    void quemAcessaVendedoresDeveConseguirOComboDeBancos() {
+        String token = usuarioCom("leitor", permissao(Menu.VENDEDORES, true, false, false, false));
+
+        assertThat(status(HttpMethod.GET, "/api/bancos/selecao", token, null)).isEqualTo(200);
+        assertThat(status(HttpMethod.GET, "/api/bancos", token, null)).isEqualTo(403);
+    }
+
+    @Test
+    void parametrosGeraisDevemExigirOMenu() {
+        String token = usuarioCom("leitor", permissao(Menu.PLANOS, true, false, false, false));
+
+        assertThat(status(HttpMethod.GET, "/api/parametros-gerais/editar", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.PUT, "/api/parametros-gerais", token, """
+                {"senhaPadraoVendedor":"padrao123"}""")).isEqualTo(403);
     }
 
     @Test

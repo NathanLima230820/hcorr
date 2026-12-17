@@ -86,6 +86,7 @@ describe('MenuLateral', () => {
       'OPERADORAS:ACESSO',
       'PERFIS_ACESSO:ACESSO',
       'PLANOS:ACESSO',
+      'TABELAS_PRECO:ACESSO',
       'USUARIOS:ACESSO',
     ]);
 
@@ -94,6 +95,7 @@ describe('MenuLateral', () => {
       'Operadoras',
       'Perfis de acesso',
       'Planos',
+      'Tabelas de preço',
       'Usuários',
     ]);
   });

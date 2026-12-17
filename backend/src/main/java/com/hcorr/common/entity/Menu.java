@@ -5,5 +5,6 @@ public enum Menu {
     OPERADORAS,
     PERFIS_ACESSO,
     PLANOS,
+    TABELAS_PRECO,
     USUARIOS
 }

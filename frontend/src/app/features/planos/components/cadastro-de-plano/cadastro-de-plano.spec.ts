@@ -119,16 +119,19 @@ describe('CadastroDePlano', () => {
     expect((elementoDe(fixture).querySelector('#ativo') as HTMLInputElement).checked).toBe(true);
   });
 
-  it('acomodação deve ter dois botões radiais no mesmo grupo e sem nada marcado', async () => {
+  it('acomodação deve ter três botões radiais no mesmo grupo e sem nada marcado', async () => {
     const fixture = await novo();
 
     const legenda = elementoDe(fixture).querySelector('fieldset legend');
     expect(legenda?.textContent?.trim()).toBe('Acomodação');
-    expect(radio(fixture, 'ENFERMARIA').type).toBe('radio');
-    expect(radio(fixture, 'ENFERMARIA').name).toBe('acomodacao');
-    expect(radio(fixture, 'APARTAMENTO').name).toBe('acomodacao');
-    expect(radio(fixture, 'ENFERMARIA').checked).toBe(false);
-    expect(radio(fixture, 'APARTAMENTO').checked).toBe(false);
+    for (const valor of ['ENFERMARIA', 'APARTAMENTO', 'AMBULATORIAL']) {
+      expect(radio(fixture, valor).type).toBe('radio');
+      expect(radio(fixture, valor).name).toBe('acomodacao');
+      expect(radio(fixture, valor).checked).toBe(false);
+    }
+    expect(
+      elementoDe(fixture).querySelector('label[for="acomodacao-AMBULATORIAL"]')?.textContent,
+    ).toContain('Ambulatorial');
     expect(
       elementoDe(fixture).querySelector('label[for="acomodacao-APARTAMENTO"]')?.textContent,
     ).toContain('Apartamento');

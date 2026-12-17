@@ -34,6 +34,13 @@ export const CATALOGO_DE_ABAS: readonly DefinicaoDeAba[] = [
     titulo: 'Planos',
   },
   {
+    carregar: () =>
+      import('../../features/tabelas-preco/tabelas-preco').then((modulo) => modulo.TabelasPreco),
+    id: 'tabelas-preco',
+    menu: 'TABELAS_PRECO',
+    titulo: 'Tabelas de preço',
+  },
+  {
     carregar: () => import('../../features/usuarios/usuarios').then((modulo) => modulo.Usuarios),
     id: 'usuarios',
     menu: 'USUARIOS',

@@ -1,6 +1,7 @@
 package com.hcorr.common.repository;
 
 import com.hcorr.common.entity.Plano;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +16,9 @@ public interface PlanoRepository extends JpaRepository<Plano, Long> {
 
     @Query("select count(p) from Plano p where p.operadora.id = :operadoraId")
     long contarPorOperadora(@Param("operadoraId") Long operadoraId);
+
+    @Query("select p from Plano p where p.operadora.id = :operadoraId and p.ativo = true order by p.nome")
+    List<Plano> listarAtivosDaOperadora(@Param("operadoraId") Long operadoraId);
 
     @Query("select p from Plano p join fetch p.operadora where p.id = :id")
     Optional<Plano> buscarParaEdicao(@Param("id") Long id);

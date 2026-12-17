@@ -43,7 +43,7 @@ public class OperadoraController {
     }
 
     @GetMapping("/selecao")
-    @PreAuthorize("hasAnyAuthority('OPERADORAS:ACESSO', 'PLANOS:ACESSO')")
+    @PreAuthorize("hasAnyAuthority('OPERADORAS:ACESSO', 'PLANOS:ACESSO', 'TABELAS_PRECO:ACESSO')")
     public List<OperadoraSelecaoResponse> selecao() {
         return servicoDeOperadora.selecao();
     }

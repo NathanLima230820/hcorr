@@ -1,6 +1,6 @@
 # HCorr — estado do projeto
 
-Última atualização: 10/12/2026, ao fim da Task 21 (perfis de acesso).
+Última atualização: 16/12/2026, ao fim da Task 33 (tabela de preço).
 
 ## Onde paramos
 
@@ -61,8 +61,14 @@
 | 31.3 | Listagem de clientes | concluída |
 | 31.4 | Cadastro de cliente PF/PJ com máscaras e CEP | concluída |
 | 31.5 | Validação, steering, README e estado | concluída |
+| 32.1 | Acomodação Ambulatorial no plano: `V9`, enum, cadastro e grid | concluída |
+| 33.1 | Tabela de preço: `V10`, entidades, menu `TABELAS_PRECO` | concluída |
+| 33.2 | Backend: CRUD com faixas, valores e guarda de exclusão de plano | concluída |
+| 33.3 | Frontend: listagem de tabelas de preço | concluída |
+| 33.4 | Frontend: cadastro com faixas editáveis e máscara de moeda | concluída |
+| 33.5 | Validação, steering e estado | concluída |
 
-Testes hoje: **207 no backend, 268 no frontend**.
+Testes hoje: **230 no backend, 286 no frontend**.
 
 ### O que a Task 30 entregou
 
@@ -123,6 +129,7 @@ Versões publicadas no git:
 | `480dd91` (até a Task 23) | 1.0.0 | 1.0.0 | 1.0.0 |
 | `bc71049` (Tasks 24 e 25) | 1.1.0 | 1.1.0 | 1.1.0 |
 | `2d32578` (Tasks 26 a 30) | 1.1.0 | 1.2.0 | 1.1.0 |
+| `8db97c2` (Task 31 e borda) | 1.2.0 | 1.3.0 | 1.2.0 |
 
 Tags: `api-v1.0.0` e `front-v1.0.0` em `480dd91`, `api-v1.1.0` e `front-v1.1.0` em
 `bc71049`, `front-v1.2.0` em `2d32578` (movida pelo usuário em 10/12/2026, depois de ter sido
@@ -137,7 +144,7 @@ Ainda sem tags `api-v*` e `front-v*` no repositório: são comando do usuário.
 | 1 | Toast de sucesso | concluído (Task 26) |
 | 2 | Mudanças visuais | concluído (Tasks 27 a 30, com modo escuro) |
 | 3 | Clientes | concluído (Task 31); dependentes ficaram para Propostas |
-| 4 | Tabela de preços | valor por plano nas 10 faixas da ANS, com vigência |
+| 4 | Tabela de preços | concluído (Tasks 32 e 33): faixas editáveis por tabela, sem contratação nem coparticipação |
 | 5 | Vendedores | também são usuários, mas só acessam um site próprio, a criar depois |
 | 6 | Tabelas de comissão | duas: operadora → corretora e corretora → vendedor |
 | 7 | Propostas | cliente, plano, vidas, valor, situação, vendedor |
@@ -325,10 +332,37 @@ feature ainda não foi definida: propor a lista e esperar o aval.
 
 - **Tudo commitado até a Task 30** (`2d32578`, em 10/12/2026). Só falta commitar o hash no
   `frontend/CHANGELOG.md` e esta atualização do estado, no próximo commit.
-- **Task 31 (Clientes) concluída e validada, sem commit.** Próximo item: **4, Tabela de preços**.
+- **Tudo commitado até a Task 31** (`8db97c2`, tags `api-v1.2.0` e `front-v1.3.0`, em
+  16/12/2026). Próximo item: **4, Tabela de preços**.
   A `V8` já rodou na base de dev e o usuário já marcou Clientes no perfil (16/12/2026).
 - Versões propostas para o commit da Task 31 (aplicar só com o aval, pelo ritual):
   **API 1.2.0 (MINOR)**, **tela 1.3.0 (MINOR)**, **`apiMinima` 1.2.0** (a tela usa `/clientes`).
+
+- **Tasks 32 e 33 prontas, a commitar** (16/12/2026). Ao subir o backend rodam a `V9` e a
+  `V10`; depois marcar "Tabelas de preço" nos perfis. Próximo item: **5, Vendedores**.
+- Versões aplicadas para o commit das Tasks 32 e 33 (17/12/2026): **API 1.3.0 (MINOR)**,
+  **tela 1.4.0 (MINOR)**, **`apiMinima` 1.3.0** (a tela usa `/tabelas-preco` e `AMBULATORIAL`).
+  Depois do commit, trocar "a commitar" pelo hash nos dois `CHANGELOG.md`.
+
+### O que as Tasks 32 e 33 entregaram
+
+- Plano ganhou a acomodação **Ambulatorial** (terceiro rádio). `V9` recria o check
+  `ck_plano_acomodacao`.
+- Tabela de preço (`V10`): `tabela_preco` (nome único por operadora), `tabela_preco_faixa`
+  (ordem, idade inicial e final) e `tabela_preco_valor` (faixa × plano, `DECIMAL(12,2)`).
+- Decisão do usuário (jeito B): faixas por tabela, nascem com as 10 da ANS e podem ser
+  alteradas. Sem contratação, sem coparticipação e sem a regra RN63 (última ≤ 6× a primeira).
+- Regras: primeira faixa começa em 0, faixas contíguas, só a última aberta, até 30 faixas,
+  idade de 0 a 130; todo plano marcado tem valor ≥ 0 em toda faixa; planos da mesma operadora,
+  sem repetir; fim da vigência ≥ início; operadora inativa recusada no novo e travada na edição.
+- Plano usado em tabela de preço não pode ser excluído.
+- `buscarParaEdicao` faz duas consultas (faixas, depois valores): o `join fetch` único
+  duplicava as faixas (20 em vez de 10).
+- Parâmetro obrigatório ausente na query vira 400 "Informe o parâmetro '...'!".
+- Frontend: `shared/formatadores/moeda.ts` (`mascararMoeda`, `numeroDaMoeda`, `textoDaMoeda`)
+  e `data.ts` (`formatarData`). A grade do cadastro é faixas × planos marcados, com
+  "Adicionar faixa", "Restaurar faixas da ANS" e remover faixa; mudar a idade final move o
+  início da seguinte.
 
 ### O que a Task 31 entregou
 

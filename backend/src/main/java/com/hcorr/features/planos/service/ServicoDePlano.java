@@ -4,6 +4,7 @@ import com.hcorr.common.entity.Operadora;
 import com.hcorr.common.entity.Plano;
 import com.hcorr.common.repository.OperadoraRepository;
 import com.hcorr.common.repository.PlanoRepository;
+import com.hcorr.common.repository.TabelaPrecoRepository;
 import com.hcorr.features.planos.dto.request.PlanoRequest;
 import com.hcorr.features.planos.dto.response.PlanoEditarResponse;
 import com.hcorr.features.planos.dto.response.PlanoListarResponse;
@@ -22,12 +23,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class ServicoDePlano {
 
     private static final String CODIGO_ANS_EM_USO = "Já existe plano com este código na ANS!";
+    private static final String EM_TABELA_DE_PRECO = "Não é possível excluir: o plano está em tabelas de preço!";
     private static final String NAO_ENCONTRADO = "Plano não encontrado!";
     private static final String OPERADORA_INATIVA = "A operadora selecionada está inativa!";
     private static final String OPERADORA_INVALIDA = "Selecione uma operadora válida!";
 
     private final OperadoraRepository operadoraRepository;
     private final PlanoRepository planoRepository;
+    private final TabelaPrecoRepository tabelaPrecoRepository;
 
     @Transactional(readOnly = true)
     public PaginaResponse<PlanoListarResponse> listar(PlanoFilter filtro, Pageable pagina) {
@@ -87,7 +90,11 @@ public class ServicoDePlano {
 
     @Transactional
     public void excluir(Long id) {
-        planoRepository.delete(buscar(id));
+        Plano plano = buscar(id);
+        if (tabelaPrecoRepository.contarPorPlano(id) > 0) {
+            throw new RegraNegocioException(EM_TABELA_DE_PRECO);
+        }
+        planoRepository.delete(plano);
     }
 
     private Plano buscar(Long id) {

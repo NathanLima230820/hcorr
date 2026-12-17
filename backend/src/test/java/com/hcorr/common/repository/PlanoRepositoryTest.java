@@ -82,6 +82,16 @@ class PlanoRepositoryTest {
     }
 
     @Test
+    void bancoDeveAceitarAcomodacaoAmbulatorial() {
+        Plano ambulatorial = plano("Unimed Consultas", "471000009", true, unimed);
+        ambulatorial.setAcomodacao(Acomodacao.AMBULATORIAL);
+
+        Long id = planoRepository.saveAndFlush(ambulatorial).getId();
+
+        assertThat(planoRepository.findById(id).orElseThrow().getAcomodacao()).isEqualTo(Acomodacao.AMBULATORIAL);
+    }
+
+    @Test
     void deveContarPlanosPorOperadora() {
         assertThat(planoRepository.contarPorOperadora(amil.getId())).isEqualTo(2);
         assertThat(planoRepository.contarPorOperadora(unimed.getId())).isEqualTo(1);

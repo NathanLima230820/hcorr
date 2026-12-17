@@ -12,6 +12,7 @@ import com.hcorr.common.entity.Operadora;
 import com.hcorr.common.entity.Plano;
 import com.hcorr.common.repository.OperadoraRepository;
 import com.hcorr.common.repository.PlanoRepository;
+import com.hcorr.common.repository.TabelaPrecoRepository;
 import com.hcorr.features.planos.dto.request.PlanoRequest;
 import com.hcorr.features.planos.dto.response.PlanoEditarResponse;
 import com.hcorr.shared.exception.RecursoNaoEncontradoException;
@@ -38,6 +39,21 @@ class ServicoDePlanoTest {
 
     @InjectMocks
     private ServicoDePlano servicoDePlano;
+
+    @Mock
+    private TabelaPrecoRepository tabelaPrecoRepository;
+
+    @Test
+    void excluirPlanoEmTabelaDePrecoDeveSerErroDeNegocio() {
+        given(planoRepository.findById(5L)).willReturn(Optional.of(existente(operadora(1L, true))));
+        given(tabelaPrecoRepository.contarPorPlano(5L)).willReturn(1L);
+
+        assertThatThrownBy(() -> servicoDePlano.excluir(5L))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Não é possível excluir: o plano está em tabelas de preço!");
+
+        verify(planoRepository, never()).delete(any());
+    }
 
     @Test
     void criarComCodigoAnsExistenteDeveSerErroDeNegocio() {

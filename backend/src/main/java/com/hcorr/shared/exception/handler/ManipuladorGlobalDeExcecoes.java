@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -64,6 +65,13 @@ public class ManipuladorGlobalDeExcecoes {
     public ResponseEntity<ApiError> validacaoDeParametro(HandlerMethodValidationException excecao,
             HttpServletRequest requisicao) {
         return resposta(HttpStatus.BAD_REQUEST, "Dados inválidos", "Verifique os parâmetros informados!", requisicao);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> parametroAusente(MissingServletRequestParameterException excecao,
+            HttpServletRequest requisicao) {
+        String mensagem = "Informe o parâmetro '%s'!".formatted(excecao.getParameterName());
+        return resposta(HttpStatus.BAD_REQUEST, "Dados inválidos", mensagem, requisicao);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

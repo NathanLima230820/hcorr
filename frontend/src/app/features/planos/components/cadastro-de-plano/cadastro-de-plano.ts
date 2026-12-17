@@ -83,6 +83,7 @@ export class CadastroDePlano implements OnInit {
   }[] = [
     { rotulo: ROTULO_DA_ACOMODACAO.ENFERMARIA, valor: 'ENFERMARIA' },
     { rotulo: ROTULO_DA_ACOMODACAO.APARTAMENTO, valor: 'APARTAMENTO' },
+    { rotulo: ROTULO_DA_ACOMODACAO.AMBULATORIAL, valor: 'AMBULATORIAL' },
   ];
 
   protected readonly opcoes = computed(() => {

@@ -84,6 +84,8 @@ cd backend
 - SQL nativo é proibido sem autorização explícita do usuário, porque trava a migração
   para Oracle ou MySQL.
 - Filtro opcional nulo não entra na consulta; não montar string de query concatenada.
+- Não usar `join fetch` em duas coleções aninhadas numa consulta só: as linhas se multiplicam
+  (faixas repetidas). Carregar em duas consultas, como `TabelaPrecoRepository.buscarParaEdicao`.
 
 ### Erros
 

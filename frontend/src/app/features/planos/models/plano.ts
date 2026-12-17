@@ -1,6 +1,7 @@
-export type Acomodacao = 'APARTAMENTO' | 'ENFERMARIA';
+export type Acomodacao = 'AMBULATORIAL' | 'APARTAMENTO' | 'ENFERMARIA';
 
 export const ROTULO_DA_ACOMODACAO: Readonly<Record<Acomodacao, string>> = {
+  AMBULATORIAL: 'Ambulatorial',
   APARTAMENTO: 'Apartamento',
   ENFERMARIA: 'Enfermaria',
 };

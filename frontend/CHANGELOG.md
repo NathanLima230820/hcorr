@@ -3,7 +3,15 @@
 Versões em `major.minor.patch`. A versão fica em `frontend/package.json` (`version`), junto da
 versão mínima da API que esta tela aceita (`hcorr.apiMinima`).
 
-## [1.3.0] — a commitar — exige API 1.2.0
+## [1.4.0] — a commitar — exige API 1.3.0
+
+### Adicionado
+
+- Tela de tabelas de preço: listagem e cadastro com grade de faixas etárias × planos, faixas
+  editáveis ("Adicionar faixa", "Restaurar faixas da ANS", remover) e máscara de moeda.
+- Opção Ambulatorial na acomodação do plano.
+
+## [1.3.0] — commit `8db97c2` — exige API 1.2.0
 
 ### Adicionado
 

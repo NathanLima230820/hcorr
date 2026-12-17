@@ -1,4 +1,5 @@
-export type Menu = 'CLIENTES' | 'OPERADORAS' | 'PERFIS_ACESSO' | 'PLANOS' | 'USUARIOS';
+export type Menu =
+  'CLIENTES' | 'OPERADORAS' | 'PERFIS_ACESSO' | 'PLANOS' | 'TABELAS_PRECO' | 'USUARIOS';
 
 export type Operacao = 'ACESSO' | 'ALTERACAO' | 'EXCLUSAO' | 'INCLUSAO' | 'LEITURA';
 
@@ -12,5 +13,6 @@ export const MENUS: readonly DefinicaoDeMenu[] = [
   { menu: 'OPERADORAS', titulo: 'Operadoras' },
   { menu: 'PERFIS_ACESSO', titulo: 'Perfis de acesso' },
   { menu: 'PLANOS', titulo: 'Planos' },
+  { menu: 'TABELAS_PRECO', titulo: 'Tabelas de preço' },
   { menu: 'USUARIOS', titulo: 'Usuários' },
 ];

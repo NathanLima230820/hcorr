@@ -3,7 +3,22 @@
 Versões em `major.minor.patch`. A versão fica em `backend/pom.xml` e sai em `GET /api/status`
 e no cabeçalho `X-Versao-Api` de toda resposta.
 
-## [1.2.0] — a commitar
+## [1.3.0] — a commitar
+
+### Adicionado
+
+- Tabelas de preço em `/tabelas-preco`: faixas etárias editáveis por tabela (nascem com as 10
+  da ANS), valor por plano em cada faixa, vigência e nome único por operadora (migration `V10`).
+- `GET /tabelas-preco/planos?operadoraId=` com os planos ativos da operadora.
+- Acomodação `AMBULATORIAL` no plano (migration `V9`).
+- Menu `TABELAS_PRECO` nos perfis de acesso.
+
+### Alterado
+
+- Plano usado em tabela de preço não pode ser excluído.
+- Parâmetro obrigatório ausente na URL devolve 400 com mensagem.
+
+## [1.2.0] — commit `8db97c2`
 
 ### Adicionado
 

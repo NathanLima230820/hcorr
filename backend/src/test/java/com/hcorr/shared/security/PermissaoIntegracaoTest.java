@@ -101,6 +101,8 @@ class PermissaoIntegracaoTest {
         assertThat(status(HttpMethod.GET, "/api/usuarios", token, null)).isEqualTo(403);
         assertThat(status(HttpMethod.GET, "/api/perfis-acesso", token, null)).isEqualTo(403);
         assertThat(status(HttpMethod.GET, "/api/clientes", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.GET, "/api/tabelas-preco", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.GET, "/api/tabelas-preco/planos?operadoraId=1", token, null)).isEqualTo(403);
         assertThat(status(HttpMethod.POST, "/api/clientes", token, CLIENTE_VALIDO)).isEqualTo(403);
     }
 

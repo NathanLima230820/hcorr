@@ -1,8 +1,11 @@
 package com.hcorr.features.vendedores.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 
 public record VendedorRequest(
 
@@ -12,6 +15,9 @@ public record VendedorRequest(
         boolean ativo,
 
         Long bancoId,
+
+        @Size(max = 200, message = "o vendedor pode ter no máximo 200 vínculos de comissão")
+        List<@Valid @NotNull ComissaoRequest> comissoes,
 
         @Size(max = 20, message = "a conta deve ter no máximo 20 caracteres")
         String conta,

@@ -1,0 +1,191 @@
+<section class="mx-auto max-w-3xl rounded-lg border border-borda bg-superficie p-6 shadow-sm">
+  <h2 class="text-lg font-semibold text-texto">{{ titulo() }}</h2>
+
+  @if (carregando()) {
+    <p class="mt-4 text-sm text-texto-suave" role="status">Carregando a tabela de comissão...</p>
+  } @else {
+    <form class="mt-4" (submit)="enviar($event)">
+      <fieldset class="m-0 min-w-0 border-0 p-0" [disabled]="!podeSalvar()">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="sm:col-span-3">
+            <label for="nome" class="block text-sm font-medium text-texto-medio">Nome</label>
+            <input
+              id="nome"
+              type="text"
+              class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [formField]="formulario.nome"
+              [attr.aria-describedby]="
+                formulario.nome().touched() && formulario.nome().invalid() ? 'erro-nome' : null
+              "
+            />
+            @if (formulario.nome().touched() && formulario.nome().invalid()) {
+              <p id="erro-nome" class="mt-1 text-sm text-erro">Informe o nome!</p>
+            }
+          </div>
+
+          <div>
+            <label for="vigencia-inicio" class="block text-sm font-medium text-texto-medio">
+              Início da vigência
+            </label>
+            <input
+              id="vigencia-inicio"
+              type="date"
+              class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [formField]="formulario.vigenciaInicio"
+              [attr.aria-describedby]="
+                formulario.vigenciaInicio().touched() && formulario.vigenciaInicio().invalid()
+                  ? 'erro-vigencia-inicio'
+                  : null
+              "
+            />
+            @if (formulario.vigenciaInicio().touched() && formulario.vigenciaInicio().invalid()) {
+              <p id="erro-vigencia-inicio" class="mt-1 text-sm text-erro">
+                Informe o início da vigência!
+              </p>
+            }
+          </div>
+
+          <div>
+            <label for="vigencia-fim" class="block text-sm font-medium text-texto-medio">
+              Fim da vigência <span class="font-normal text-texto-suave">(opcional)</span>
+            </label>
+            <input
+              id="vigencia-fim"
+              type="date"
+              class="mt-1 w-full rounded border border-borda-forte px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [formField]="formulario.vigenciaFim"
+            />
+          </div>
+
+          <div class="flex items-end gap-2 pb-2">
+            <input
+              id="ativo"
+              type="checkbox"
+              class="h-4 w-4 rounded border-borda-forte focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              [formField]="formulario.ativo"
+            />
+            <label for="ativo" class="text-sm text-texto-medio">Ativo</label>
+          </div>
+        </div>
+
+        <h3 class="mt-6 text-sm font-semibold text-texto">Parcelas e percentuais</h3>
+        <p class="mt-1 text-sm text-texto-suave" id="ajuda-percentuais">
+          A corretora recebe o percentual sobre o valor da parcela. O vendedor recebe o percentual
+          sobre o que a corretora recebeu. O vitalício vale para as parcelas seguintes.
+        </p>
+        <div class="mt-2 overflow-auto rounded-lg border border-borda">
+          <table
+            class="w-full border-collapse text-sm"
+            aria-label="Percentuais por parcela"
+            aria-describedby="ajuda-percentuais"
+          >
+            <thead class="bg-superficie-suave">
+              <tr>
+                <th scope="col" class="px-3 py-2 text-left font-semibold text-texto-medio">
+                  Parcela
+                </th>
+                <th scope="col" class="px-3 py-2 text-center font-semibold text-texto-medio">
+                  Corretora (%)
+                </th>
+                <th scope="col" class="px-3 py-2 text-center font-semibold text-texto-medio">
+                  Vendedor (%)
+                </th>
+                <th scope="col" class="w-20 px-3 py-2 text-center font-semibold text-texto-medio">
+                  Remover
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of linhas(); track linha.indice) {
+                <tr class="border-t border-borda-suave hover:bg-superficie-suave">
+                  <th
+                    scope="row"
+                    class="px-3 py-2 text-left font-normal whitespace-nowrap text-texto"
+                  >
+                    {{ linha.rotulo }}
+                  </th>
+                  <td class="px-3 py-2 text-center">
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      placeholder="0,00"
+                      class="w-28 rounded border border-borda-forte px-2 py-1 text-right text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                      [id]="'corretora-' + linha.indice"
+                      [attr.aria-label]="'Percentual da corretora em ' + linha.rotulo"
+                      [value]="linha.corretora"
+                      (input)="aoDigitarPercentual(linha.indice, 'corretora', $event)"
+                    />
+                  </td>
+                  <td class="px-3 py-2 text-center">
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      placeholder="0,00"
+                      class="w-28 rounded border border-borda-forte px-2 py-1 text-right text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                      [id]="'vendedor-' + linha.indice"
+                      [attr.aria-label]="'Percentual do vendedor em ' + linha.rotulo"
+                      [value]="linha.vendedor"
+                      (input)="aoDigitarPercentual(linha.indice, 'vendedor', $event)"
+                    />
+                  </td>
+                  <td class="px-3 py-2 text-center">
+                    @if (!linha.vitalicio) {
+                      <button
+                        type="button"
+                        class="rounded px-2 py-1 text-sm text-erro hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:text-texto-apagado"
+                        title="Remover"
+                        [attr.aria-label]="'Remover ' + linha.rotulo"
+                        [disabled]="!podeRemover()"
+                        (click)="removerParcela(linha.indice)"
+                      >
+                        &times;
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-3">
+          <button
+            type="button"
+            class="rounded border border-borda-forte px-3 py-2 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:text-texto-apagado"
+            [disabled]="!podeAdicionar()"
+            (click)="adicionarParcela()"
+          >
+            Adicionar parcela
+          </button>
+        </div>
+      </fieldset>
+
+      @if (erro(); as mensagem) {
+        <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
+          {{ mensagem }}
+        </p>
+      }
+
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          class="rounded px-3 py-2 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+          (click)="cancelar()"
+        >
+          {{ podeSalvar() ? 'Cancelar' : 'Fechar' }}
+        </button>
+
+        @if (podeSalvar()) {
+          <button
+            type="submit"
+            class="rounded bg-sky-700 px-4 py-2 text-sm font-medium text-white hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 disabled:bg-slate-400"
+            [disabled]="salvando()"
+            [attr.aria-busy]="salvando()"
+          >
+            {{ salvando() ? 'Salvando...' : 'Salvar' }}
+          </button>
+        }
+      </div>
+    </form>
+  }
+</section>

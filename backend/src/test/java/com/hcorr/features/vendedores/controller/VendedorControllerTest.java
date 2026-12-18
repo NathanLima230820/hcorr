@@ -12,6 +12,7 @@ import com.hcorr.features.vendedores.dto.response.VendedorResponse;
 import com.hcorr.features.vendedores.service.ServicoDeVendedor;
 import com.hcorr.shared.security.FonteDeAutoridades;
 import com.hcorr.shared.security.ServicoDeToken;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -64,7 +65,7 @@ class VendedorControllerTest {
     @Test
     void editarDeveDevolverOsDadosDePagamento() throws Exception {
         given(servicoDeVendedor.editar(4L)).willReturn(new VendedorEditarResponse(4L, "1234", true, 1L,
-                "341 - Itaú", "56789-0", "52998224725", null, "nlima", "Nathan Lima", "chave", null));
+                "341 - Itaú", List.of(), "56789-0", "52998224725", null, "nlima", "Nathan Lima", "chave", null));
 
         mockMvc.perform(get("/vendedores/4/editar"))
                 .andExpect(status().isOk())

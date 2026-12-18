@@ -152,6 +152,26 @@ class PermissaoIntegracaoTest {
     }
 
     @Test
+    void quemAcessaVendedoresDeveConseguirOsCombosDasComissoes() {
+        String token = usuarioCom("leitor", permissao(Menu.VENDEDORES, true, false, false, false));
+
+        assertThat(status(HttpMethod.GET, "/api/operadoras/selecao", token, null)).isEqualTo(200);
+        assertThat(status(HttpMethod.GET, "/api/planos/selecao?operadoraId=1", token, null)).isEqualTo(200);
+        assertThat(status(HttpMethod.GET, "/api/tabelas-comissao/selecao", token, null)).isEqualTo(200);
+        assertThat(status(HttpMethod.GET, "/api/tabelas-comissao", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.GET, "/api/planos", token, null)).isEqualTo(403);
+    }
+
+    @Test
+    void tabelasDeComissaoDevemExigirOMenu() {
+        String token = usuarioCom("leitor", permissao(Menu.PLANOS, true, false, false, false));
+
+        assertThat(status(HttpMethod.GET, "/api/tabelas-comissao", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.GET, "/api/tabelas-comissao/selecao", token, null)).isEqualTo(403);
+        assertThat(status(HttpMethod.DELETE, "/api/tabelas-comissao/1", token, null)).isEqualTo(403);
+    }
+
+    @Test
     void parametrosGeraisDevemExigirOMenu() {
         String token = usuarioCom("leitor", permissao(Menu.PLANOS, true, false, false, false));
 

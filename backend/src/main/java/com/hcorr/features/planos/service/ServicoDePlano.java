@@ -5,14 +5,17 @@ import com.hcorr.common.entity.Plano;
 import com.hcorr.common.repository.OperadoraRepository;
 import com.hcorr.common.repository.PlanoRepository;
 import com.hcorr.common.repository.TabelaPrecoRepository;
+import com.hcorr.common.repository.VendedorComissaoRepository;
 import com.hcorr.features.planos.dto.request.PlanoRequest;
 import com.hcorr.features.planos.dto.response.PlanoEditarResponse;
 import com.hcorr.features.planos.dto.response.PlanoListarResponse;
 import com.hcorr.features.planos.dto.response.PlanoResponse;
+import com.hcorr.features.planos.dto.response.PlanoSelecaoResponse;
 import com.hcorr.features.planos.filter.PlanoFilter;
 import com.hcorr.shared.dto.PaginaResponse;
 import com.hcorr.shared.exception.RecursoNaoEncontradoException;
 import com.hcorr.shared.exception.RegraNegocioException;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ServicoDePlano {
 
     private static final String CODIGO_ANS_EM_USO = "Já existe plano com este código na ANS!";
+    private static final String EM_COMISSAO_DE_VENDEDOR =
+            "Não é possível excluir: o plano está em comissões de vendedores!";
     private static final String EM_TABELA_DE_PRECO = "Não é possível excluir: o plano está em tabelas de preço!";
     private static final String NAO_ENCONTRADO = "Plano não encontrado!";
     private static final String OPERADORA_INATIVA = "A operadora selecionada está inativa!";
@@ -31,6 +36,7 @@ public class ServicoDePlano {
     private final OperadoraRepository operadoraRepository;
     private final PlanoRepository planoRepository;
     private final TabelaPrecoRepository tabelaPrecoRepository;
+    private final VendedorComissaoRepository vendedorComissaoRepository;
 
     @Transactional(readOnly = true)
     public PaginaResponse<PlanoListarResponse> listar(PlanoFilter filtro, Pageable pagina) {
@@ -94,7 +100,17 @@ public class ServicoDePlano {
         if (tabelaPrecoRepository.contarPorPlano(id) > 0) {
             throw new RegraNegocioException(EM_TABELA_DE_PRECO);
         }
+        if (vendedorComissaoRepository.contarPorPlano(id) > 0) {
+            throw new RegraNegocioException(EM_COMISSAO_DE_VENDEDOR);
+        }
         planoRepository.delete(plano);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PlanoSelecaoResponse> selecao(Long operadoraId) {
+        return planoRepository.listarAtivosDaOperadora(operadoraId).stream()
+                .map(PlanoSelecaoResponse::from)
+                .toList();
     }
 
     private Plano buscar(Long id) {

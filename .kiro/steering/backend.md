@@ -159,6 +159,19 @@ cd backend
   "único usuário ativo". Na tela de usuários só se redefine a senha dele.
 - Vendedor com clientes não é excluído: inativa.
 
+### Tabelas de comissão
+
+- `tabela_comissao` (nome único, vigência, ativo) com `tabela_comissao_parcela` (ordem,
+  `vitalicio`, `percentual_corretora DECIMAL(7,2)`, `percentual_vendedor DECIMAL(5,2)`).
+  A tabela não é de uma operadora; serve para várias.
+- A requisição manda só a lista de percentuais, em ordem: as primeiras são a 1ª, 2ª... parcela e
+  a última é sempre o vitalício. Mínimo 2 linhas, máximo 30.
+- Corretora: 0% a 1.000% sobre o valor da parcela. Vendedor: 0% a 100% sobre o que a corretora
+  recebeu. O cálculo é do futuro módulo Repasse de vendas.
+- `vendedor_comissao` liga vendedor + plano (único por vendedor) a uma tabela; salvo junto com o
+  vendedor (`VendedorRequest.comissoes`). Plano, operadora ou tabela inativos não entram em
+  vínculo novo; vínculo antigo continua. Plano ou tabela em vínculo não são excluídos.
+
 ### Portal (site do vendedor)
 
 - Rotas em `/portal/...`, no controller `PortalXxxController` da própria feature

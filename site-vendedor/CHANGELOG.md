@@ -3,7 +3,7 @@
 Versões em `major.minor.patch`. A versão fica em `site-vendedor/package.json` (`version`), junto
 da versão mínima da API que o site aceita (`hcorr.apiMinima`).
 
-## [1.0.0] — a commitar — exige API 1.4.0
+## [1.0.0] — commit `fc79866` — exige API 1.4.0
 
 ### Adicionado
 

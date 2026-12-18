@@ -88,8 +88,13 @@
 | 38.1 | Site: ícone e painel do usuário (Meus dados, modo escuro, Sair); menu só com Clientes | concluída |
 | 39.1 | HCorr: CEP novo troca logradouro, bairro, cidade e UF; mantém número e complemento | concluída |
 | 39.2 | Site: a mesma regra do CEP no cadastro de cliente | concluída |
+| 40.1 | Backend: tabela de comissão (`V16`, menu `TABELAS_COMISSAO`, trava de exclusão) | concluída |
+| 40.2 | Frontend: listagem e cadastro de tabelas de comissão, máscara de percentual | concluída |
+| 40.3 | Backend: vínculos do vendedor (`V17`, `/planos/selecao`, `/tabelas-comissao/selecao`) | concluída |
+| 40.4 | Frontend: bloco "Comissões" no cadastro de vendedor | concluída |
+| 40.5 | Validação, steering, estado e "Repasse de vendas" no roteiro | concluída |
 
-Testes hoje: **286 no backend, 317 no frontend, 108 no site do vendedor**.
+Testes hoje: **302 no backend, 332 no frontend, 108 no site do vendedor**.
 
 ### O que a Task 30 entregou
 
@@ -152,6 +157,7 @@ Versões publicadas no git:
 | `2d32578` (Tasks 26 a 30) | 1.1.0 | 1.2.0 | 1.1.0 |
 | `8db97c2` (Task 31 e borda) | 1.2.0 | 1.3.0 | 1.2.0 |
 | `324df8b` (Tasks 32 e 33) | 1.3.0 | 1.4.0 | 1.3.0 |
+| `fc79866` (Tasks 34 a 39; site do vendedor 1.0.0) | 1.4.0 | 1.5.0 | 1.4.0 |
 
 Tags: `api-v1.0.0` e `front-v1.0.0` em `480dd91`, `api-v1.1.0` e `front-v1.1.0` em
 `bc71049`, `front-v1.2.0` em `2d32578` (movida pelo usuário em 10/12/2026, depois de ter sido
@@ -168,8 +174,9 @@ Ainda sem tags `api-v*` e `front-v*` no repositório: são comando do usuário.
 | 3 | Clientes | concluído (Task 31); dependentes ficaram para Propostas |
 | 4 | Tabela de preços | concluído (Tasks 32 e 33): faixas editáveis por tabela, sem contratação nem coparticipação |
 | 5 | Vendedores | concluído (Tasks 34 a 36): parâmetros gerais, troca obrigatória de senha, bancos e vendedores com usuário gerado |
-| 6 | Tabelas de comissão | duas: operadora → corretora e corretora → vendedor |
+| 6 | Tabelas de comissão | concluído (Task 40): percentuais por parcela (1ª, 2ª... e vitalício) e vínculo vendedor + plano → tabela |
 | 7 | Propostas | cliente, plano, vidas, valor, situação, vendedor |
+| 7.1 | Repasse de vendas | módulo novo (pedido do usuário em 17/12): usa as parcelas pagas das propostas e os vínculos de comissão do vendedor para calcular o que a corretora e o vendedor recebem |
 | 8 | Painel do Início | números do mês |
 | 9 | Site do vendedor | versão 1 feita (Task 37): clientes do próprio vendedor e Meus dados; depois entram propostas e comissões dele |
 
@@ -371,9 +378,13 @@ feature ainda não foi definida: propor a lista e esperar o aval.
 
 - **Task 37 pronta, a commitar** (17/12/2026), junto com as Tasks 34 a 36. Ao subir o backend
   roda a `V15`. O site sobe com `cd site-vendedor` e `npm start` (porta 4300).
-- Versões aplicadas (17/12/2026) para o commit das Tasks 34 a 39: API 1.4.0, tela 1.5.0,
-  site 1.0.0; `apiMinima` da tela e do site 1.4.0. Tags: `api-v1.4.0`, `front-v1.5.0`,
-  `site-v1.0.0`. Depois do commit, trocar "a commitar" pelo hash nos três `CHANGELOG.md`.
+- **Tudo commitado até a Task 39** (`fc79866`, tags `api-v1.4.0`, `front-v1.5.0` e
+  `site-v1.0.0`, em 17/12/2026): API 1.4.0, tela 1.5.0, site 1.0.0, `apiMinima` 1.4.0. Só falta
+  commitar o hash nos `CHANGELOG.md` e esta atualização do estado, no próximo commit.
+- Versões aplicadas (18/12/2026) para o commit da Task 40: API 1.5.0, tela 1.6.0,
+  `apiMinima` 1.5.0; site segue 1.0.0. Tags: `api-v1.5.0` e `front-v1.6.0`.
+- **Task 40 pronta, a commitar** (17/12/2026). Ao subir o backend rodam `V16` e `V17`; marcar
+  "Tabelas de comissão" nos perfis. Próximo item: **7, Propostas**.
 
 ### O que a Task 37 entregou
 

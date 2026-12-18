@@ -50,6 +50,15 @@ export const CATALOGO_DE_ABAS: readonly DefinicaoDeAba[] = [
   },
   {
     carregar: () =>
+      import('../../features/tabelas-comissao/tabelas-comissao').then(
+        (modulo) => modulo.TabelasComissao,
+      ),
+    id: 'tabelas-comissao',
+    menu: 'TABELAS_COMISSAO',
+    titulo: 'Tabelas de comissão',
+  },
+  {
+    carregar: () =>
       import('../../features/tabelas-preco/tabelas-preco').then((modulo) => modulo.TabelasPreco),
     id: 'tabelas-preco',
     menu: 'TABELAS_PRECO',

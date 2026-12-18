@@ -13,6 +13,7 @@ import com.hcorr.common.entity.Plano;
 import com.hcorr.common.repository.OperadoraRepository;
 import com.hcorr.common.repository.PlanoRepository;
 import com.hcorr.common.repository.TabelaPrecoRepository;
+import com.hcorr.common.repository.VendedorComissaoRepository;
 import com.hcorr.features.planos.dto.request.PlanoRequest;
 import com.hcorr.features.planos.dto.response.PlanoEditarResponse;
 import com.hcorr.shared.exception.RecursoNaoEncontradoException;
@@ -42,6 +43,21 @@ class ServicoDePlanoTest {
 
     @Mock
     private TabelaPrecoRepository tabelaPrecoRepository;
+
+    @Mock
+    private VendedorComissaoRepository vendedorComissaoRepository;
+
+    @Test
+    void excluirPlanoEmComissaoDeVendedorDeveSerErroDeNegocio() {
+        given(planoRepository.findById(5L)).willReturn(Optional.of(existente(operadora(1L, true))));
+        given(vendedorComissaoRepository.contarPorPlano(5L)).willReturn(1L);
+
+        assertThatThrownBy(() -> servicoDePlano.excluir(5L))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Não é possível excluir: o plano está em comissões de vendedores!");
+
+        verify(planoRepository, never()).delete(any());
+    }
 
     @Test
     void excluirPlanoEmTabelaDePrecoDeveSerErroDeNegocio() {

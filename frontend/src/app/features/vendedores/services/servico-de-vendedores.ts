@@ -6,6 +6,7 @@ import { Pagina } from '../../../core/http/pagina';
 import {
   BancoDaSelecao,
   FiltroDeVendedores,
+  ItemDaSelecao,
   Vendedor,
   VendedorEdicao,
   VendedorRequisicao,
@@ -35,6 +36,18 @@ export class ServicoDeVendedores {
 
   bancos(): Observable<BancoDaSelecao[]> {
     return this.httpClient.get<BancoDaSelecao[]>('/bancos/selecao');
+  }
+
+  operadoras(): Observable<ItemDaSelecao[]> {
+    return this.httpClient.get<ItemDaSelecao[]>('/operadoras/selecao');
+  }
+
+  planos(operadoraId: number): Observable<ItemDaSelecao[]> {
+    return this.httpClient.get<ItemDaSelecao[]>('/planos/selecao', { params: { operadoraId } });
+  }
+
+  tabelasComissao(): Observable<ItemDaSelecao[]> {
+    return this.httpClient.get<ItemDaSelecao[]>('/tabelas-comissao/selecao');
   }
 
   editar(id: number): Observable<VendedorEdicao> {

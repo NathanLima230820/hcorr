@@ -3,7 +3,15 @@
 Versões em `major.minor.patch`. A versão fica em `frontend/package.json` (`version`), junto da
 versão mínima da API que esta tela aceita (`hcorr.apiMinima`).
 
-## [1.5.0] — a commitar — exige API 1.4.0
+## [1.6.0] — a commitar — exige API 1.5.0
+
+### Adicionado
+
+- Tela de tabelas de comissão: listagem e cadastro com 1ª parcela, 2ª parcela e Vitalício,
+  "Adicionar parcela" e máscara de percentual.
+- Bloco "Comissões" no cadastro de vendedor: operadora, plano e tabela por linha.
+
+## [1.5.0] — commit `fc79866` — exige API 1.4.0
 
 ### Adicionado
 

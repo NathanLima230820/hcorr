@@ -17,6 +17,7 @@ export interface VendedorEdicao {
   readonly ativo: boolean;
   readonly bancoId: number | null;
   readonly bancoNome: string | null;
+  readonly comissoes: readonly ComissaoDoVendedor[];
   readonly conta: string | null;
   readonly cpf: string;
   readonly email: string | null;
@@ -31,6 +32,7 @@ export interface VendedorRequisicao {
   readonly agencia: string | null;
   readonly ativo: boolean;
   readonly bancoId: number | null;
+  readonly comissoes: readonly VinculoDeComissao[];
   readonly conta: string | null;
   readonly cpf: string;
   readonly email: string | null;
@@ -48,6 +50,25 @@ export interface VendedorSalvo {
 
 export interface BancoDaSelecao {
   readonly codigo: string;
+  readonly id: number;
+  readonly nome: string;
+}
+
+export interface ComissaoDoVendedor {
+  readonly operadoraId: number;
+  readonly operadoraNome: string;
+  readonly planoId: number;
+  readonly planoNome: string;
+  readonly tabelaComissaoId: number;
+  readonly tabelaComissaoNome: string;
+}
+
+export interface VinculoDeComissao {
+  readonly planoId: number;
+  readonly tabelaComissaoId: number;
+}
+
+export interface ItemDaSelecao {
   readonly id: number;
   readonly nome: string;
 }

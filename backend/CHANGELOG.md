@@ -3,7 +3,24 @@
 Versões em `major.minor.patch`. A versão fica em `backend/pom.xml` e sai em `GET /api/status`
 e no cabeçalho `X-Versao-Api` de toda resposta.
 
-## [1.4.0] — a commitar
+## [1.5.0] — a commitar
+
+### Adicionado
+
+- Tabelas de comissão em `/tabelas-comissao` (migration `V16`): percentuais da corretora
+  (0% a 1.000%, sobre a parcela) e do vendedor (0% a 100%, sobre o que a corretora recebeu),
+  por parcela, com a última linha como vitalício; combo `/tabelas-comissao/selecao`.
+- Vínculos de comissão do vendedor (migration `V17`): cada plano aponta para uma tabela,
+  salvos junto com o vendedor em `comissoes`.
+- Combo `/planos/selecao?operadoraId=` com os planos ativos da operadora.
+- Menu `TABELAS_COMISSAO` nos perfis de acesso.
+
+### Alterado
+
+- Plano ou tabela de comissão ligados a um vendedor não podem ser excluídos.
+- Quem acessa Vendedores usa os combos de operadoras, planos e tabelas de comissão.
+
+## [1.4.0] — commit `fc79866`
 
 ### Adicionado
 

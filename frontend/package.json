@@ -1,8 +1,8 @@
 {
   "name": "frontend",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "hcorr": {
-    "apiMinima": "1.4.0"
+    "apiMinima": "1.5.0"
   },
   "scripts": {
     "ng": "ng",

@@ -83,6 +83,7 @@ npm start          # dev server
   tipado aos campos e validação por schema. São estáveis na v22.
 - Onde Signal Forms não servir, Reactive Forms. Nunca Template-driven.
 - Validação no cliente é conveniência; a regra de verdade está no backend.
+- Percentual: mesma ideia, com `shared/formatadores/percentual.ts` (até 6 dígitos, 1.000,00).
 - Valor em dinheiro: campo texto com `inputmode="numeric"` (a máscara trabalha só com dígitos) e máscara de `shared/formatadores/moeda.ts`
   (`mascararMoeda` ao digitar, `numeroDaMoeda` ao enviar, `textoDaMoeda` ao exibir). O backend
   recebe número com 2 casas, nunca o texto "1.677,89".

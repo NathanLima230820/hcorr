@@ -19,6 +19,16 @@ const EXISTENTE: VendedorEdicao = {
   ativo: true,
   bancoId: 9,
   bancoNome: '237 - Bradesco',
+  comissoes: [
+    {
+      operadoraId: 1,
+      operadoraNome: 'Unimed Vitória',
+      planoId: 10,
+      planoNome: 'Regional Enf',
+      tabelaComissaoId: 8,
+      tabelaComissaoNome: 'Antiga',
+    },
+  ],
   conta: '56789-0',
   cpf: '52998224725',
   email: 'nathan@exemplo.com',
@@ -160,6 +170,7 @@ describe('CadastroDeVendedor', () => {
       agencia: null,
       ativo: true,
       bancoId: 2,
+      comissoes: [],
       conta: null,
       cpf: '52998224725',
       email: null,
@@ -223,5 +234,98 @@ describe('CadastroDeVendedor', () => {
     expect(
       [...elemento.querySelectorAll('button')].map((botao) => botao.textContent?.trim()),
     ).toEqual(['Fechar']);
+  });
+  async function escolher(
+    fixture: ComponentFixture<CadastroDeVendedor>,
+    id: string,
+    valor: string,
+  ): Promise<void> {
+    const combo = elementoDe(fixture).querySelector(`#${id}`) as HTMLSelectElement;
+    combo.value = valor;
+    combo.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+
+  function comissoesNaTela(fixture: ComponentFixture<CadastroDeVendedor>): string[] {
+    return [
+      ...elementoDe(fixture).querySelectorAll('table[aria-label="Comissões do vendedor"] tbody th'),
+    ].map((th) => th.textContent?.trim() ?? '');
+  }
+
+  it('edição deve mostrar os vínculos e manter a tabela inativa no combo da linha', async () => {
+    const fixture = await edicao();
+    controlador.expectOne('/tabelas-comissao/selecao').flush([{ id: 7, nome: 'Padrão Unimed' }]);
+    await fixture.whenStable();
+
+    expect(comissoesNaTela(fixture)).toEqual(['Regional Enf']);
+    const combo = elementoDe(fixture).querySelector('#tabela-do-plano-10') as HTMLSelectElement;
+    expect(combo.selectedOptions[0].textContent?.trim()).toBe('Antiga (inativa)');
+    expect([...combo.options].map((opcao) => opcao.textContent?.trim())).toEqual([
+      'Padrão Unimed',
+      'Antiga (inativa)',
+    ]);
+  });
+
+  it('adicionar vínculo deve pedir operadora, plano e tabela e não repetir plano', async () => {
+    const fixture = await edicao();
+    controlador.expectOne('/operadoras/selecao').flush([{ id: 1, nome: 'Unimed Vitória' }]);
+    controlador.expectOne('/tabelas-comissao/selecao').flush([{ id: 7, nome: 'Padrão Unimed' }]);
+    await fixture.whenStable();
+
+    const adicionar = [...elementoDe(fixture).querySelectorAll('button')].find(
+      (botao) => botao.textContent?.trim() === 'Adicionar',
+    ) as HTMLButtonElement;
+    adicionar.click();
+    await fixture.whenStable();
+    expect(elementoDe(fixture).textContent).toContain(
+      'Escolha a operadora, o plano e a tabela para adicionar!',
+    );
+
+    await escolher(fixture, 'nova-operadora', '1');
+    controlador
+      .expectOne((pedido) => pedido.url === '/planos/selecao')
+      .flush([
+        { id: 10, nome: 'Regional Enf' },
+        { id: 11, nome: 'Regional Apto' },
+      ]);
+    await fixture.whenStable();
+    await escolher(fixture, 'novo-plano', '10');
+    await escolher(fixture, 'nova-tabela', '7');
+    adicionar.click();
+    await fixture.whenStable();
+    expect(elementoDe(fixture).textContent).toContain(
+      'Este plano já tem uma tabela de comissão para o vendedor!',
+    );
+
+    await escolher(fixture, 'novo-plano', '11');
+    adicionar.click();
+    await fixture.whenStable();
+    expect(comissoesNaTela(fixture)).toEqual(['Regional Enf', 'Regional Apto']);
+  });
+
+  it('salvar deve mandar os vínculos com a tabela trocada e sem o removido', async () => {
+    const fixture = await edicao();
+    controlador.expectOne('/tabelas-comissao/selecao').flush([{ id: 7, nome: 'Padrão Unimed' }]);
+    await fixture.whenStable();
+
+    await escolher(fixture, 'tabela-do-plano-10', '7');
+    await enviar(fixture);
+
+    const requisicao = controlador.expectOne('/vendedores/4');
+    expect(requisicao.request.body).toMatchObject({
+      comissoes: [{ planoId: 10, tabelaComissaoId: 7 }],
+    });
+    requisicao.flush({ ativo: true, id: 4, login: 'nlima', nome: 'Nathan Lima' });
+    await aguardar(fixture, () => salvou === 1);
+
+    const outro = await edicao();
+    (
+      elementoDe(outro).querySelector(
+        'button[aria-label="Remover o plano Regional Enf"]',
+      ) as HTMLElement
+    ).click();
+    await outro.whenStable();
+    await enviar(outro);
+    expect(controlador.expectOne('/vendedores/4').request.body).toMatchObject({ comissoes: [] });
   });
 });

@@ -4,10 +4,12 @@ import com.hcorr.features.planos.dto.request.PlanoRequest;
 import com.hcorr.features.planos.dto.response.PlanoEditarResponse;
 import com.hcorr.features.planos.dto.response.PlanoListarResponse;
 import com.hcorr.features.planos.dto.response.PlanoResponse;
+import com.hcorr.features.planos.dto.response.PlanoSelecaoResponse;
 import com.hcorr.features.planos.filter.PlanoFilter;
 import com.hcorr.features.planos.service.ServicoDePlano;
 import com.hcorr.shared.dto.PaginaResponse;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -38,6 +40,12 @@ public class PlanoController {
             @RequestParam(required = false) String termo,
             @PageableDefault(size = 100) Pageable pagina) {
         return servicoDePlano.listar(new PlanoFilter(apenasAtivos, termo), pagina);
+    }
+
+    @GetMapping("/selecao")
+    @PreAuthorize("hasAnyAuthority('PLANOS:ACESSO', 'VENDEDORES:ACESSO')")
+    public List<PlanoSelecaoResponse> selecao(@RequestParam Long operadoraId) {
+        return servicoDePlano.selecao(operadoraId);
     }
 
     @GetMapping("/{id}/editar")

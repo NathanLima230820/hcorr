@@ -5,6 +5,7 @@ export type Menu =
   | 'PARAMETROS_GERAIS'
   | 'PERFIS_ACESSO'
   | 'PLANOS'
+  | 'TABELAS_COMISSAO'
   | 'TABELAS_PRECO'
   | 'USUARIOS'
   | 'VENDEDORES';
@@ -23,6 +24,7 @@ export const MENUS: readonly DefinicaoDeMenu[] = [
   { menu: 'PARAMETROS_GERAIS', titulo: 'Parâmetros gerais' },
   { menu: 'PERFIS_ACESSO', titulo: 'Perfis de acesso' },
   { menu: 'PLANOS', titulo: 'Planos' },
+  { menu: 'TABELAS_COMISSAO', titulo: 'Tabelas de comissão' },
   { menu: 'TABELAS_PRECO', titulo: 'Tabelas de preço' },
   { menu: 'USUARIOS', titulo: 'Usuários' },
   { menu: 'VENDEDORES', titulo: 'Vendedores' },

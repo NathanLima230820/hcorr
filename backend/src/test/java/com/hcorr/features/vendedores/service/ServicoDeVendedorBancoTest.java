@@ -4,22 +4,32 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.hcorr.common.entity.Banco;
+import com.hcorr.common.entity.Acomodacao;
 import com.hcorr.common.entity.Cliente;
+import com.hcorr.common.entity.Operadora;
 import com.hcorr.common.entity.ParametroGeral;
+import com.hcorr.common.entity.Plano;
+import com.hcorr.common.entity.TabelaComissao;
 import com.hcorr.common.entity.TipoDePessoa;
 import com.hcorr.common.entity.Usuario;
 import com.hcorr.common.entity.Vendedor;
 import com.hcorr.common.repository.BancoRepository;
+import com.hcorr.common.repository.OperadoraRepository;
 import com.hcorr.common.repository.ParametroGeralRepository;
 import com.hcorr.common.repository.PerfilAcessoRepository;
+import com.hcorr.common.repository.PlanoRepository;
+import com.hcorr.common.repository.TabelaComissaoRepository;
 import com.hcorr.common.repository.UsuarioRepository;
 import com.hcorr.common.repository.VendedorRepository;
+import com.hcorr.features.vendedores.dto.request.ComissaoRequest;
 import com.hcorr.features.vendedores.dto.request.VendedorRequest;
 import com.hcorr.features.vendedores.dto.response.VendedorEditarResponse;
 import com.hcorr.features.vendedores.dto.response.VendedorResponse;
 import com.hcorr.shared.exception.RegraNegocioException;
 import com.hcorr.shared.security.UsuarioAutenticado;
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,13 +54,22 @@ class ServicoDeVendedorBancoTest {
     private EntityManager entityManager;
 
     @Autowired
+    private OperadoraRepository operadoraRepository;
+
+    @Autowired
     private ParametroGeralRepository parametroGeralRepository;
 
     @Autowired
     private PerfilAcessoRepository perfilAcessoRepository;
 
     @Autowired
+    private PlanoRepository planoRepository;
+
+    @Autowired
     private ServicoDeVendedor servico;
+
+    @Autowired
+    private TabelaComissaoRepository tabelaComissaoRepository;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -136,7 +155,7 @@ class ServicoDeVendedorBancoTest {
     void atualizarDeveLevarNomeEAtivoParaOUsuarioSemTrocarOLogin() {
         VendedorResponse criado = servico.criar(requisicao("Nathan Lima", CPF_NATHAN, null));
 
-        servico.atualizar(criado.id(), new VendedorRequest(null, false, null, null, CPF_NATHAN, null,
+        servico.atualizar(criado.id(), new VendedorRequest(null, false, null, null, null, CPF_NATHAN, null,
                 "Nathan Souza Lima", null, null));
         limpar();
 
@@ -188,8 +207,117 @@ class ServicoDeVendedorBancoTest {
         assertThat(vendedorRepository.findAll()).extracting(Vendedor::getNome).contains("Nathan Lima");
     }
 
+    @Test
+    void comissoesDevemSerSalvasEDevolvidasComOperadoraPlanoETabela() {
+        Plano plano = plano("Regional Enf", true);
+        TabelaComissao tabela = tabelaComissao("Padrão Unimed", true);
+
+        VendedorResponse criado = servico.criar(requisicao("Nathan Lima", CPF_NATHAN, null,
+                List.of(new ComissaoRequest(plano.getId(), tabela.getId()))));
+        limpar();
+
+        VendedorEditarResponse edicao = servico.editar(criado.id());
+        assertThat(edicao.comissoes()).singleElement().satisfies(comissao -> {
+            assertThat(comissao.operadoraNome()).isEqualTo("Unimed Vitória");
+            assertThat(comissao.planoNome()).isEqualTo("Regional Enf");
+            assertThat(comissao.tabelaComissaoNome()).isEqualTo("Padrão Unimed");
+        });
+    }
+
+    @Test
+    void mesmoPlanoDuasVezesDeveSerCriticado() {
+        Plano plano = plano("Regional Enf", true);
+        TabelaComissao tabela = tabelaComissao("Padrão Unimed", true);
+
+        assertThatThrownBy(() -> servico.criar(requisicao("Nathan Lima", CPF_NATHAN, null, List.of(
+                new ComissaoRequest(plano.getId(), tabela.getId()),
+                new ComissaoRequest(plano.getId(), tabela.getId())))))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("Cada plano pode ter uma tabela de comissão só para o vendedor!");
+    }
+
+    @Test
+    void planoOuTabelaInativosNaoDevemEntrarEmVinculoNovo() {
+        Plano inativo = plano("Antigo", false);
+        Plano ativo = plano("Regional Enf", true);
+        TabelaComissao tabela = tabelaComissao("Padrão Unimed", true);
+        TabelaComissao tabelaInativa = tabelaComissao("Antiga", false);
+
+        assertThatThrownBy(() -> servico.criar(requisicao("Nathan Lima", CPF_NATHAN, null,
+                List.of(new ComissaoRequest(inativo.getId(), tabela.getId())))))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("O plano Antigo está inativo!");
+        assertThatThrownBy(() -> servico.criar(requisicao("Nathan Lima", CPF_NATHAN, null,
+                List.of(new ComissaoRequest(ativo.getId(), tabelaInativa.getId())))))
+                .isInstanceOf(RegraNegocioException.class)
+                .hasMessage("A tabela de comissão Antiga está inativa!");
+    }
+
+    @Test
+    void atualizarDeveTrocarATabelaETirarOVinculoQueNaoVeio() {
+        Plano enfermaria = plano("Regional Enf", true);
+        Plano apartamento = plano("Regional Apto", true);
+        TabelaComissao padrao = tabelaComissao("Padrão Unimed", true);
+        TabelaComissao especial = tabelaComissao("Especial", true);
+        VendedorResponse criado = servico.criar(requisicao("Nathan Lima", CPF_NATHAN, null, List.of(
+                new ComissaoRequest(enfermaria.getId(), padrao.getId()),
+                new ComissaoRequest(apartamento.getId(), padrao.getId()))));
+        limpar();
+
+        servico.atualizar(criado.id(), requisicao("Nathan Lima", CPF_NATHAN, null,
+                List.of(new ComissaoRequest(enfermaria.getId(), especial.getId()))));
+        limpar();
+
+        assertThat(servico.editar(criado.id()).comissoes()).singleElement().satisfies(comissao -> {
+            assertThat(comissao.planoId()).isEqualTo(enfermaria.getId());
+            assertThat(comissao.tabelaComissaoNome()).isEqualTo("Especial");
+        });
+    }
+
+    @Test
+    void vinculoAntigoDeveFicarMesmoComATabelaInativada() {
+        Plano plano = plano("Regional Enf", true);
+        TabelaComissao tabela = tabelaComissao("Padrão Unimed", true);
+        VendedorResponse criado = servico.criar(requisicao("Nathan Lima", CPF_NATHAN, null,
+                List.of(new ComissaoRequest(plano.getId(), tabela.getId()))));
+        tabela.setAtivo(false);
+        tabelaComissaoRepository.save(tabela);
+        limpar();
+
+        servico.atualizar(criado.id(), requisicao("Nathan Lima", CPF_NATHAN, null,
+                List.of(new ComissaoRequest(plano.getId(), tabela.getId()))));
+        limpar();
+
+        assertThat(servico.editar(criado.id()).comissoes()).hasSize(1);
+    }
+
+    private Plano plano(String nome, boolean ativo) {
+        Operadora operadora = operadoraRepository.findAll().stream().findFirst()
+                .orElseGet(() -> operadoraRepository.save(Operadora.builder()
+                        .ativo(true).cnpj("11222333000181").codigoAns("301000").nome("Unimed Vitória").build()));
+        return planoRepository.save(Plano.builder()
+                .acomodacao(Acomodacao.ENFERMARIA)
+                .ativo(ativo)
+                .codigoAns(String.valueOf(Math.abs(nome.hashCode()) % 1_000_000_000))
+                .nome(nome)
+                .operadora(operadora)
+                .build());
+    }
+
+    private TabelaComissao tabelaComissao(String nome, boolean ativo) {
+        return tabelaComissaoRepository.save(TabelaComissao.builder()
+                .ativo(ativo)
+                .nome(nome)
+                .vigenciaInicio(LocalDate.of(2027, 1, 1))
+                .build());
+    }
+
     private VendedorRequest requisicao(String nome, String cpf, Long bancoId) {
-        return new VendedorRequest("1234", true, bancoId, "56789-0", cpf, "nathan@exemplo.com", nome,
+        return requisicao(nome, cpf, bancoId, List.of());
+    }
+
+    private VendedorRequest requisicao(String nome, String cpf, Long bancoId, List<ComissaoRequest> comissoes) {
+        return new VendedorRequest("1234", true, bancoId, comissoes, "56789-0", cpf, "nathan@exemplo.com", nome,
                 "nathan@exemplo.com", "(27) 99999-8888");
     }
 

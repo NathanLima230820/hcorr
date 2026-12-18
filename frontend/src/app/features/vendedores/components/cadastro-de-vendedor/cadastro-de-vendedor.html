@@ -167,6 +167,162 @@
         </div>
       </fieldset>
 
+      <fieldset
+        class="m-0 mt-6 min-w-0 border-0 border-t border-borda p-0 pt-4"
+        [disabled]="!podeSalvar()"
+      >
+        <legend class="text-base font-semibold text-texto">Comissões</legend>
+        <p class="mt-1 text-sm text-texto-suave">
+          Para cada plano, a tabela de comissão que vale para este vendedor.
+        </p>
+
+        @if (comissoes().length === 0) {
+          <p class="mt-3 text-sm text-texto-suave">Nenhum plano vinculado ainda.</p>
+        } @else {
+          <div class="mt-3 overflow-auto rounded-lg border border-borda">
+            <table class="w-full border-collapse text-sm" aria-label="Comissões do vendedor">
+              <thead class="bg-superficie-suave">
+                <tr>
+                  <th scope="col" class="px-3 py-2 text-left font-semibold text-texto-medio">
+                    Operadora
+                  </th>
+                  <th scope="col" class="px-3 py-2 text-left font-semibold text-texto-medio">
+                    Plano
+                  </th>
+                  <th scope="col" class="px-3 py-2 text-left font-semibold text-texto-medio">
+                    Tabela de comissão
+                  </th>
+                  @if (podeSalvar()) {
+                    <th
+                      scope="col"
+                      class="w-20 px-3 py-2 text-center font-semibold text-texto-medio"
+                    >
+                      Remover
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (comissao of comissoes(); track comissao.planoId) {
+                  <tr class="border-t border-borda-suave hover:bg-superficie-suave">
+                    <td class="px-3 py-2 text-texto">{{ comissao.operadoraNome }}</td>
+                    <th scope="row" class="px-3 py-2 text-left font-normal text-texto">
+                      {{ comissao.planoNome }}
+                    </th>
+                    <td class="px-3 py-2">
+                      <select
+                        class="w-full rounded border border-borda-forte bg-superficie px-2 py-1 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                        [id]="'tabela-do-plano-' + comissao.planoId"
+                        [attr.aria-label]="'Tabela de comissão do plano ' + comissao.planoNome"
+                        (change)="aoTrocarTabela(comissao.planoId, $event)"
+                      >
+                        @for (tabela of opcoesDeTabela(); track tabela.id) {
+                          <option
+                            [value]="tabela.id"
+                            [selected]="tabela.id === comissao.tabelaComissaoId"
+                          >
+                            {{ tabela.nome }}
+                          </option>
+                        }
+                      </select>
+                    </td>
+                    @if (podeSalvar()) {
+                      <td class="px-3 py-2 text-center">
+                        <button
+                          type="button"
+                          class="rounded px-2 py-1 text-sm text-erro hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                          title="Remover"
+                          [attr.aria-label]="'Remover o plano ' + comissao.planoNome"
+                          (click)="removerVinculo(comissao.planoId)"
+                        >
+                          &times;
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        @if (podeSalvar()) {
+          <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
+            <div>
+              <label for="nova-operadora" class="block text-sm font-medium text-texto-medio">
+                Operadora
+              </label>
+              <select
+                id="nova-operadora"
+                class="mt-1 w-full rounded border border-borda-forte bg-superficie px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                (change)="aoEscolherNovaOperadora($event)"
+              >
+                <option value="" [selected]="novaOperadoraId() === ''">Selecione</option>
+                @for (operadora of operadoras(); track operadora.id) {
+                  <option
+                    [value]="operadora.id"
+                    [selected]="novaOperadoraId() === '' + operadora.id"
+                  >
+                    {{ operadora.nome }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="novo-plano" class="block text-sm font-medium text-texto-medio"
+                >Plano</label
+              >
+              <select
+                id="novo-plano"
+                class="mt-1 w-full rounded border border-borda-forte bg-superficie px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                [disabled]="novaOperadoraId() === ''"
+                (change)="aoEscolherNovoPlano($event)"
+              >
+                <option value="" [selected]="novoPlanoId() === ''">Selecione</option>
+                @for (plano of planosDaOperadora(); track plano.id) {
+                  <option [value]="plano.id" [selected]="novoPlanoId() === '' + plano.id">
+                    {{ plano.nome }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label for="nova-tabela" class="block text-sm font-medium text-texto-medio">
+                Tabela de comissão
+              </label>
+              <select
+                id="nova-tabela"
+                class="mt-1 w-full rounded border border-borda-forte bg-superficie px-3 py-2 text-sm text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+                (change)="aoEscolherNovaTabela($event)"
+              >
+                <option value="" [selected]="novaTabelaId() === ''">Selecione</option>
+                @for (tabela of tabelasComissao(); track tabela.id) {
+                  <option [value]="tabela.id" [selected]="novaTabelaId() === '' + tabela.id">
+                    {{ tabela.nome }}
+                  </option>
+                }
+              </select>
+            </div>
+
+            <button
+              type="button"
+              class="rounded border border-borda-forte px-3 py-2 text-sm text-texto-medio hover:bg-superficie-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+              (click)="adicionarVinculo()"
+            >
+              Adicionar
+            </button>
+          </div>
+        }
+
+        @if (erroDoVinculo(); as mensagem) {
+          <p class="mt-2 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
+            {{ mensagem }}
+          </p>
+        }
+      </fieldset>
+
       @if (erro(); as mensagem) {
         <p class="mt-4 rounded-lg bg-erro-suave px-3 py-2 text-sm text-erro" role="alert">
           {{ mensagem }}

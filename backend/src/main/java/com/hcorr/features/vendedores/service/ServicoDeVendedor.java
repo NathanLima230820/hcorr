@@ -3,16 +3,24 @@ package com.hcorr.features.vendedores.service;
 import com.hcorr.common.entity.Banco;
 import com.hcorr.common.entity.ParametroGeral;
 import com.hcorr.common.entity.PerfilAcesso;
+import com.hcorr.common.entity.Plano;
+import com.hcorr.common.entity.TabelaComissao;
 import com.hcorr.common.entity.Usuario;
 import com.hcorr.common.entity.Vendedor;
+import com.hcorr.common.entity.VendedorComissao;
 import com.hcorr.common.repository.BancoRepository;
 import com.hcorr.common.repository.ClienteRepository;
 import com.hcorr.common.repository.ParametroGeralRepository;
 import com.hcorr.common.repository.PerfilAcessoRepository;
+import com.hcorr.common.repository.PlanoRepository;
+import com.hcorr.common.repository.TabelaComissaoRepository;
 import com.hcorr.common.repository.UsuarioRepository;
+import com.hcorr.common.repository.VendedorComissaoRepository;
 import com.hcorr.common.repository.VendedorRepository;
+import com.hcorr.features.vendedores.dto.request.ComissaoRequest;
 import com.hcorr.features.vendedores.dto.request.MeusDadosRequest;
 import com.hcorr.features.vendedores.dto.request.VendedorRequest;
+import com.hcorr.features.vendedores.dto.response.ComissaoDoVendedorResponse;
 import com.hcorr.features.vendedores.dto.response.MeusDadosResponse;
 import com.hcorr.features.vendedores.dto.response.VendedorEditarResponse;
 import com.hcorr.features.vendedores.dto.response.VendedorListarResponse;
@@ -23,6 +31,11 @@ import com.hcorr.shared.exception.RecursoNaoEncontradoException;
 import com.hcorr.shared.exception.RegraNegocioException;
 import com.hcorr.shared.security.UsuarioAutenticado;
 import com.hcorr.shared.util.DocumentoBrasileiro;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -39,8 +52,14 @@ public class ServicoDeVendedor {
     private static final String CPF_EM_USO = "Já existe vendedor com este CPF!";
     private static final String CPF_INVALIDO = "Informe um CPF válido!";
     private static final String NAO_ENCONTRADO = "Vendedor não encontrado!";
+    private static final String OPERADORA_INATIVA = "A operadora do plano %s está inativa!";
     private static final String PERFIL_AUSENTE = "Perfil de vendedor ausente: confira a migration V14";
+    private static final String PLANO_INATIVO = "O plano %s está inativo!";
+    private static final String PLANO_INVALIDO = "Selecione um plano válido!";
+    private static final String PLANO_REPETIDO = "Cada plano pode ter uma tabela de comissão só para o vendedor!";
     private static final String SEM_SENHA_PADRAO = "Cadastre a senha padrão em Parâmetros gerais!";
+    private static final String TABELA_INATIVA = "A tabela de comissão %s está inativa!";
+    private static final String TABELA_INVALIDA = "Selecione uma tabela de comissão válida!";
     private static final String TELEFONE_INVALIDO = "O telefone deve ter DDD e número!";
 
     private final BancoRepository bancoRepository;
@@ -48,8 +67,11 @@ public class ServicoDeVendedor {
     private final GeradorDeLogin geradorDeLogin;
     private final ParametroGeralRepository parametroGeralRepository;
     private final PerfilAcessoRepository perfilAcessoRepository;
+    private final PlanoRepository planoRepository;
+    private final TabelaComissaoRepository tabelaComissaoRepository;
     private final UsuarioAutenticado usuarioAutenticado;
     private final UsuarioRepository usuarioRepository;
+    private final VendedorComissaoRepository vendedorComissaoRepository;
     private final VendedorRepository vendedorRepository;
 
     @Transactional(readOnly = true)
@@ -61,7 +83,10 @@ public class ServicoDeVendedor {
 
     @Transactional(readOnly = true)
     public VendedorEditarResponse editar(Long id) {
-        return VendedorEditarResponse.from(buscar(id));
+        Vendedor vendedor = buscar(id);
+        return VendedorEditarResponse.from(vendedor, vendedorComissaoRepository.listarDoVendedor(id).stream()
+                .map(ComissaoDoVendedorResponse::from)
+                .toList());
     }
 
     @Transactional
@@ -95,6 +120,7 @@ public class ServicoDeVendedor {
                 .telefone(telefone(requisicao.telefone()))
                 .usuario(usuario)
                 .build();
+        sincronizarComissoes(vendedor, requisicao.comissoes());
 
         return VendedorResponse.from(vendedorRepository.save(vendedor));
     }
@@ -116,6 +142,7 @@ public class ServicoDeVendedor {
         vendedor.setNome(nome);
         vendedor.setPix(texto(requisicao.pix()));
         vendedor.setTelefone(telefone(requisicao.telefone()));
+        sincronizarComissoes(vendedor, requisicao.comissoes());
 
         Usuario usuario = vendedor.getUsuario();
         usuario.setAtivo(requisicao.ativo());
@@ -160,6 +187,50 @@ public class ServicoDeVendedor {
     private Vendedor buscar(Long id) {
         return vendedorRepository.buscarParaEdicao(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(NAO_ENCONTRADO));
+    }
+
+    private void sincronizarComissoes(Vendedor vendedor, List<ComissaoRequest> comissoes) {
+        List<ComissaoRequest> pedidas = comissoes == null ? List.of() : comissoes;
+        Set<Long> planoIds = new HashSet<>();
+        for (ComissaoRequest pedida : pedidas) {
+            if (!planoIds.add(pedida.planoId())) {
+                throw new RegraNegocioException(PLANO_REPETIDO);
+            }
+        }
+
+        Map<Long, VendedorComissao> atuais = new HashMap<>();
+        vendedor.getComissoes().forEach(comissao -> atuais.put(comissao.getPlano().getId(), comissao));
+
+        for (ComissaoRequest pedida : pedidas) {
+            VendedorComissao atual = atuais.get(pedida.planoId());
+            Plano plano = planoRepository.findById(pedida.planoId())
+                    .orElseThrow(() -> new RegraNegocioException(PLANO_INVALIDO));
+            TabelaComissao tabela = tabelaComissaoRepository.findById(pedida.tabelaComissaoId())
+                    .orElseThrow(() -> new RegraNegocioException(TABELA_INVALIDA));
+
+            if (atual == null && !plano.isAtivo()) {
+                throw new RegraNegocioException(PLANO_INATIVO.formatted(plano.getNome()));
+            }
+            if (atual == null && !plano.getOperadora().isAtivo()) {
+                throw new RegraNegocioException(OPERADORA_INATIVA.formatted(plano.getNome()));
+            }
+            boolean tabelaNova = atual == null || !atual.getTabelaComissao().getId().equals(tabela.getId());
+            if (tabelaNova && !tabela.isAtivo()) {
+                throw new RegraNegocioException(TABELA_INATIVA.formatted(tabela.getNome()));
+            }
+
+            if (atual == null) {
+                vendedor.getComissoes().add(VendedorComissao.builder()
+                        .plano(plano)
+                        .tabelaComissao(tabela)
+                        .vendedor(vendedor)
+                        .build());
+            } else {
+                atual.setTabelaComissao(tabela);
+            }
+        }
+
+        vendedor.getComissoes().removeIf(comissao -> !planoIds.contains(comissao.getPlano().getId()));
     }
 
     private Vendedor vendedorDaSessao() {

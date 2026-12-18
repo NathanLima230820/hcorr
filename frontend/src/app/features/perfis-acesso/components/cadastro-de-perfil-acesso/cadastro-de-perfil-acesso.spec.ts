@@ -21,6 +21,7 @@ const EXISTENTE = {
     { ...NADA, menu: 'PARAMETROS_GERAIS' },
     { ...NADA, menu: 'PERFIS_ACESSO' },
     { ...NADA, inclusao: true, leitura: true, menu: 'PLANOS' },
+    { ...NADA, menu: 'TABELAS_COMISSAO' },
     { ...NADA, menu: 'TABELAS_PRECO' },
     { ...NADA, menu: 'USUARIOS' },
     { ...NADA, menu: 'VENDEDORES' },
@@ -34,6 +35,7 @@ const MENUS_EM_ORDEM = [
   'PARAMETROS_GERAIS',
   'PERFIS_ACESSO',
   'PLANOS',
+  'TABELAS_COMISSAO',
   'TABELAS_PRECO',
   'USUARIOS',
   'VENDEDORES',
@@ -142,11 +144,12 @@ describe('CadastroDePerfilAcesso', () => {
       'Parâmetros gerais',
       'Perfis de acesso',
       'Planos',
+      'Tabelas de comissão',
       'Tabelas de preço',
       'Usuários',
       'Vendedores',
     ]);
-    expect(elemento.querySelectorAll('tbody input[type="checkbox"]')).toHaveLength(36);
+    expect(elemento.querySelectorAll('tbody input[type="checkbox"]')).toHaveLength(40);
     expect(caixa(fixture, 'PLANOS', 'leitura').getAttribute('aria-label')).toBe(
       'Leitura em Planos',
     );
@@ -274,6 +277,7 @@ describe('CadastroDePerfilAcesso', () => {
         { ...NADA, menu: 'PARAMETROS_GERAIS' },
         { ...NADA, menu: 'PERFIS_ACESSO' },
         { ...NADA, inclusao: true, leitura: true, menu: 'PLANOS' },
+        { ...NADA, menu: 'TABELAS_COMISSAO' },
         { ...NADA, menu: 'TABELAS_PRECO' },
         { ...NADA, exclusao: true, menu: 'USUARIOS' },
         { ...NADA, menu: 'VENDEDORES' },
